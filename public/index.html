@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xiya's World</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Comic+Neue:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background: #87CEEB;
+    }
+
+    /* === FULL-PAGE BACKGROUND IMAGE === */
+    .scene {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      background-image: url('image.jpg');
+      background-size: contain;
+      background-position: center top;
+      background-repeat: no-repeat;
+      overflow: hidden;
+    }
+
+    /* === TITLE === */
+    .title-area {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 10;
+    }
+    .title-area h1 {
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 3.5rem;
+      color: #FF69B4;
+      text-shadow: 3px 3px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 0 0 20px rgba(255,255,255,0.8);
+      animation: titleBounce 2s ease-in-out infinite;
+      letter-spacing: 3px;
+    }
+    .title-area p {
+      font-size: 1.2rem;
+      color: #fff;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+      margin-top: 5px;
+    }
+    .avatar-chip {
+      --avatar-accent: #ff7dbd;
+      --avatar-soft: #ffe4f1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffffff 0%, var(--avatar-soft) 100%);
+      border: 2px solid var(--avatar-accent);
+      color: var(--avatar-accent);
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .avatar-chip .emoji {
+      font-size: 1.2rem;
+      line-height: 1;
+      display: inline-block;
+      position: relative;
+    }
+    /* 🎒 Tiny backpack on the home-page avatar chip */
+    .avatar-chip .emoji::after {
+      content: '🎒';
+      position: absolute;
+      bottom: -2px;
+      right: -8px;
+      font-size: 0.7rem;
+      transform: rotate(-12deg);
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+      pointer-events: none;
+    }
+    .avatar-chip .emoji img {
+      display: block;
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .avatar-chip .emoji.hopping {
+      animation: bunnyHop 0.9s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    .avatar-chip .emoji .pink-bunny {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+    @keyframes bunnyHop {
+      0%   { transform: translateY(0)    scaleY(1); }
+      15%  { transform: translateY(0)    scaleY(0.85) scaleX(1.1); }
+      45%  { transform: translateY(-14px) scaleY(1.1) scaleX(0.95) rotate(-6deg); }
+      75%  { transform: translateY(-14px) scaleY(1.1) scaleX(0.95) rotate(6deg); }
+      90%  { transform: translateY(0)    scaleY(0.85) scaleX(1.1); }
+      100% { transform: translateY(0)    scaleY(1); }
+    }
+    @keyframes titleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* === NAV ICONS === */
+    .nav-bar {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 15;
+    }
+    .nav-btn {
+      width: 45px; height: 45px;
+      background: rgba(255,255,255,0.85);
+      border: 2px solid #FF69B4;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.3rem;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+    .nav-btn:hover {
+      background: #FF69B4;
+      transform: scale(1.1);
+    }
+    /* === SPARKLES floating over the background === */
+    .sparkle {
+      position: absolute;
+      width: 8px; height: 8px;
+      background: #FFD700;
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      animation: twinkle 1.5s ease-in-out infinite;
+      z-index: 8;
+      pointer-events: none;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+    }
+
+    /* === BROWSER COMMENT PINS === */
+    .comment-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+    }
+    .comment-pin {
+      position: absolute;
+      display: flex;
+      align-items: center;
+    }
+    .comment-bubble {
+      position: relative;
+      max-width: 170px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.96);
+      border: 3px solid rgba(255, 105, 180, 0.95);
+      color: #5b4b65;
+      font-size: 0.95rem;
+      line-height: 1.2;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      backdrop-filter: blur(4px);
+      white-space: nowrap;
+    }
+    .comment-bubble::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: rgba(255,255,255,0.96);
+      border-right: 3px solid rgba(255, 105, 180, 0.95);
+      border-bottom: 3px solid rgba(255, 105, 180, 0.95);
+      bottom: -8px;
+      left: 26px;
+      transform: rotate(35deg);
+      border-bottom-right-radius: 6px;
+    }
+    .comment-bubble.tail-right::after {
+      left: auto;
+      right: 26px;
+      transform: rotate(-35deg);
+    }
+
+    /* === WELCOME BANNER === */
+    .welcome-banner {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.88);
+      border-radius: 25px;
+      padding: 18px 36px;
+      text-align: center;
+      z-index: 10;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      border: 3px solid #FF69B4;
+      animation: bannerFloat 3s ease-in-out infinite;
+      backdrop-filter: blur(5px);
+    }
+    .welcome-banner h2 {
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.8rem;
+      color: #FF69B4;
+      margin-bottom: 6px;
+    }
+    .welcome-banner p {
+      font-size: 1rem;
+      color: #666;
+    }
+    .visitor-code {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fff0f7 0%, #ffe0ef 100%);
+      border: 2px dashed #ff7dbd;
+      color: #c43d85;
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 10px rgba(255,125,189,0.18);
+    }
+    .visitor-code .label {
+      font-family: 'Bubblegum Sans', cursive;
+      font-weight: 400;
+      font-size: 0.85rem;
+      color: #ff7dbd;
+      margin-right: 6px;
+      letter-spacing: 0;
+    }
+    .visitor-code .code {
+      animation: codeShimmer 2.4s ease-in-out infinite;
+    }
+    @keyframes codeShimmer {
+      0%, 100% { text-shadow: 0 0 0 rgba(255,125,189,0); }
+      50%      { text-shadow: 0 0 8px rgba(255,125,189,0.7); }
+    }
+    .ticket-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      border: 3px solid #fff;
+      box-shadow: 0 10px 24px rgba(255, 105, 180, 0.28);
+      color: #fff;
+      text-decoration: none;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.1rem;
+      letter-spacing: 0.04em;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .ticket-link:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 30px rgba(255, 105, 180, 0.36);
+    }
+    @keyframes bannerFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-5px); }
+    }
+
+    /* === STORY BOOK === */
+    .friends-section {
+      padding: 40px 20px;
+      background: linear-gradient(180deg, #ffe7f6 0%, #fff0d9 100%);
+      text-align: center;
+    }
+    .friends-card {
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.94);
+      border: 4px solid #FF69B4;
+      border-radius: 32px;
+      padding: 28px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+    }
+    .friends-title {
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 2rem;
+      color: #FF69B4;
+      margin-bottom: 8px;
+    }
+    .friends-subtitle {
+      color: #666;
+      margin-bottom: 20px;
+    }
+    .friends-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+    }
+    .friend-card {
+      background: linear-gradient(135deg, #fff 0%, #ffe4f1 100%);
+      border: 3px solid #ffc6e2;
+      border-radius: 20px;
+      padding: 16px 10px;
+      transition: transform 0.25s ease;
+      cursor: pointer;
+    }
+    .friend-card:hover {
+      transform: translateY(-6px) rotate(-2deg);
+      box-shadow: 0 10px 20px rgba(255,125,189,0.25);
+    }
+    .friend-emoji {
+      font-size: 2.6rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .friend-name {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 1.1rem;
+    }
+    .friend-card.user-friend {
+      background: linear-gradient(135deg, #fff8e0 0%, #ffe0ef 100%);
+      border-color: #ffb347;
+      position: relative;
+    }
+    .friend-card.user-friend .friend-name {
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+    .friend-card.user-friend .remove-friend {
+      position: absolute;
+      top: 4px; right: 6px;
+      background: #fff;
+      border: 2px solid #ff7dbd;
+      color: #c43d85;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .friend-card.user-friend .remove-friend:hover {
+      background: #ffe4f1;
+    }
+
+    /* === Add Friend Modal === */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(60,20,50,0.45);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(3px);
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: linear-gradient(180deg, #fff 0%, #fff0f7 100%);
+      border: 4px solid #FF69B4;
+      border-radius: 28px;
+      padding: 28px 26px;
+      width: min(90%, 380px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      text-align: center;
+      animation: popIn 0.3s ease-out;
+    }
+    @keyframes popIn {
+      0%   { transform: scale(0.7) rotate(-5deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .modal-title {
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.6rem;
+      color: #FF69B4;
+      margin-bottom: 6px;
+    }
+    .modal-hint {
+      color: #888;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px dashed #ff7dbd;
+      border-radius: 14px;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #c43d85;
+      text-align: center;
+      text-transform: uppercase;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .modal-input:focus {
+      border-style: solid;
+      box-shadow: 0 0 0 4px rgba(255,125,189,0.2);
+    }
+    .modal-msg {
+      min-height: 1.2em;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .modal-msg.ok    { color: #2a9d4a; }
+    .modal-msg.err   { color: #d6336c; }
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .modal-btn {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .modal-btn:hover { transform: scale(1.05); }
+    .modal-btn.primary {
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(255,125,189,0.35);
+    }
+    .modal-btn.secondary {
+      background: #fff;
+      color: #c43d85;
+      border-color: #ff7dbd;
+    }
+    .story-book-section {
+      padding: 40px 20px 70px;
+      background: linear-gradient(180deg, #8fd3ff 0%, #ffe7f6 48%, #fff6d9 100%);
+    }
+    .story-book-card {
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.94);
+      border: 4px solid #FF69B4;
+      border-radius: 32px;
+      padding: 28px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+    }
+    .story-book-title {
+      text-align: center;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 2.2rem;
+      color: #FF69B4;
+      margin-bottom: 10px;
+    }
+    .story-book-subtitle {
+      text-align: center;
+      color: #5f6c8d;
+      font-size: 1.1rem;
+      margin-bottom: 24px;
+    }
+    .story-pages {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .story-page {
+      background: linear-gradient(180deg, #fffdfc 0%, #fff3fb 100%);
+      border: 3px dashed #ffb0d9;
+      border-radius: 24px;
+      padding: 20px;
+      min-height: 180px;
+    }
+    .story-page h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.4rem;
+      color: #6c77c8;
+      margin-bottom: 10px;
+    }
+    .story-page p {
+      color: #5b4b65;
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+      .title-area h1 { font-size: 2.2rem; }
+      .title-area p { font-size: 1rem; }
+      .avatar-chip {
+        font-size: 0.9rem;
+        padding: 7px 12px;
+      }
+      .welcome-banner { padding: 12px 20px; }
+      .welcome-banner h2 { font-size: 1.3rem; }
+      .ticket-link {
+        width: 100%;
+        font-size: 1rem;
+      }
+      .comment-bubble {
+        max-width: 120px;
+        padding: 8px 10px;
+        font-size: 0.8rem;
+      }
+      .story-book-card {
+        padding: 20px;
+      }
+      .story-book-title {
+        font-size: 1.8rem;
+      }
+      .story-pages {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+
+    <!-- Title -->
+    <div class="title-area">
+      <h1>Xiya's World</h1>
+      <p>A magical place full of friends!</p>
+      <div class="avatar-chip" id="avatarChip">
+        <span class="emoji" id="avatarEmoji">&#128007;</span>
+        <span id="avatarName">Bunny Hop</span>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav-bar">
+      <a class="nav-btn" href="house.html" title="Go to My House" aria-label="Go to My House">&#127968;</a>
+      <a class="nav-btn" href="avatar.html" title="Choose Avatar" aria-label="Choose Avatar">&#11088;</a>
+      <a class="nav-btn" href="#" id="friendsBtn" title="Add a Friend" aria-label="Add a Friend">&#128107;</a>
+      <a class="nav-btn" href="#story-book" title="Story Book">&#128214;</a>
+      <a class="nav-btn" href="gallery.html" title="Gallery">&#127912;</a>
+      <a class="nav-btn" href="game.html" title="Flappy Bird Game - Costs 3 Tickets" aria-label="Flappy Bird Game - Costs 3 Tickets">&#127918;</a>
+      <a class="nav-btn" href="piano.html" title="Piano" aria-label="Piano">&#127929;</a>
+      <a class="nav-btn" href="trophies.html" title="My Trophies" aria-label="My Trophies">&#127942;</a>
+      <a class="nav-btn" href="town.html" title="Visit the Town" aria-label="Visit the Town">&#127979;</a>
+    </div>
+
+    <!-- Sparkles floating over the drawing -->
+    <div class="sparkle" style="top:15%;left:20%;animation-delay:0s;"></div>
+    <div class="sparkle" style="top:25%;left:45%;animation-delay:0.3s;"></div>
+    <div class="sparkle" style="top:12%;left:65%;animation-delay:0.6s;"></div>
+    <div class="sparkle" style="top:35%;left:30%;animation-delay:0.9s;"></div>
+    <div class="sparkle" style="top:20%;left:55%;animation-delay:1.2s;"></div>
+    <div class="sparkle" style="top:40%;right:15%;animation-delay:0.4s;"></div>
+    <div class="sparkle" style="top:10%;left:12%;animation-delay:0.7s;"></div>
+    <div class="sparkle" style="top:30%;right:25%;animation-delay:1s;"></div>
+    <div class="sparkle" style="top:18%;left:38%;animation-delay:0.5s;"></div>
+    <div class="sparkle" style="top:45%;left:50%;animation-delay:1.4s;"></div>
+    <div class="sparkle" style="top:22%;right:40%;animation-delay:0.2s;"></div>
+    <div class="sparkle" style="top:50%;left:25%;animation-delay:0.8s;"></div>
+
+    <!-- Browser comments -->
+    <div class="comment-layer" aria-label="Pinned browser comments">
+      <div class="comment-pin" style="top: 63%; left: calc(53% - 48px);">
+        <div class="comment-bubble">la la</div>
+      </div>
+      <div class="comment-pin" style="top: 61.5%; left: calc(59.5% - 48px);">
+        <div class="comment-bubble">la la la</div>
+      </div>
+      <div class="comment-pin" style="top: 61%; left: calc(68% - 48px);">
+        <div class="comment-bubble">la la la la</div>
+      </div>
+      <div class="comment-pin" style="top: 46%; left: calc(79% - 48px);">
+        <div class="comment-bubble tail-right">yippey!</div>
+      </div>
+    </div>
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+      <h2>Welcome to Xiya's World!</h2>
+      <p>Meet Bunny 1, Bunny 2, Bunny 3, Bunny 4, Cat 1, Cat 2 &amp; Cat 3!</p>
+      <div class="visitor-code" id="visitorCode" title="Your very own magic code!">
+        <span class="label">&#10024; Your magic code:</span>
+        <span class="code" id="visitorCodeText">LOADING...</span>
+      </div>
+      <br>
+      <div class="visitor-code" title="Diamonds — earned from games!" style="border-color:#5aa8ff; background:linear-gradient(135deg,#e4f1ff 0%,#c8e0ff 100%); color:#1f5aa8;">
+        <span class="label" style="color:#5aa8ff;">&#128142; Diamonds:</span>
+        <span class="code" id="diamondCount">0</span>
+      </div>
+      <br>
+      <a class="ticket-link" href="ticket.html">&#127915; Get Your Ticket</a>
+    </div>
+
+  </div>
+
+  <section class="friends-section" id="friends">
+    <div class="friends-card">
+      <h2 class="friends-title">&#127801; Xiya's Friends &#127801;</h2>
+      <p class="friends-subtitle">Click &#128107; at the top to add a real friend with their magic code!</p>
+      <div class="friends-grid" id="friendsGrid">
+        <div class="friend-card"><span class="friend-emoji">&#128048;</span><div class="friend-name">Bunny 1</div></div>
+        <div class="friend-card"><span class="friend-emoji">&#128048;</span><div class="friend-name">Bunny 2</div></div>
+        <div class="friend-card"><span class="friend-emoji">&#128048;</span><div class="friend-name">Bunny 3</div></div>
+        <div class="friend-card"><span class="friend-emoji">&#128048;</span><div class="friend-name">Bunny 4</div></div>
+        <div class="friend-card"><span class="friend-emoji">&#128008;</span><div class="friend-name">Cat 1</div></div>
+        <div class="friend-card"><span class="friend-emoji">&#128008;</span><div class="friend-name">Cat 2</div></div>
+        <div class="friend-card"><span class="friend-emoji">&#128008;</span><div class="friend-name">Cat 3</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Add Friend Popup -->
+  <div class="modal-backdrop" id="friendModal" role="dialog" aria-modal="true" aria-labelledby="friendModalTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="friendModalTitle">&#128107; Add a Friend</h3>
+      <p class="modal-hint">Type your friend's magic code below!</p>
+      <input
+        class="modal-input"
+        id="friendCodeInput"
+        type="text"
+        maxlength="40"
+        placeholder="SPARKLE-BUNNY-42"
+        autocomplete="off"
+        spellcheck="false">
+      <div class="modal-msg" id="friendModalMsg"></div>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" type="button" id="friendModalCancel">Cancel</button>
+        <button class="modal-btn primary" type="button" id="friendModalAdd">&#10024; Add Friend</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="story-book-section" id="story-book">
+    <div class="story-book-card">
+      <h2 class="story-book-title">Xiya's Story Book</h2>
+      <p class="story-book-subtitle">Click the book button to jump here and read a tiny story.</p>
+
+      <div class="story-pages">
+        <article class="story-page">
+          <h3>Page 1</h3>
+          <p>One sunny day, Bunny and Cat found a rainbow in the sky. They followed the sparkles to a magical place full of music, jumping, and giggles.</p>
+        </article>
+        <article class="story-page">
+          <h3>Page 2</h3>
+          <p>The friends danced together, shared a comic book, and played games. They were happy because everyone was kind, silly, and brave.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <script src="day-night.js"></script>
+  <script src="notifications.js"></script>
+  <script>
+    const defaultAvatar = {
+      id: 'bunny',
+      emoji: '🐰',
+      name: 'Bunny Hop',
+      accent: '#ff7dbd',
+      soft: '#ffe4f1',
+    };
+    const avatarThemes = {
+      bunny: { accent: '#ff7dbd', soft: '#ffe4f1' },
+      cat: { accent: '#5aa8ff', soft: '#e4f1ff' },
+      unicorn: { accent: '#b77dff', soft: '#efe4ff' },
+      fox: { accent: '#ff9d57', soft: '#ffe9d8' },
+      panda: { accent: '#6e88a8', soft: '#eaf0f6' },
+      fairy: { accent: '#49c98d', soft: '#e2f8ee' },
+    };
+
+    function loadAvatar() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('xiya_avatar') || 'null');
+        const hasEmojiAvatar = typeof saved.emoji === 'string';
+        const hasImageAvatar = typeof saved.imageData === 'string' && saved.imageData.startsWith('data:image/png;base64,');
+        if (!saved || typeof saved.name !== 'string' || (!hasEmojiAvatar && !hasImageAvatar)) {
+          return defaultAvatar;
+        }
+        return saved;
+      } catch (error) {
+        return defaultAvatar;
+      }
+    }
+
+    const avatar = loadAvatar();
+    const avatarChip = document.getElementById('avatarChip');
+    const avatarTheme = avatar.accent && avatar.soft
+      ? { accent: avatar.accent, soft: avatar.soft }
+      : (avatarThemes[avatar.id] || avatarThemes.bunny);
+    avatarChip.style.setProperty('--avatar-accent', avatarTheme.accent);
+    avatarChip.style.setProperty('--avatar-soft', avatarTheme.soft);
+    const avatarEmoji = document.getElementById('avatarEmoji');
+    const isBunny = avatar.id === 'bunny' || avatar.emoji === '🐰';
+    if (avatar.imageData && avatar.imageData.startsWith('data:image/png;base64,')) {
+      const image = document.createElement('img');
+      image.src = avatar.imageData;
+      image.alt = avatar.name;
+      avatarEmoji.replaceChildren(image);
+    } else if (isBunny) {
+      avatarEmoji.innerHTML = `
+        <svg class="pink-bunny" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Pink bunny">
+          <ellipse cx="20" cy="18" rx="6" ry="14" fill="#ff8fc8" stroke="#d65a9b" stroke-width="1.5"/>
+          <ellipse cx="44" cy="18" rx="6" ry="14" fill="#ff8fc8" stroke="#d65a9b" stroke-width="1.5"/>
+          <ellipse cx="20" cy="20" rx="2.5" ry="8" fill="#ffc4dd"/>
+          <ellipse cx="44" cy="20" rx="2.5" ry="8" fill="#ffc4dd"/>
+          <circle cx="32" cy="40" r="18" fill="#ffb3d4" stroke="#d65a9b" stroke-width="1.5"/>
+          <circle cx="25" cy="38" r="2.5" fill="#3a2233"/>
+          <circle cx="39" cy="38" r="2.5" fill="#3a2233"/>
+          <circle cx="25.7" cy="37.3" r="0.8" fill="#fff"/>
+          <circle cx="39.7" cy="37.3" r="0.8" fill="#fff"/>
+          <ellipse cx="32" cy="44" rx="2.2" ry="1.6" fill="#ff5c9e"/>
+          <path d="M 30 46 Q 32 49 34 46" stroke="#a83a73" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <ellipse cx="22" cy="44" rx="3" ry="2" fill="#ff7dbd" opacity="0.55"/>
+          <ellipse cx="42" cy="44" rx="3" ry="2" fill="#ff7dbd" opacity="0.55"/>
+        </svg>
+      `;
+    } else {
+      avatarEmoji.textContent = avatar.emoji;
+    }
+    if (isBunny) {
+      avatarEmoji.classList.add('hopping');
+    }
+    const displayName = (avatar.customName && avatar.customName.trim()) || avatar.name;
+    document.getElementById('avatarName').textContent = displayName;
+
+    // === Magic Visitor Code ===
+    // Every visitor gets their own special code. It's saved in their browser
+    // so it stays the same when they come back!
+    const magicWords = [
+      'SPARKLE', 'RAINBOW', 'BUNNY', 'KITTY', 'UNICORN', 'GLITTER',
+      'STAR', 'MOON', 'SUN', 'CLOUD', 'FLOWER', 'CANDY',
+      'HONEY', 'BUBBLE', 'CHERRY', 'PEACH', 'PIXIE', 'FAIRY',
+      'DAISY', 'POPPY', 'LULU', 'PUFF', 'TWINKLE', 'GIGGLE'
+    ];
+    function makeMagicCode() {
+      const w1 = magicWords[Math.floor(Math.random() * magicWords.length)];
+      let w2 = magicWords[Math.floor(Math.random() * magicWords.length)];
+      while (w2 === w1) {
+        w2 = magicWords[Math.floor(Math.random() * magicWords.length)];
+      }
+      const num = Math.floor(Math.random() * 90) + 10; // 10-99
+      return `${w1}-${w2}-${num}`;
+    }
+    let visitorCode = localStorage.getItem('xiya_visitor_code');
+    if (!visitorCode) {
+      visitorCode = makeMagicCode();
+      localStorage.setItem('xiya_visitor_code', visitorCode);
+    }
+    document.getElementById('visitorCodeText').textContent = visitorCode;
+
+    // Diamonds — earned from special game wins (like scoring 40 in Flappy Bird!)
+    const diamondTotal = Number(localStorage.getItem('xiya_diamonds_total') || 0);
+    document.getElementById('diamondCount').textContent = diamondTotal;
+
+    // === Friends List ===
+    // Friend codes are saved in the browser so they stay forever!
+    const friendsGrid = document.getElementById('friendsGrid');
+    const friendEmojis = ['🌸','🌟','🦄','🐼','🦊','🐨','🐧','🐯','🐸','🐝','🦋','🐬','🌈','🍓','🍒'];
+
+    function loadFriends() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('xiya_friends') || '[]');
+        return Array.isArray(saved) ? saved : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    function saveFriends(list) {
+      localStorage.setItem('xiya_friends', JSON.stringify(list));
+    }
+    function emojiForCode(code) {
+      let h = 0;
+      for (const ch of code) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      return friendEmojis[h % friendEmojis.length];
+    }
+    function renderFriends() {
+      // Remove only user-added friend cards (keep the built-in ones)
+      friendsGrid.querySelectorAll('.friend-card.user-friend').forEach(el => el.remove());
+      const friends = loadFriends();
+      for (const code of friends) {
+        const card = document.createElement('div');
+        card.className = 'friend-card user-friend';
+        card.innerHTML = `
+          <button class="remove-friend" type="button" title="Remove friend" aria-label="Remove friend">&times;</button>
+          <span class="friend-emoji">${emojiForCode(code)}</span>
+          <div class="friend-name">${code}</div>
+        `;
+        card.querySelector('.remove-friend').addEventListener('click', () => {
+          const next = loadFriends().filter(c => c !== code);
+          saveFriends(next);
+          renderFriends();
+        });
+        friendsGrid.appendChild(card);
+      }
+    }
+    renderFriends();
+
+    // === Add Friend Popup ===
+    const friendModal     = document.getElementById('friendModal');
+    const friendCodeInput = document.getElementById('friendCodeInput');
+    const friendModalMsg  = document.getElementById('friendModalMsg');
+    const codePattern     = /^[A-Z]+-[A-Z]+-\d{2}$/;
+
+    function openFriendModal() {
+      friendModal.classList.add('open');
+      friendCodeInput.value = '';
+      friendModalMsg.textContent = '';
+      friendModalMsg.className = 'modal-msg';
+      setTimeout(() => friendCodeInput.focus(), 50);
+    }
+    function closeFriendModal() {
+      friendModal.classList.remove('open');
+    }
+    function showMsg(text, kind) {
+      friendModalMsg.textContent = text;
+      friendModalMsg.className = 'modal-msg ' + kind;
+    }
+    function tryAddFriend() {
+      const code = friendCodeInput.value.trim().toUpperCase();
+      if (!code) {
+        showMsg('Please type a code first!', 'err');
+        return;
+      }
+      if (!codePattern.test(code)) {
+        showMsg('Code should look like SPARKLE-BUNNY-42', 'err');
+        return;
+      }
+      if (code === visitorCode) {
+        showMsg('That\'s YOUR code! Add a friend\'s code instead.', 'err');
+        return;
+      }
+      const friends = loadFriends();
+      if (friends.includes(code)) {
+        showMsg('This friend is already on your list!', 'err');
+        return;
+      }
+      friends.push(code);
+      saveFriends(friends);
+      renderFriends();
+      showMsg('🎉 Yay! Friend added!', 'ok');
+      friendCodeInput.value = '';
+      setTimeout(closeFriendModal, 900);
+    }
+
+    document.getElementById('friendsBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      openFriendModal();
+    });
+    document.getElementById('friendModalAdd').addEventListener('click', tryAddFriend);
+    document.getElementById('friendModalCancel').addEventListener('click', closeFriendModal);
+    friendCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') tryAddFriend();
+      if (e.key === 'Escape') closeFriendModal();
+    });
+    friendModal.addEventListener('click', (e) => {
+      if (e.target === friendModal) closeFriendModal();
+    });
+
+  </script>
+</body>
+</html>

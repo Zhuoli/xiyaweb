@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Xiya's Flappy Bird</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Comic+Neue:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+      background: #87CEEB;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .game-header {
+      text-align: center;
+      margin-bottom: 10px;
+      z-index: 10;
+    }
+    .game-header h1 {
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 2.5rem;
+      color: #FF69B4;
+      text-shadow: 2px 2px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 1rem;
+      color: #FF69B4;
+      text-decoration: none;
+      background: rgba(255,255,255,0.85);
+      padding: 4px 16px;
+      border-radius: 20px;
+      border: 2px solid #FF69B4;
+      transition: all 0.3s ease;
+    }
+    .back-link:hover {
+      background: #FF69B4;
+      color: #fff;
+    }
+
+    .game-area {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    canvas {
+      border: 4px solid #FF69B4;
+      border-radius: 16px;
+      display: block;
+      background: #70C5CE;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      cursor: pointer;
+      max-width: 95vw;
+      max-height: 70vh;
+    }
+
+    .leaderboard {
+      background: rgba(255,255,255,0.9);
+      border: 3px solid #FF69B4;
+      border-radius: 16px;
+      padding: 16px;
+      width: 220px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .leaderboard h2 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #FF69B4;
+      font-size: 1.4rem;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .leaderboard ol {
+      list-style: none;
+      padding: 0;
+    }
+    .leaderboard li {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .leaderboard li:nth-child(odd) {
+      background: rgba(255,105,180,0.1);
+    }
+    .leaderboard li .rank { color: #FF69B4; font-weight: bold; margin-right: 6px; }
+    .leaderboard li .name { flex: 1; }
+    .leaderboard li .pts { font-weight: bold; color: #333; }
+    .leaderboard .empty {
+      text-align: center;
+      color: #aaa;
+      font-size: 0.9rem;
+      padding: 20px 0;
+    }
+
+    .ticket-bank {
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 137, 200, 0.16) 0%, rgba(255, 199, 95, 0.2) 100%);
+      border: 2px solid rgba(255, 105, 180, 0.22);
+      text-align: center;
+    }
+    .ticket-bank .count {
+      display: block;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 2rem;
+      color: #FF69B4;
+      line-height: 1.1;
+      margin: 6px 0 4px;
+    }
+    .ticket-bank .cost {
+      color: #687596;
+      font-size: 0.95rem;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+    .ticket-bank .status {
+      min-height: 36px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #6c77c8;
+      line-height: 1.35;
+    }
+    .ticket-bank .status.error {
+      color: #d14c78;
+    }
+    .ticket-bank .status.success {
+      color: #1f9d61;
+    }
+    .earn-link {
+      display: inline-block;
+      margin-top: 6px;
+      color: #FF69B4;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .earn-link:hover {
+      text-decoration: underline;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 1rem;
+      color: #fff;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* Name prompt overlay */
+    .name-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .name-overlay.active { display: flex; }
+    .name-card {
+      background: #fff;
+      border: 3px solid #FF69B4;
+      border-radius: 20px;
+      padding: 24px 32px;
+      text-align: center;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    .name-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #FF69B4;
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+    }
+    .name-card input {
+      font-family: 'Comic Neue', cursive;
+      font-size: 1.1rem;
+      padding: 8px 16px;
+      border: 2px solid #FF69B4;
+      border-radius: 12px;
+      outline: none;
+      width: 200px;
+      text-align: center;
+    }
+    .name-card input:focus { border-color: #E91E8A; }
+    .name-card button {
+      display: block;
+      margin: 12px auto 0;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.1rem;
+      padding: 8px 24px;
+      background: #FF69B4;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .name-card button:hover { background: #E91E8A; }
+
+    /* === Game Closed Overlay === */
+    .closed-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(40,20,60,0.85) 0%, rgba(120,60,140,0.85) 100%);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+    }
+    .closed-overlay.show { display: flex; }
+    .closed-card {
+      background: linear-gradient(180deg, #fff 0%, #ffe4f1 100%);
+      border: 4px solid #FF69B4;
+      border-radius: 32px;
+      padding: 30px 28px;
+      width: min(90%, 420px);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      animation: closedPop 0.35s ease-out;
+    }
+    @keyframes closedPop {
+      0%   { transform: scale(0.7) rotate(-6deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .closed-emoji {
+      font-size: 3.5rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .closed-card h2 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #FF69B4;
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+    .closed-card .closed-msg {
+      color: #5b4b65;
+      margin-bottom: 14px;
+    }
+    .closed-card .closed-time {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #fff0f7;
+      border: 2px dashed #ff7dbd;
+      color: #c43d85;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .closed-card .closed-countdown {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 1.2rem;
+      margin-bottom: 18px;
+    }
+    .closed-card .closed-back {
+      display: inline-block;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.1rem;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(255,125,189,0.4);
+      border: 3px solid #fff;
+    }
+  </style>
+</head>
+<body>
+  <!-- Game closed (outside open hours) -->
+  <div class="closed-overlay" id="closedOverlay" role="dialog" aria-modal="true">
+    <div class="closed-card">
+      <span class="closed-emoji">&#128564;</span>
+      <h2>The game is sleeping!</h2>
+      <p class="closed-msg">The game is open from <strong>4:00 AM</strong> to <strong>11:35 PM</strong> every day.</p>
+      <div class="closed-time">It is now: <span id="closedNow">--:--</span></div>
+      <div class="closed-countdown" id="closedCountdown">Come back later! &#127775;</div>
+      <a class="closed-back" href="index.html">&#127968; Back Home</a>
+    </div>
+  </div>
+
+  <script>
+    // === Game Open Hours Check ===
+    // Game is open: 04:00:00 to 23:34:59 (4:00 AM to 11:35 PM)
+    (function() {
+      const OPEN_HOUR  = 4;       // 4:00 AM
+      const CLOSE_HOUR = 23;      // 11 PM ...
+      const CLOSE_MIN  = 35;      // ...:35  → closes AT 11:35 PM
+      const overlay    = document.getElementById('closedOverlay');
+      const nowEl      = document.getElementById('closedNow');
+      const cdEl       = document.getElementById('closedCountdown');
+
+      function fmt12h(d) {
+        let h = d.getHours();
+        const m = d.getMinutes();
+        const am = h < 12 ? 'AM' : 'PM';
+        h = h % 12; if (h === 0) h = 12;
+        return `${h}:${String(m).padStart(2,'0')} ${am}`;
+      }
+      function isOpen(d) {
+        const h = d.getHours(), m = d.getMinutes();
+        const mins = h * 60 + m;
+        const openMins  = OPEN_HOUR * 60;            // 240
+        const closeMins = CLOSE_HOUR * 60 + CLOSE_MIN; // 1415
+        return mins >= openMins && mins < closeMins;
+      }
+      function nextOpen(d) {
+        const next = new Date(d);
+        next.setSeconds(0, 0);
+        next.setHours(OPEN_HOUR, 0, 0, 0);
+        if (d.getHours() * 60 + d.getMinutes() >= CLOSE_HOUR * 60 + CLOSE_MIN) {
+          next.setDate(next.getDate() + 1);
+        }
+        return next;
+      }
+      function update() {
+        const now = new Date();
+        if (isOpen(now)) {
+          overlay.classList.remove('show');
+          return;
+        }
+        overlay.classList.add('show');
+        nowEl.textContent = fmt12h(now);
+        const target = nextOpen(now);
+        const diff = Math.max(0, Math.floor((target - now) / 1000));
+        const h = Math.floor(diff / 3600);
+        const m = Math.floor((diff % 3600) / 60);
+        const s = diff % 60;
+        cdEl.textContent = `Opens again in ${h}h ${m}m ${s}s ⏰`;
+      }
+      update();
+      setInterval(update, 1000);
+    })();
+  </script>
+
+  <div class="game-header">
+    <h1>Xiya's Flappy Bird</h1>
+    <a href="index.html" class="back-link">Back to Home</a>
+  </div>
+  <div class="game-area">
+    <canvas id="game"></canvas>
+    <div class="leaderboard">
+      <div class="ticket-bank">
+        <div>Tickets</div>
+        <strong class="count" id="ticketBank">0</strong>
+        <p class="cost">Each new game costs <strong>3 tickets</strong>.</p>
+        <p class="status" id="ticketStatus">Earn tickets in the ticket booth, then tap to play.</p>
+        <a class="earn-link" href="ticket.html">Go To Ticket Booth</a>
+      </div>
+      <h2>Leaderboard</h2>
+      <ol id="scores-list">
+        <li class="empty">No scores yet!</li>
+      </ol>
+    </div>
+  </div>
+  <p class="hint" id="hint">Tap, click, or press Space to flap!</p>
+
+  <!-- Name prompt for submitting scores -->
+  <div class="name-overlay" id="nameOverlay">
+    <div class="name-card">
+      <h3>Nice Score!</h3>
+      <p id="scoreDisplay" style="font-size:1.1rem;margin-bottom:8px;color:#333;"></p>
+      <input type="text" id="nameInput" placeholder="Your name" maxlength="20" autocomplete="off">
+      <button id="submitScore">Save Score</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const ticketBankEl = document.getElementById('ticketBank');
+    const ticketStatusEl = document.getElementById('ticketStatus');
+    const hintEl = document.getElementById('hint');
+
+    // Game dimensions
+    const W = 400;
+    const H = 600;
+    canvas.width = W;
+    canvas.height = H;
+
+    // Colors
+    const SKY_TOP = '#87CEEB';
+    const SKY_BOT = '#E0F7FA';
+    const GROUND_COLOR = '#8BC34A';
+    const GROUND_DARK = '#689F38';
+    const PIPE_COLOR = '#FF69B4';
+    const PIPE_BORDER = '#E91E8A';
+    const BIRD_BODY = '#FFD54F';
+    const BIRD_WING = '#FFA726';
+    const BIRD_BEAK = '#FF7043';
+    const BIRD_EYE = '#333';
+
+    // Game state
+    const GROUND_H = 60;
+    const GRAVITY = 0.205;
+    const FLAP_FORCE = -4.4;
+    const PIPE_WIDTH = 55;
+    const PIPE_GAP = 182;
+    const PIPE_SPEED = 2.15;
+    const PIPE_INTERVAL = 2050; // ms
+    const GAME_COST = 3;
+    const TICKET_STORAGE_KEY = 'xiya_ticket_total';
+
+    let bird, pipes, score, bestScore, gameState, lastPipeTime, frameId, ticketTotal;
+
+    // gameState: 'ready' | 'playing' | 'dead'
+    bestScore = parseInt(localStorage.getItem('xiya_flappy_best') || '0');
+    ticketTotal = loadTicketTotal();
+
+    function resetGame() {
+      bird = { x: 80, y: H / 2 - 20, vy: 0, radius: 18, rotation: 0, flapFrame: 0 };
+      pipes = [];
+      score = 0;
+      lastPipeTime = 0;
+      gameState = 'ready';
+    }
+
+    function flap() {
+      if (overlay.classList.contains('active')) {
+        return;
+      }
+
+      if (gameState === 'ready' || gameState === 'dead') {
+        startRound();
+      } else if (gameState === 'playing') {
+        bird.vy = FLAP_FORCE;
+        bird.flapFrame = 10;
+      }
+    }
+
+    // Input
+    canvas.addEventListener('click', flap);
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); flap(); }, { passive: false });
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); flap(); }
+    });
+
+    // Drawing helpers
+    function drawSky() {
+      const grad = ctx.createLinearGradient(0, 0, 0, H - GROUND_H);
+      grad.addColorStop(0, SKY_TOP);
+      grad.addColorStop(1, SKY_BOT);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H - GROUND_H);
+    }
+
+    function drawClouds(time) {
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      const clouds = [
+        { x: (time * 0.3) % (W + 120) - 60, y: 60, w: 90, h: 35 },
+        { x: (time * 0.2 + 200) % (W + 120) - 60, y: 120, w: 70, h: 28 },
+        { x: (time * 0.25 + 350) % (W + 120) - 60, y: 40, w: 100, h: 38 },
+      ];
+      clouds.forEach(c => {
+        ctx.beginPath();
+        ctx.ellipse(c.x, c.y, c.w / 2, c.h / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(c.x - c.w * 0.25, c.y + 5, c.w * 0.3, c.h * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(c.x + c.w * 0.25, c.y + 3, c.w * 0.35, c.h * 0.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawGround(time) {
+      ctx.fillStyle = GROUND_COLOR;
+      ctx.fillRect(0, H - GROUND_H, W, GROUND_H);
+      ctx.fillStyle = GROUND_DARK;
+      ctx.fillRect(0, H - GROUND_H, W, 6);
+      // Grass tufts
+      ctx.fillStyle = '#7CB342';
+      const offset = (time * PIPE_SPEED) % 20;
+      for (let x = -offset; x < W + 20; x += 20) {
+        ctx.beginPath();
+        ctx.moveTo(x, H - GROUND_H);
+        ctx.lineTo(x + 5, H - GROUND_H - 10);
+        ctx.lineTo(x + 10, H - GROUND_H);
+        ctx.fill();
+      }
+    }
+
+    function drawPipe(p) {
+      const capH = 22;
+      const capExtra = 8;
+
+      // Top pipe
+      ctx.fillStyle = PIPE_COLOR;
+      ctx.fillRect(p.x, 0, PIPE_WIDTH, p.topH);
+      ctx.fillStyle = PIPE_BORDER;
+      ctx.fillRect(p.x, 0, 4, p.topH);
+      ctx.fillRect(p.x + PIPE_WIDTH - 4, 0, 4, p.topH);
+      // Top cap
+      ctx.fillStyle = PIPE_COLOR;
+      ctx.beginPath();
+      ctx.roundRect(p.x - capExtra, p.topH - capH, PIPE_WIDTH + capExtra * 2, capH, [0, 0, 8, 8]);
+      ctx.fill();
+      ctx.strokeStyle = PIPE_BORDER;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Bottom pipe
+      const botY = p.topH + PIPE_GAP;
+      ctx.fillStyle = PIPE_COLOR;
+      ctx.fillRect(p.x, botY, PIPE_WIDTH, H - GROUND_H - botY);
+      ctx.fillStyle = PIPE_BORDER;
+      ctx.fillRect(p.x, botY, 4, H - GROUND_H - botY);
+      ctx.fillRect(p.x + PIPE_WIDTH - 4, botY, 4, H - GROUND_H - botY);
+      // Bottom cap
+      ctx.fillStyle = PIPE_COLOR;
+      ctx.beginPath();
+      ctx.roundRect(p.x - capExtra, botY, PIPE_WIDTH + capExtra * 2, capH, [8, 8, 0, 0]);
+      ctx.fill();
+      ctx.strokeStyle = PIPE_BORDER;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    function drawBird() {
+      const b = bird;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+
+      // Rotation based on velocity
+      const angle = Math.max(-0.4, Math.min(b.vy * 0.06, 1.2));
+      ctx.rotate(angle);
+
+      // Wing
+      ctx.fillStyle = BIRD_WING;
+      const wingY = b.flapFrame > 0 ? -10 : 2;
+      ctx.beginPath();
+      ctx.ellipse(-5, wingY, 12, 7, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Body
+      ctx.fillStyle = BIRD_BODY;
+      ctx.beginPath();
+      ctx.arc(0, 0, b.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#F9A825';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Eye (white)
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(10, -6, 7, 0, Math.PI * 2);
+      ctx.fill();
+      // Eye (pupil)
+      ctx.fillStyle = BIRD_EYE;
+      ctx.beginPath();
+      ctx.arc(12, -5, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Eye highlight
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(13, -7, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Beak
+      ctx.fillStyle = BIRD_BEAK;
+      ctx.beginPath();
+      ctx.moveTo(16, -2);
+      ctx.lineTo(26, 2);
+      ctx.lineTo(16, 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Blush
+      ctx.fillStyle = 'rgba(255,138,128,0.4)';
+      ctx.beginPath();
+      ctx.ellipse(4, 8, 6, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawScore() {
+      // Score
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#FF69B4';
+      ctx.lineWidth = 4;
+      ctx.font = 'bold 48px "Bubblegum Sans", cursive';
+      ctx.textAlign = 'center';
+      ctx.strokeText(score, W / 2, 55);
+      ctx.fillText(score, W / 2, 55);
+    }
+
+    function drawReadyScreen(time) {
+      // Floating instruction
+      const bobY = Math.sin(time * 0.003) * 8;
+
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 130, H / 2 + 30 + bobY, 260, 80, 20);
+      ctx.fill();
+      ctx.strokeStyle = '#FF69B4';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#FF69B4';
+      ctx.font = 'bold 22px "Bubblegum Sans", cursive';
+      ctx.textAlign = 'center';
+      ctx.fillText(ticketTotal >= GAME_COST ? 'Tap to Start!' : 'Need 3 Tickets!', W / 2, H / 2 + 65 + bobY);
+      ctx.font = '16px "Comic Neue", cursive';
+      ctx.fillStyle = '#888';
+      ctx.fillText(
+        ticketTotal >= GAME_COST ? 'Space / Click / Tap to flap' : 'Visit the ticket booth to earn more',
+        W / 2,
+        H / 2 + 90 + bobY
+      );
+    }
+
+    function drawDeadScreen() {
+      // Overlay
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(0, 0, W, H);
+
+      // Card
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 120, H / 2 - 90, 240, 180, 20);
+      ctx.fill();
+      ctx.strokeStyle = '#FF69B4';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FF69B4';
+      ctx.font = 'bold 32px "Bubblegum Sans", cursive';
+      ctx.fillText('Game Over!', W / 2, H / 2 - 45);
+
+      ctx.fillStyle = '#333';
+      ctx.font = 'bold 22px "Comic Neue", cursive';
+      ctx.fillText('Score: ' + score, W / 2, H / 2);
+      ctx.fillText('Best: ' + bestScore, W / 2, H / 2 + 32);
+
+      ctx.fillStyle = '#999';
+      ctx.font = '16px "Comic Neue", cursive';
+      ctx.fillText(
+        ticketTotal >= GAME_COST ? 'Tap to play again for 3 tickets!' : 'You need 3 tickets to play again',
+        W / 2,
+        H / 2 + 70
+      );
+    }
+
+    function startRound() {
+      if (ticketTotal < GAME_COST) {
+        setTicketStatus('Not enough tickets. Earn more in the ticket booth.', 'error');
+        updateHint();
+        return false;
+      }
+
+      ticketTotal -= GAME_COST;
+      saveTicketTotal(ticketTotal);
+      renderTicketBank();
+      resetGame();
+      gameState = 'playing';
+      bird.vy = FLAP_FORCE;
+      bird.flapFrame = 10;
+      setTicketStatus('3 tickets spent. Good luck!', 'success');
+      updateHint();
+      return true;
+    }
+
+    function renderTicketBank() {
+      ticketBankEl.textContent = ticketTotal;
+    }
+
+    function setTicketStatus(message, type = '') {
+      ticketStatusEl.textContent = message;
+      ticketStatusEl.className = type ? `status ${type}` : 'status';
+    }
+
+    function updateHint() {
+      if (gameState === 'playing') {
+        hintEl.textContent = 'Tap, click, or press Space to flap!';
+        return;
+      }
+
+      if (ticketTotal < GAME_COST) {
+        hintEl.textContent = 'You need 3 tickets before you can start a game.';
+        return;
+      }
+
+      if (gameState === 'dead') {
+        hintEl.textContent = 'Tap, click, or press Space to play again for 3 tickets.';
+        return;
+      }
+
+      hintEl.textContent = 'Tap, click, or press Space to start. Each game costs 3 tickets.';
+    }
+
+    function loadTicketTotal() {
+      const saved = Number(localStorage.getItem(TICKET_STORAGE_KEY));
+      return Number.isFinite(saved) && saved >= 0 ? saved : 0;
+    }
+
+    function saveTicketTotal(total) {
+      localStorage.setItem(TICKET_STORAGE_KEY, String(total));
+    }
+
+    // Collision
+    function checkCollision() {
+      const b = bird;
+      // Ground / ceiling
+      if (b.y + b.radius > H - GROUND_H || b.y - b.radius < 0) return true;
+
+      for (const p of pipes) {
+        // Horizontal overlap
+        if (b.x + b.radius > p.x && b.x - b.radius < p.x + PIPE_WIDTH) {
+          // Top pipe
+          if (b.y - b.radius < p.topH) return true;
+          // Bottom pipe
+          if (b.y + b.radius > p.topH + PIPE_GAP) return true;
+        }
+      }
+      return false;
+    }
+
+    // Main loop
+    let lastTime = 0;
+    function gameLoop(timestamp) {
+      const dt = timestamp - lastTime;
+      lastTime = timestamp;
+
+      // Draw background
+      drawSky();
+      drawClouds(timestamp);
+
+      if (gameState === 'playing') {
+        // Bird physics
+        bird.vy += GRAVITY;
+        bird.y += bird.vy;
+        if (bird.flapFrame > 0) bird.flapFrame--;
+
+        // Spawn pipes
+        if (timestamp - lastPipeTime > PIPE_INTERVAL) {
+          const minTop = 60;
+          const maxTop = H - GROUND_H - PIPE_GAP - 60;
+          const topH = minTop + Math.random() * (maxTop - minTop);
+          pipes.push({ x: W, topH, scored: false });
+          lastPipeTime = timestamp;
+        }
+
+        // Move pipes
+        for (let i = pipes.length - 1; i >= 0; i--) {
+          pipes[i].x -= PIPE_SPEED;
+
+          // Score
+          if (!pipes[i].scored && pipes[i].x + PIPE_WIDTH < bird.x) {
+            pipes[i].scored = true;
+            score++;
+            // 💎 Hit 40 → win 2 diamonds and end the game!
+            if (score >= 40) {
+              gameState = 'dead';
+              if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('xiya_flappy_best', bestScore.toString());
+              }
+              const plays = Number(localStorage.getItem('xiya_flappy_plays') || 0) + 1;
+              localStorage.setItem('xiya_flappy_plays', String(plays));
+              const diamonds = Number(localStorage.getItem('xiya_diamonds_total') || 0) + 2;
+              localStorage.setItem('xiya_diamonds_total', String(diamonds));
+              setTicketStatus('🎉 You scored 40! +2 💎 diamonds! Total diamonds: ' + diamonds, '');
+              updateHint();
+              showNamePrompt();
+            }
+          }
+
+          // Remove off-screen
+          if (pipes[i].x + PIPE_WIDTH < -10) {
+            pipes.splice(i, 1);
+          }
+        }
+
+        // Collision
+        if (checkCollision()) {
+          gameState = 'dead';
+          if (score > bestScore) {
+            bestScore = score;
+            localStorage.setItem('xiya_flappy_best', bestScore.toString());
+          }
+          // Lifetime games-played counter (used by trophies)
+          const plays = Number(localStorage.getItem('xiya_flappy_plays') || 0) + 1;
+          localStorage.setItem('xiya_flappy_plays', String(plays));
+          setTicketStatus(
+            ticketTotal >= GAME_COST
+              ? 'Round over. Another game will cost 3 tickets.'
+              : 'Round over. You need more tickets to play again.',
+            ticketTotal >= GAME_COST ? '' : 'error'
+          );
+          updateHint();
+          showNamePrompt();
+        }
+      } else if (gameState === 'ready') {
+        // Idle bobbing
+        bird.y = H / 2 - 20 + Math.sin(timestamp * 0.004) * 12;
+      }
+
+      // Draw pipes
+      pipes.forEach(drawPipe);
+
+      // Draw ground (over pipes)
+      drawGround(timestamp);
+
+      // Draw bird
+      drawBird();
+
+      // Draw score
+      if (gameState === 'playing') drawScore();
+
+      // Overlays
+      if (gameState === 'ready') drawReadyScreen(timestamp);
+      if (gameState === 'dead') drawDeadScreen();
+
+      frameId = requestAnimationFrame(gameLoop);
+    }
+
+    // --- Leaderboard ---
+    const overlay = document.getElementById('nameOverlay');
+    const nameInput = document.getElementById('nameInput');
+    const submitBtn = document.getElementById('submitScore');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const scoresList = document.getElementById('scores-list');
+
+    // Load saved player name
+    nameInput.value = localStorage.getItem('xiya_player_name') || '';
+
+    function showNamePrompt() {
+      if (score > 0) {
+        scoreDisplay.textContent = 'You scored ' + score + ' points!';
+        overlay.classList.add('active');
+        nameInput.focus();
+      }
+    }
+
+    function hideNamePrompt() {
+      overlay.classList.remove('active');
+    }
+
+    async function submitScoreToServer(name, playerScore) {
+      try {
+        const res = await fetch('/api/scores', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, score: playerScore }),
+        });
+        if (res.ok) {
+          loadLeaderboard();
+        }
+      } catch (e) {
+        // silently fail - game still works without server
+      }
+    }
+
+    async function loadLeaderboard() {
+      try {
+        const res = await fetch('/api/scores');
+        const scores = await res.json();
+        if (scores.length === 0) {
+          scoresList.innerHTML = '<li class="empty">No scores yet!</li>';
+          return;
+        }
+        scoresList.innerHTML = scores.map((s, i) =>
+          '<li><span class="rank">#' + (i + 1) + '</span><span class="name">' +
+          s.name.replace(/</g, '&lt;') + '</span><span class="pts">' + s.score + '</span></li>'
+        ).join('');
+      } catch (e) {
+        // offline - leave as is
+      }
+    }
+
+    submitBtn.addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      if (!name) { nameInput.focus(); return; }
+      localStorage.setItem('xiya_player_name', name);
+      submitScoreToServer(name, score);
+      hideNamePrompt();
+    });
+
+    nameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitBtn.click();
+      e.stopPropagation();
+    });
+
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) hideNamePrompt();
+    });
+
+    // Load leaderboard on page load
+    loadLeaderboard();
+
+    // Start
+    resetGame();
+    renderTicketBank();
+    setTicketStatus(
+      ticketTotal >= GAME_COST
+        ? 'Tap to spend 3 tickets and start a game.'
+        : 'Earn tickets in the ticket booth, then tap to play.',
+      ticketTotal >= GAME_COST ? '' : 'error'
+    );
+    updateHint();
+    frameId = requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>

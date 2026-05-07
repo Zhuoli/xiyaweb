@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Town - Xiya's World</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Comic+Neue:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+      color: #5b4b65;
+      padding: 24px 16px 60px;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255,255,255,0.9), transparent 14%),
+        radial-gradient(circle at 85% 18%, rgba(255,255,255,0.8), transparent 18%),
+        linear-gradient(180deg, #b9e5ff 0%, #ffe9b3 60%, #c8f5d4 100%);
+    }
+
+    .page { max-width: 980px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 130px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.95);
+      border: 3px solid #FF69B4;
+      color: #FF69B4;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+    }
+    .title-box {
+      flex: 1;
+      text-align: center;
+      background: rgba(255,255,255,0.92);
+      border: 3px solid #ffb0d9;
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+    }
+    .title-box h1 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 2.5rem;
+    }
+    .title-box p { color: #687596; font-size: 1.05rem; margin-top: 4px; }
+
+    /* === Town stage === */
+    .town-stage {
+      position: relative;
+      padding: 24px;
+      border-radius: 32px;
+      background: rgba(255,255,255,0.92);
+      border: 4px solid #ffb347;
+      box-shadow: 0 16px 34px rgba(0,0,0,0.12);
+      margin-bottom: 22px;
+    }
+    .town-svg-wrap {
+      position: relative;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .town-svg {
+      width: 100%;
+      max-width: 760px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,0.18));
+    }
+    .town-svg .shop {
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.2s ease;
+      transform-origin: center;
+    }
+    .town-svg .shop:hover, .town-svg .shop.near {
+      filter: drop-shadow(0 0 14px rgba(255,179,71,0.95));
+    }
+    .town-svg .shop:hover rect.shop-body { transform: translateY(-3px); }
+
+    /* === The walking avatar in the town === */
+    .town-char {
+      position: absolute;
+      left: 50%;
+      top: 84%;
+      transform: translate(-50%, -100%);
+      z-index: 10;
+      pointer-events: none;
+      transition: left 0.18s ease, top 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .town-char-name {
+      background: rgba(20,12,30,0.85);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.8rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 2px solid #ffb347;
+      white-space: nowrap;
+    }
+    .town-char-sprite {
+      --face-scale: 1;
+      font-size: 2.2rem;
+      line-height: 1;
+      filter: drop-shadow(0 6px 6px rgba(0,0,0,0.35));
+      animation: townCharBob 1.2s ease-in-out infinite;
+    }
+    .town-char-sprite.face-left { --face-scale: -1; }
+    .town-char-sprite img {
+      width: 40px; height: 40px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+    }
+    /* 🎒 Backpack on the town avatar */
+    .town-char-sprite { position: relative; }
+    .town-char-sprite::after {
+      content: '🎒';
+      position: absolute;
+      bottom: 2px;
+      right: -8px;
+      font-size: 1rem;
+      transform: scaleX(var(--face-scale, 1)) rotate(-12deg);
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+      pointer-events: none;
+    }
+    @keyframes townCharBob {
+      0%, 100% { transform: scaleX(var(--face-scale, 1)) translateY(0); }
+      50%      { transform: scaleX(var(--face-scale, 1)) translateY(-4px); }
+    }
+    .town-char.walking .town-char-sprite {
+      animation: townCharWalk 0.32s ease-in-out infinite;
+    }
+    /* When walking, lean forward in the walking direction so it's obvious which way she's going */
+    @keyframes townCharWalk {
+      0%, 100% { transform: scaleX(var(--face-scale, 1)) translateY(0)  rotate(8deg); }
+      50%      { transform: scaleX(var(--face-scale, 1)) translateY(-7px) rotate(16deg); }
+    }
+    .town-char-shadow {
+      width: 36px; height: 8px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.25);
+      filter: blur(2px);
+      margin-top: -2px;
+    }
+
+    /* === Town NPCs === */
+    .npc {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      z-index: 8;
+      cursor: pointer;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: top 0.3s ease;
+    }
+    .npc-name {
+      background: rgba(20,12,30,0.7);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.7rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .npc-emoji {
+      --npc-face: 1;
+      font-size: 1.8rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35));
+      animation: npcBob 1.2s ease-in-out infinite;
+    }
+    .npc-emoji.face-left { --npc-face: -1; }
+    @keyframes npcBob {
+      0%, 100% { transform: scaleX(var(--npc-face, 1)) translateY(0)  rotate(-3deg); }
+      50%      { transform: scaleX(var(--npc-face, 1)) translateY(-4px) rotate(3deg); }
+    }
+    .npc:hover .npc-emoji {
+      filter: drop-shadow(0 0 10px gold) drop-shadow(0 4px 6px rgba(0,0,0,0.35));
+    }
+    .npc-shadow {
+      width: 28px; height: 6px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.25);
+      filter: blur(2px);
+      margin-top: -1px;
+    }
+    /* Speech bubble that pops above an NPC when clicked */
+    .npc-speech {
+      position: absolute;
+      bottom: 90%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.95rem;
+      padding: 7px 14px;
+      border-radius: 14px;
+      border: 2px solid #ff7dbd;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+      white-space: nowrap;
+      animation: npcSpeechPop 3s ease-out forwards;
+      pointer-events: none;
+    }
+    .npc-speech::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 8px 6px 0 6px;
+      border-color: #ff7dbd transparent transparent transparent;
+    }
+    @keyframes npcSpeechPop {
+      0%   { transform: translateX(-50%) scale(0.6); opacity: 0; }
+      15%  { transform: translateX(-50%) scale(1.05); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateX(-50%) scale(1) translateY(-6px); opacity: 0; }
+    }
+
+    .town-controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+    .town-controls button {
+      background: linear-gradient(180deg, #fff 0%, #ffe4f1 100%);
+      border: 3px solid #ff7dbd;
+      color: #c43d85;
+      border-radius: 12px;
+      width: 56px; height: 56px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+      font-family: 'Bubblegum Sans', cursive;
+    }
+    .town-controls button:active { transform: scale(0.92); background: #ff7dbd; color: #fff; }
+    .town-controls .enter-btn { width: auto; padding: 0 18px; }
+    .town-hint {
+      text-align: center;
+      color: #7a6d95;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    /* === Shops grid (clickable) === */
+    .shops-card {
+      padding: 22px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.92);
+      border: 4px solid #ffb0d9;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+    }
+    .shops-title {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 1.7rem;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .shops-sub {
+      text-align: center;
+      color: #7a6d95;
+      margin-bottom: 18px;
+    }
+    .shops-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+    }
+    .shop-card {
+      cursor: pointer;
+      padding: 16px 12px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fff 0%, var(--shop-soft, #ffe4f1) 100%);
+      border: 3px solid var(--shop-accent, #ff7dbd);
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      font-family: 'Bubblegum Sans', cursive;
+      color: var(--shop-accent, #c43d85);
+    }
+    .shop-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+    }
+    .shop-card.visited {
+      box-shadow: inset 0 0 0 2px #ffd97d, 0 8px 16px rgba(255,179,71,0.15);
+    }
+    .shop-card.visited::after {
+      content: ' ✓';
+      color: #4cc16f;
+    }
+    .shop-emoji { font-size: 3rem; display: block; margin-bottom: 4px; }
+    .shop-name { font-size: 1.1rem; }
+
+    /* === Visit popup === */
+    .visit-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(40,20,60,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .visit-modal.open { display: flex; }
+    .visit-card {
+      background: linear-gradient(180deg, #fff 0%, var(--shop-soft, #fff8e0) 100%);
+      border: 4px solid var(--shop-accent, #ffb347);
+      border-radius: 28px;
+      padding: 30px 28px;
+      width: min(90%, 380px);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      animation: visitPop 0.3s ease-out;
+    }
+    @keyframes visitPop {
+      0%   { transform: scale(0.7) rotate(-5deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .visit-emoji { font-size: 4rem; display: block; margin-bottom: 6px; }
+    .visit-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: var(--shop-accent, #c43d85);
+      font-size: 1.7rem;
+      margin-bottom: 6px;
+    }
+    .visit-card p { color: #5b4b65; margin-bottom: 14px; }
+    .visit-reward {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px dashed #ffb347;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      margin-bottom: 12px;
+    }
+    .visit-close {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(255,125,189,0.35);
+    }
+
+    @media (max-width: 768px) {
+      .top-bar { flex-direction: column; }
+      .title-box h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="top-bar">
+      <a class="back-link" href="index.html">⬅ Back Home</a>
+      <div class="title-box">
+        <h1>🏛️ The Town 🏛️</h1>
+        <p>Click a shop to visit! First visit to each shop gives you 🎟️ tickets!</p>
+      </div>
+    </div>
+
+    <section class="town-stage">
+     <div class="town-svg-wrap">
+      <svg class="town-svg" viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" aria-label="Welcome to town!">
+        <!-- sky -->
+        <rect x="0" y="0" width="760" height="220" fill="url(#townSky)"/>
+        <!-- sun -->
+        <circle cx="650" cy="50" r="28" fill="#ffd97d"/>
+        <text x="650" y="60" font-size="32" text-anchor="middle">☀️</text>
+        <!-- clouds -->
+        <text x="100" y="50" font-size="28">☁️</text>
+        <text x="320" y="40" font-size="24">☁️</text>
+        <text x="500" y="55" font-size="26">☁️</text>
+        <!-- distant trees -->
+        <text x="20" y="220" font-size="40">🌳</text>
+        <text x="700" y="220" font-size="40">🌲</text>
+        <!-- ground -->
+        <rect x="0" y="220" width="760" height="100" fill="#a4dfb0"/>
+        <!-- street -->
+        <rect x="0" y="270" width="760" height="35" fill="#7a7080"/>
+        <line x1="0" y1="288" x2="760" y2="288" stroke="#fff" stroke-width="2" stroke-dasharray="22,16"/>
+
+        <!-- 🏪 Shop -->
+        <g class="shop" data-shop="shop">
+          <rect class="shop-body" x="40"  y="155" width="100" height="115" rx="4" fill="#ff8ac8" stroke="#c43d85" stroke-width="3"/>
+          <polygon points="30,160 90,118 150,160" fill="#c43d85" stroke="#7a2855" stroke-width="2"/>
+          <rect x="70" y="195" width="38" height="55" rx="3" fill="#fff8d6" stroke="#7a2855" stroke-width="2"/>
+          <text x="90" y="148" font-size="14" text-anchor="middle" fill="#fff" font-family="Bubblegum Sans, cursive">SHOP</text>
+          <text x="90" y="232" font-size="22" text-anchor="middle">🛍️</text>
+        </g>
+
+        <!-- 🍦 Ice cream -->
+        <g class="shop" data-shop="icecream">
+          <rect class="shop-body" x="170" y="155" width="100" height="115" rx="4" fill="#a9ddff" stroke="#5b8dba" stroke-width="3"/>
+          <polygon points="160,160 220,118 280,160" fill="#5b8dba" stroke="#3a5a82" stroke-width="2"/>
+          <rect x="200" y="195" width="38" height="55" rx="3" fill="#fff8d6" stroke="#3a5a82" stroke-width="2"/>
+          <text x="220" y="148" font-size="13" text-anchor="middle" fill="#fff" font-family="Bubblegum Sans, cursive">ICE CREAM</text>
+          <text x="220" y="232" font-size="22" text-anchor="middle">🍦</text>
+        </g>
+
+        <!-- 🎪 Circus -->
+        <g class="shop" data-shop="circus">
+          <rect class="shop-body" x="300" y="170" width="100" height="100" rx="4" fill="#fff3d6" stroke="#d4a96a" stroke-width="3"/>
+          <polygon points="290,175 350,108 410,175" fill="#ff5c9e" stroke="#a83a73" stroke-width="2"/>
+          <line x1="310" y1="175" x2="310" y2="270" stroke="#a83a73" stroke-width="3"/>
+          <line x1="330" y1="175" x2="330" y2="270" stroke="#a83a73" stroke-width="3"/>
+          <line x1="370" y1="175" x2="370" y2="270" stroke="#a83a73" stroke-width="3"/>
+          <line x1="390" y1="175" x2="390" y2="270" stroke="#a83a73" stroke-width="3"/>
+          <text x="350" y="232" font-size="22" text-anchor="middle">🎪</text>
+        </g>
+
+        <!-- 🍞 Bakery -->
+        <g class="shop" data-shop="bakery">
+          <rect class="shop-body" x="430" y="155" width="100" height="115" rx="4" fill="#ffd9b3" stroke="#a86b3a" stroke-width="3"/>
+          <polygon points="420,160 480,118 540,160" fill="#a86b3a" stroke="#6a4220" stroke-width="2"/>
+          <rect x="460" y="195" width="38" height="55" rx="3" fill="#7a4a22" stroke="#5a3a1a" stroke-width="2"/>
+          <text x="480" y="148" font-size="14" text-anchor="middle" fill="#fff" font-family="Bubblegum Sans, cursive">BAKERY</text>
+          <text x="480" y="232" font-size="22" text-anchor="middle">🥐</text>
+        </g>
+
+        <!-- 🌸 Flower shop -->
+        <g class="shop" data-shop="flowers">
+          <rect class="shop-body" x="560" y="155" width="100" height="115" rx="4" fill="#c8f5d4" stroke="#49c98d" stroke-width="3"/>
+          <polygon points="550,160 610,118 670,160" fill="#49c98d" stroke="#2a8a5a" stroke-width="2"/>
+          <rect x="590" y="195" width="38" height="55" rx="3" fill="#fff8d6" stroke="#2a8a5a" stroke-width="2"/>
+          <text x="610" y="148" font-size="13" text-anchor="middle" fill="#fff" font-family="Bubblegum Sans, cursive">FLOWERS</text>
+          <text x="610" y="232" font-size="22" text-anchor="middle">🌸</text>
+          <text x="565" y="265" font-size="14">🌷</text>
+          <text x="650" y="265" font-size="14">🌻</text>
+        </g>
+
+        <!-- 📮 Post office at the very right, in a smaller spot -->
+        <g class="shop" data-shop="postoffice">
+          <rect class="shop-body" x="690" y="180" width="60" height="90" rx="4" fill="#ffd97d" stroke="#a86b3a" stroke-width="3"/>
+          <polygon points="685,185 720,150 755,185" fill="#a86b3a" stroke="#6a4220" stroke-width="2"/>
+          <rect x="708" y="208" width="24" height="40" rx="2" fill="#7a4a22"/>
+          <text x="720" y="170" font-size="12" text-anchor="middle" fill="#fff" font-family="Bubblegum Sans, cursive">POST</text>
+          <text x="720" y="240" font-size="16" text-anchor="middle">📮</text>
+        </g>
+
+        <defs>
+          <linearGradient id="townSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b9e5ff"/>
+            <stop offset="1" stop-color="#fff8d6"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Walking avatar — positioned over the SVG via percentages -->
+      <div class="town-char" id="townChar">
+        <div class="town-char-name" id="townCharName">You</div>
+        <div class="town-char-sprite" id="townCharSprite">🐰</div>
+        <div class="town-char-shadow"></div>
+      </div>
+     </div>
+
+      <div class="town-controls" aria-label="Walk around town">
+        <button type="button" id="townLeft"  aria-label="Walk left">◀</button>
+        <button type="button" id="townEnter" class="enter-btn" aria-label="Enter the nearest shop">Enter ⤴</button>
+        <button type="button" id="townRight" aria-label="Walk right">▶</button>
+      </div>
+      <p class="town-hint">Use arrow keys ← → to walk, then ↑ (or "Enter") to visit a shop! ✨</p>
+    </section>
+
+    <section class="shops-card">
+      <h2 class="shops-title">🛍️ Shops in the Town 🛍️</h2>
+      <p class="shops-sub" id="shopsSub">Click a shop above OR a card below to visit. Each first visit gives 2 🎟️ tickets!</p>
+      <div class="shops-grid" id="shopsGrid"></div>
+    </section>
+  </main>
+
+  <!-- Visit popup -->
+  <div class="visit-modal" id="visitModal" role="dialog" aria-modal="true">
+    <div class="visit-card" id="visitCard">
+      <span class="visit-emoji" id="visitEmoji">🛍️</span>
+      <h3 id="visitTitle">Welcome!</h3>
+      <p id="visitDescription">...</p>
+      <div class="visit-reward" id="visitReward" style="display:none;">+2 🎟️ tickets!</div>
+      <br>
+      <button class="visit-close" type="button" id="visitClose">Bye for now!</button>
+    </div>
+  </div>
+
+  <script src="day-night.js"></script>
+  <script>
+    const shops = [
+      { id:'shop',       emoji:'🛍️', name:'The Shop',
+        accent:'#c43d85', soft:'#ffe4f1',
+        msgs:[
+          'Welcome to the shop! Browse around!',
+          'Look at all this fancy stuff!',
+          'Come back soon, friend!',
+        ] },
+      { id:'icecream',   emoji:'🍦', name:'Ice Cream Shop',
+        accent:'#5b8dba', soft:'#e4f1ff',
+        msgs:[
+          'Yum! Free chocolate scoop today!',
+          'Strawberry, mint, or rainbow swirl?',
+          'My favorite is the bunny-tail flavor!',
+        ] },
+      { id:'circus',     emoji:'🎪', name:'The Circus',
+        accent:'#a83a73', soft:'#ffe4f1',
+        msgs:[
+          'Step right up! Watch the bunny acrobats!',
+          '🎉 The clowns are juggling cookies!',
+          '🎈 Free balloons for everyone!',
+        ] },
+      { id:'bakery',     emoji:'🥐', name:'The Bakery',
+        accent:'#a86b3a', soft:'#ffe9d8',
+        msgs:[
+          'Fresh muffins, just out of the oven!',
+          '🍪 Take a free cookie, on the house!',
+          'Smells like cinnamon in here!',
+        ] },
+      { id:'flowers',    emoji:'🌸', name:'Flower Shop',
+        accent:'#49c98d', soft:'#e2f8ee',
+        msgs:[
+          'Pick any flower for your friends!',
+          'The roses are blooming today!',
+          '🌻 Sunflowers as tall as you!',
+        ] },
+      { id:'postoffice', emoji:'📮', name:'Post Office',
+        accent:'#a86b3a', soft:'#fff3d9',
+        msgs:[
+          'Send a letter to a friend with their magic code!',
+          'Stamps! Stamps! Pretty stamps!',
+          '📬 You\'ve got mail! (just kidding 😄)',
+        ] },
+    ];
+
+    const VISIT_REWARD = 2;
+    const VISITS_KEY = 'xiya_town_visits';
+    function loadVisits() {
+      try { const a = JSON.parse(localStorage.getItem(VISITS_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+      catch (e) { return []; }
+    }
+    function saveVisits(list) { localStorage.setItem(VISITS_KEY, JSON.stringify(list)); }
+
+    let visits = loadVisits();
+
+    // === Walking avatar in the town === //
+    // Each shop has an x-coordinate (in % of the town width) where the avatar
+    // is "near enough" to enter it.
+    const SHOP_POS = {
+      shop:       12,
+      icecream:   29,
+      circus:     46,
+      bakery:     63,
+      flowers:    80,
+      postoffice: 95,
+    };
+
+    // Set the avatar emoji from saved avatar
+    function loadAvatar() {
+      try { return JSON.parse(localStorage.getItem('xiya_avatar') || 'null'); }
+      catch (e) { return null; }
+    }
+    const avatar    = loadAvatar();
+    const myEmoji   = (avatar && avatar.emoji) || '🐰';
+    const myImg     = (avatar && avatar.imageData && avatar.imageData.startsWith('data:image/png;base64,')) ? avatar.imageData : null;
+    const myName    = (avatar && (avatar.customName || avatar.name)) || 'You';
+    const charSprite = document.getElementById('townCharSprite');
+    if (myImg) {
+      const img = document.createElement('img');
+      img.src = myImg; img.alt = myName;
+      charSprite.replaceChildren(img);
+    } else {
+      charSprite.textContent = myEmoji;
+    }
+    document.getElementById('townCharName').textContent = myName;
+
+    const townChar = document.getElementById('townChar');
+    let charX = 50;       // % across the town
+    let walking = false;
+    let walkTimer = null;
+    function placeChar() {
+      townChar.style.left = charX + '%';
+      highlightNearShop();
+    }
+    placeChar();
+
+    function findNearestShop() {
+      let best = null, bestDist = 999;
+      for (const id in SHOP_POS) {
+        const dist = Math.abs(SHOP_POS[id] - charX);
+        if (dist < bestDist) { bestDist = dist; best = id; }
+      }
+      return { id: best, dist: bestDist };
+    }
+    function highlightNearShop() {
+      const { id, dist } = findNearestShop();
+      document.querySelectorAll('.town-svg .shop').forEach(g => {
+        g.classList.toggle('near', g.dataset.shop === id && dist < 8);
+      });
+    }
+    function startWalk() {
+      if (walking) return;
+      walking = true;
+      townChar.classList.add('walking');
+    }
+    function stopWalkSoon() {
+      clearTimeout(walkTimer);
+      walkTimer = setTimeout(() => {
+        walking = false;
+        townChar.classList.remove('walking');
+      }, 220);
+    }
+    function setFacing(dir) {
+      if (dir === 'left')  charSprite.classList.add('face-left');
+      if (dir === 'right') charSprite.classList.remove('face-left');
+    }
+    function move(dir) {
+      const step = 4;
+      if (dir === 'left')  { charX = Math.max(5,  charX - step); setFacing('left'); }
+      if (dir === 'right') { charX = Math.min(95, charX + step); setFacing('right'); }
+      startWalk();
+      stopWalkSoon();
+      placeChar();
+    }
+    function enterNearestShop() {
+      const { id, dist } = findNearestShop();
+      if (dist < 10) {
+        const shop = shops.find(s => s.id === id);
+        if (shop) visitShop(shop);
+      }
+    }
+
+    // Keyboard controls
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') { e.preventDefault(); move('left');  }
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); move('right'); }
+      if (e.key === 'ArrowUp'    || e.key === 'w' || e.key === 'W' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        enterNearestShop();
+      }
+    });
+    // On-screen buttons
+    function bindRepeatBtn(btn, fn) {
+      let interval = null;
+      const press = (e) => { e.preventDefault(); fn(); interval = setInterval(fn, 140); };
+      const release = () => { if (interval) { clearInterval(interval); interval = null; } };
+      btn.addEventListener('pointerdown', press);
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointerleave', release);
+      btn.addEventListener('pointercancel', release);
+    }
+    bindRepeatBtn(document.getElementById('townLeft'),  () => move('left'));
+    bindRepeatBtn(document.getElementById('townRight'), () => move('right'));
+    document.getElementById('townEnter').addEventListener('click', enterNearestShop);
+
+    // === Random NPCs walking around the town === //
+    const NPC_POOL = [
+      { emoji: '🐰', name: 'Buns'    },
+      { emoji: '🐱', name: 'Whiskers' },
+      { emoji: '🐼', name: 'Bambo'   },
+      { emoji: '🦊', name: 'Foxy'    },
+      { emoji: '🐨', name: 'Eucy'    },
+      { emoji: '🐯', name: 'Stripes' },
+      { emoji: '🐻', name: 'Bobo'    },
+      { emoji: '🦁', name: 'Roar'    },
+      { emoji: '🐸', name: 'Hoppy'   },
+      { emoji: '🐮', name: 'Mooie'   },
+      { emoji: '🐷', name: 'Pinky'   },
+      { emoji: '🦝', name: 'Bandit'  },
+    ];
+    const PHRASES = [
+      'Hi there!',
+      'What a nice day!',
+      'Have you tried the bakery? 🥐',
+      'I love this town! 💗',
+      'The circus is amazing! 🎪',
+      'Do you have a magic code? ✨',
+      "Don't forget to sleep!",
+      'Free cookies at the bakery!',
+      "Have you found a hidden passage?",
+      'I just got an ice cream! 🍦',
+      'Wave hi to my friends!',
+      'Cool avatar!',
+      'See you around!',
+      'Pretty flowers today! 🌸',
+      'Going to the post office.',
+    ];
+
+    const townSvgWrap = document.querySelector('.town-svg-wrap');
+    const npcs = [];
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffled(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function spawnNPC() {
+      const proto = pick(NPC_POOL);
+      const el = document.createElement('div');
+      el.className = 'npc';
+      el.innerHTML = `
+        <div class="npc-name">${proto.name}</div>
+        <div class="npc-emoji">${proto.emoji}</div>
+        <div class="npc-shadow"></div>
+      `;
+      // Walk along the lower part of the town (y between 70%-92%)
+      const y = 78 + Math.random() * 12;
+      el.style.top = y + '%';
+      const npc = {
+        el,
+        emojiEl: el.querySelector('.npc-emoji'),
+        x: Math.random() * 80 + 10,                            // start anywhere
+        vx: (Math.random() < 0.5 ? -1 : 1) * (0.04 + Math.random() * 0.08),  // %/frame
+        phraseQueue: shuffled(PHRASES),       // every phrase shown once before any repeats
+      };
+      el.style.left = npc.x + '%';
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        talkToNPC(npc);
+      });
+      townSvgWrap.appendChild(el);
+      npcs.push(npc);
+    }
+
+    // === Walking the player toward the NPC, then talking === //
+    let walkingToNPC = false;
+    function walkPlayerToward(targetX, onArrive) {
+      walkingToNPC = true;
+      const stepInterval = setInterval(() => {
+        const dx = targetX - charX;
+        if (Math.abs(dx) <= 5) {
+          clearInterval(stepInterval);
+          walkingToNPC = false;
+          onArrive();
+          return;
+        }
+        move(dx > 0 ? 'right' : 'left');
+      }, 200);
+    }
+    function talkToNPC(npc) {
+      if (npc.talking || walkingToNPC) return;       // already busy
+      npc.talking = true;                            // stop the NPC walking
+      walkPlayerToward(npc.x, () => {
+        showSpeech(npc);
+        // After the speech bubble fades, the NPC starts walking again
+        setTimeout(() => { npc.talking = false; }, 3000);
+      });
+    }
+
+    function showSpeech(npc) {
+      // Don't stack bubbles — remove any existing one for this NPC first
+      const existing = npc.el.querySelector('.npc-speech');
+      if (existing) existing.remove();
+      // Pull the next fresh phrase from the queue. When all phrases have
+      // been used, reshuffle so the order changes the next round.
+      if (!npc.phraseQueue || npc.phraseQueue.length === 0) {
+        npc.phraseQueue = shuffled(PHRASES);
+      }
+      const phrase = npc.phraseQueue.shift();
+      const bubble = document.createElement('div');
+      bubble.className = 'npc-speech';
+      bubble.textContent = phrase;
+      npc.el.appendChild(bubble);
+      setTimeout(() => bubble.remove(), 3000);
+    }
+
+    // Spawn 4 random NPCs
+    for (let i = 0; i < 4; i++) spawnNPC();
+
+    // Animate them walking — but pause an NPC while it's talking with you!
+    function tickNPCs() {
+      npcs.forEach(npc => {
+        if (npc.talking) {
+          // Stand still and look at the player
+          const lookLeft = (charX < npc.x);
+          npc.emojiEl.classList.toggle('face-left', lookLeft);
+          return;
+        }
+        npc.x += npc.vx;
+        if (npc.x < 5)  { npc.x = 5;  npc.vx = -npc.vx; }
+        if (npc.x > 95) { npc.x = 95; npc.vx = -npc.vx; }
+        npc.el.style.left = npc.x + '%';
+        npc.emojiEl.classList.toggle('face-left', npc.vx < 0);
+      });
+      requestAnimationFrame(tickNPCs);
+    }
+    tickNPCs();
+
+    // Render shop cards
+    const grid = document.getElementById('shopsGrid');
+    shops.forEach(shop => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'shop-card' + (visits.includes(shop.id) ? ' visited' : '');
+      card.style.setProperty('--shop-accent', shop.accent);
+      card.style.setProperty('--shop-soft', shop.soft);
+      card.dataset.shopId = shop.id;
+      card.innerHTML = `
+        <span class="shop-emoji">${shop.emoji}</span>
+        <span class="shop-name">${shop.name}</span>
+      `;
+      card.addEventListener('click', () => visitShop(shop));
+      grid.appendChild(card);
+    });
+
+    // Wire up the SVG shops too
+    document.querySelectorAll('.town-svg .shop').forEach(g => {
+      const id = g.dataset.shop;
+      const shop = shops.find(s => s.id === id);
+      if (!shop) return;
+      g.addEventListener('click', () => visitShop(shop));
+    });
+
+    // Visit popup
+    const modal     = document.getElementById('visitModal');
+    const card      = document.getElementById('visitCard');
+    const titleEl   = document.getElementById('visitTitle');
+    const descEl    = document.getElementById('visitDescription');
+    const rewardEl  = document.getElementById('visitReward');
+    const emojiEl   = document.getElementById('visitEmoji');
+    const closeBtn  = document.getElementById('visitClose');
+
+    function visitShop(shop) {
+      // The circus is special! Going there opens the actual circus page.
+      if (shop.id === 'circus') {
+        // Mark as visited so the trophy/ticket logic still works
+        const isFirstVisit = !visits.includes(shop.id);
+        if (isFirstVisit) {
+          visits.push(shop.id);
+          saveVisits(visits);
+          const cur = Number(localStorage.getItem('xiya_ticket_total') || 0);
+          localStorage.setItem('xiya_ticket_total', String(cur + VISIT_REWARD));
+        }
+        window.location.href = 'circus.html';
+        return;
+      }
+      card.style.setProperty('--shop-accent', shop.accent);
+      card.style.setProperty('--shop-soft', shop.soft);
+      emojiEl.textContent = shop.emoji;
+      titleEl.textContent = shop.name;
+      descEl.textContent  = shop.msgs[Math.floor(Math.random() * shop.msgs.length)];
+
+      const isFirstVisit = !visits.includes(shop.id);
+      if (isFirstVisit) {
+        visits.push(shop.id);
+        saveVisits(visits);
+        // Award tickets
+        const cur = Number(localStorage.getItem('xiya_ticket_total') || 0);
+        localStorage.setItem('xiya_ticket_total', String(cur + VISIT_REWARD));
+        rewardEl.textContent = `+${VISIT_REWARD} 🎟️ tickets! (first visit!)`;
+        rewardEl.style.display = 'inline-block';
+        // Mark the matching card as visited
+        const cardEl = grid.querySelector(`.shop-card[data-shop-id="${shop.id}"]`);
+        if (cardEl) cardEl.classList.add('visited');
+      } else {
+        rewardEl.style.display = 'none';
+      }
+      modal.classList.add('open');
+    }
+    function closeVisit() { modal.classList.remove('open'); }
+    closeBtn.addEventListener('click', closeVisit);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeVisit(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVisit(); });
+  </script>
+</body>
+</html>

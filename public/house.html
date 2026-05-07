@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My House - Xiya's World</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Comic+Neue:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255,255,255,0.9), transparent 14%),
+        radial-gradient(circle at 85% 18%, rgba(255,255,255,0.7), transparent 18%),
+        linear-gradient(180deg, #8fd8ff 0%, #ffdff2 50%, #c8f5d4 100%);
+      color: #5b4b65;
+      padding: 24px 16px 60px;
+    }
+
+    .page { max-width: 980px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 120px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      border: 3px solid #FF69B4;
+      color: #FF69B4;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+    }
+    .title-box {
+      flex: 1;
+      text-align: center;
+      background: rgba(255,255,255,0.88);
+      border: 3px solid #ffb0d9;
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+    }
+    .title-box h1 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #FF69B4;
+      font-size: 2.5rem;
+      margin-bottom: 6px;
+    }
+    .title-box p { color: #687596; font-size: 1.05rem; }
+
+    /* === The House Picture === */
+    .house-stage {
+      position: relative;
+      padding: 30px 20px 20px;
+      border-radius: 34px;
+      background: rgba(255,255,255,0.85);
+      border: 4px solid #FF69B4;
+      box-shadow: 0 16px 34px rgba(0,0,0,0.12);
+      margin-bottom: 22px;
+      text-align: center;
+    }
+    .house-svg {
+      width: min(100%, 520px);
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,0.18));
+    }
+    .house-svg .house-room-link { cursor: pointer; transition: filter 0.2s ease; }
+    .house-svg .house-room-link rect { transition: opacity 0.2s ease, fill 0.2s ease; }
+    .house-svg .house-room-link:hover rect { opacity: 0.95; }
+    .house-svg .house-room-link:hover { filter: drop-shadow(0 0 8px rgba(255,125,189,0.7)); }
+    .house-svg .room-emoji { font-size: 30px; }
+    .house-svg .room-label { font-size: 10px; font-weight: 700; }
+    .house-greeting {
+      margin-top: 14px;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.4rem;
+      color: #c43d85;
+    }
+
+    /* === Paint your house === */
+    .paint-card {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fff8e0 0%, #fff0f7 100%);
+      border: 3px dashed #ff7dbd;
+      text-align: center;
+    }
+    .paint-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #FF69B4;
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+    .paint-themes {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .paint-theme {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 3px solid #ff7dbd;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .paint-theme:hover { transform: translateY(-3px); box-shadow: 0 8px 14px rgba(0,0,0,0.12); }
+    .paint-theme.active { background: #ff7dbd; color: #fff; box-shadow: 0 0 0 4px rgba(255,125,189,0.25); }
+    .paint-theme .swatches {
+      display: inline-flex;
+      gap: 2px;
+    }
+    .paint-theme .swatch {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+    }
+
+    .paint-custom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      padding-top: 10px;
+      border-top: 2px dashed #ffc6e2;
+    }
+    .paint-custom label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+    }
+    .paint-custom input[type="color"] {
+      width: 38px; height: 38px;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      cursor: pointer;
+      padding: 0;
+      background: none;
+    }
+
+    /* === Rooms Grid === */
+    .rooms-card {
+      padding: 24px;
+      border-radius: 32px;
+      background: rgba(255,255,255,0.92);
+      border: 4px solid #ffb0d9;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+    }
+    .rooms-title {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #FF69B4;
+      font-size: 1.7rem;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .rooms-sub {
+      text-align: center;
+      color: #7a6d95;
+      margin-bottom: 18px;
+    }
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+    }
+    .room-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 18px 12px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fff 0%, var(--room-soft, #ffe4f1) 100%);
+      border: 3px solid var(--room-accent, #ff7dbd);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      text-align: center;
+      text-decoration: none;
+    }
+    .room-card:hover {
+      transform: translateY(-6px) rotate(-2deg);
+      box-shadow: 0 12px 22px rgba(0,0,0,0.12);
+    }
+    .room-emoji {
+      font-size: 2.6rem;
+    }
+    .room-name {
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.15rem;
+      color: var(--room-accent, #c43d85);
+    }
+
+    @media (max-width: 768px) {
+      .top-bar { flex-direction: column; }
+      .title-box h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="top-bar">
+      <a class="back-link" href="index.html">Back to Town</a>
+      <div class="title-box">
+        <h1 id="houseTitle">My House</h1>
+        <p>Welcome to your cozy little place! Click a room to peek inside.</p>
+      </div>
+    </div>
+
+    <section class="house-stage">
+      <!-- A cute house — cross-section showing rooms inside, garden outside! -->
+      <svg class="house-svg" viewBox="0 0 600 410" xmlns="http://www.w3.org/2000/svg" aria-label="Inside view of your house with garden outside">
+        <defs>
+          <linearGradient id="roofShine" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- ground (extends under both house AND outdoor garden) -->
+        <ellipse cx="300" cy="396" rx="285" ry="12" fill="#a4dfb0"/>
+        <!-- roof -->
+        <polygon id="houseRoof" points="40,150 240,40 440,150" fill="#ff8ac8" stroke="#c43d85" stroke-width="3"/>
+        <polygon points="40,150 240,40 440,150" fill="url(#roofShine)" opacity="0.4"/>
+        <!-- chimney + smoke -->
+        <rect id="houseChimney" x="320" y="68" width="22" height="44" fill="#c43d85" stroke="#7a2855" stroke-width="2"/>
+        <circle cx="331" cy="60" r="6" fill="#fff" opacity="0.85"/>
+        <circle cx="338" cy="48" r="5" fill="#fff" opacity="0.75"/>
+        <circle cx="330" cy="38" r="4" fill="#fff" opacity="0.65"/>
+        <!-- house sign -->
+        <rect x="180" y="120" width="120" height="22" rx="4" fill="#fff" stroke="#c43d85" stroke-width="2"/>
+        <text id="houseSign" x="240" y="136" font-size="13" text-anchor="middle" fill="#c43d85" font-family="Bubblegum Sans, cursive">My House</text>
+
+        <!-- house body (the outer wall) -->
+        <rect id="houseBody" x="60" y="150" width="360" height="220" fill="#fff3d0" stroke="#d4a96a" stroke-width="3" rx="6"/>
+        <!-- floor between top and bottom rows -->
+        <line x1="60" y1="260" x2="420" y2="260" stroke="#d4a96a" stroke-width="3"/>
+        <!-- vertical walls dividing into 4 columns -->
+        <line x1="150" y1="150" x2="150" y2="370" stroke="#d4a96a" stroke-width="2"/>
+        <line x1="240" y1="150" x2="240" y2="370" stroke="#d4a96a" stroke-width="2"/>
+        <line x1="330" y1="150" x2="330" y2="370" stroke="#d4a96a" stroke-width="2"/>
+
+        <!-- 🚪 little doors between rooms (top floor) -->
+        <rect x="146" y="220" width="8" height="36" fill="#a86b3a" stroke="#5a3a1a" stroke-width="1.5" rx="2"/>
+        <circle cx="151" cy="240" r="1.2" fill="#ffd700"/>
+        <rect x="236" y="220" width="8" height="36" fill="#a86b3a" stroke="#5a3a1a" stroke-width="1.5" rx="2"/>
+        <circle cx="241" cy="240" r="1.2" fill="#ffd700"/>
+        <rect x="326" y="220" width="8" height="36" fill="#a86b3a" stroke="#5a3a1a" stroke-width="1.5" rx="2"/>
+        <circle cx="331" cy="240" r="1.2" fill="#ffd700"/>
+
+        <!-- 🚪 little doors between rooms (bottom floor) -->
+        <rect x="146" y="328" width="8" height="36" fill="#a86b3a" stroke="#5a3a1a" stroke-width="1.5" rx="2"/>
+        <circle cx="151" cy="348" r="1.2" fill="#ffd700"/>
+        <rect x="236" y="328" width="8" height="36" fill="#a86b3a" stroke="#5a3a1a" stroke-width="1.5" rx="2"/>
+        <circle cx="241" cy="348" r="1.2" fill="#ffd700"/>
+        <rect x="326" y="328" width="8" height="36" fill="#a86b3a" stroke="#5a3a1a" stroke-width="1.5" rx="2"/>
+        <circle cx="331" cy="348" r="1.2" fill="#ffd700"/>
+
+        <!-- 🪜 staircase connecting top and bottom floors -->
+        <text x="195" y="266" font-size="13" text-anchor="middle">🪜</text>
+
+        <!-- 🔘 little light switches on each room's wall -->
+        <rect x="142" y="172" width="6" height="9" fill="#fff" stroke="#888" stroke-width="0.8" rx="1"/>
+        <rect x="232" y="172" width="6" height="9" fill="#fff" stroke="#888" stroke-width="0.8" rx="1"/>
+        <rect x="322" y="172" width="6" height="9" fill="#fff" stroke="#888" stroke-width="0.8" rx="1"/>
+        <rect x="142" y="282" width="6" height="9" fill="#fff" stroke="#888" stroke-width="0.8" rx="1"/>
+        <rect x="232" y="282" width="6" height="9" fill="#fff" stroke="#888" stroke-width="0.8" rx="1"/>
+        <rect x="322" y="282" width="6" height="9" fill="#fff" stroke="#888" stroke-width="0.8" rx="1"/>
+
+        <!-- TOP FLOOR: 4 rooms, each filled with their things! -->
+        <a class="house-room-link" href="room.html?room=bedroom">
+          <rect x="63" y="153" width="84" height="104" fill="#efe4ff" opacity="0.6"/>
+          <text x="80"  y="172" font-size="13" text-anchor="middle">⭐</text>
+          <text x="135" y="172" font-size="14" text-anchor="middle">🌙</text>
+          <text x="105" y="208" font-size="26" text-anchor="middle">🛏️</text>
+          <text x="80"  y="238" font-size="13" text-anchor="middle">🧸</text>
+          <text x="130" y="238" font-size="13" text-anchor="middle">🐰</text>
+          <text class="room-label" x="105" y="252" text-anchor="middle" fill="#5b4b65" font-family="Bubblegum Sans, cursive">Bedroom</text>
+        </a>
+        <a class="house-room-link" href="room.html?room=bathroom">
+          <rect x="153" y="153" width="84" height="104" fill="#e4f1ff" opacity="0.6"/>
+          <text x="170" y="172" font-size="11" text-anchor="middle">🫧</text>
+          <text x="220" y="170" font-size="13" text-anchor="middle">🫧</text>
+          <text x="195" y="208" font-size="26" text-anchor="middle">🛁</text>
+          <text x="170" y="238" font-size="13" text-anchor="middle">🦆</text>
+          <text x="220" y="238" font-size="13" text-anchor="middle">🧼</text>
+          <text class="room-label" x="195" y="252" text-anchor="middle" fill="#5b4b65" font-family="Bubblegum Sans, cursive">Bathroom</text>
+        </a>
+        <a class="house-room-link" href="room.html?room=library">
+          <rect x="243" y="153" width="84" height="104" fill="#eaf0f6" opacity="0.6"/>
+          <text x="262" y="172" font-size="13" text-anchor="middle">🕯️</text>
+          <text x="310" y="170" font-size="13" text-anchor="middle">🐱</text>
+          <text x="285" y="208" font-size="26" text-anchor="middle">📚</text>
+          <text x="262" y="238" font-size="13" text-anchor="middle">📕</text>
+          <text x="310" y="238" font-size="13" text-anchor="middle">🪑</text>
+          <text class="room-label" x="285" y="252" text-anchor="middle" fill="#5b4b65" font-family="Bubblegum Sans, cursive">Library</text>
+        </a>
+        <a class="house-room-link" href="room.html?room=treasure">
+          <rect x="333" y="153" width="84" height="104" fill="#fff3d9" opacity="0.6"/>
+          <text x="352" y="172" font-size="12" text-anchor="middle">⭐</text>
+          <text x="400" y="172" font-size="13" text-anchor="middle">👑</text>
+          <text x="375" y="208" font-size="26" text-anchor="middle">💎</text>
+          <text x="352" y="238" font-size="13" text-anchor="middle">🪙</text>
+          <text x="400" y="238" font-size="13" text-anchor="middle">🎁</text>
+          <text class="room-label" x="375" y="252" text-anchor="middle" fill="#5b4b65" font-family="Bubblegum Sans, cursive">Treasure</text>
+        </a>
+
+        <!-- BOTTOM FLOOR: 4 rooms, each filled with their things! -->
+        <a class="house-room-link" href="room.html?room=kitchen">
+          <rect x="63" y="263" width="84" height="104" fill="#ffe9d8" opacity="0.6"/>
+          <text x="80"  y="282" font-size="13" text-anchor="middle">❄️</text>
+          <text x="130" y="282" font-size="13" text-anchor="middle">☕</text>
+          <text x="105" y="318" font-size="26" text-anchor="middle">🍪</text>
+          <text x="80"  y="348" font-size="13" text-anchor="middle">🥛</text>
+          <text x="130" y="348" font-size="13" text-anchor="middle">🧁</text>
+          <text class="room-label" x="105" y="362" text-anchor="middle" fill="#5b4b65" font-family="Bubblegum Sans, cursive">Kitchen</text>
+        </a>
+        <a class="house-room-link" href="room.html?room=art">
+          <rect x="153" y="263" width="84" height="104" fill="#e5f5ff" opacity="0.6"/>
+          <text x="170" y="282" font-size="13" text-anchor="middle">🌈</text>
+          <text x="220" y="282" font-size="13" text-anchor="middle">⭐</text>
+          <text x="195" y="318" font-size="26" text-anchor="middle">🎨</text>
+          <text x="170" y="348" font-size="13" text-anchor="middle">🖌️</text>
+          <text x="220" y="348" font-size="13" text-anchor="middle">✏️</text>
+          <text class="room-label" x="195" y="362" text-anchor="middle" fill="#5b4b65" font-family="Bubblegum Sans, cursive">Art Room</text>
+        </a>
+        <a class="house-room-link" href="room.html?room=playroom">
+          <rect x="243" y="263" width="84" height="104" fill="#ffe4f1" opacity="0.6"/>
+          <text x="260" y="282" font-size="13" text-anchor="middle">🎈</text>
+          <text x="310" y="282" font-size="13" text-anchor="middle">🎈</text>
+          <text x="285" y="318" font-size="26" text-anchor="middle">🪀</text>
+          <text x="260" y="348" font-size="13" text-anchor="middle">🧸</text>
+          <text x="310" y="348" font-size="13" text-anchor="middle">🎲</text>
+          <text class="room-label" x="285" y="362" text-anchor="middle" fill="#5b4b65" font-family="Bubblegum Sans, cursive">Playroom</text>
+        </a>
+        <!-- Window cell (was garden — now shows the view OUTSIDE to the garden) -->
+        <rect x="333" y="263" width="84" height="104" fill="#fff3d0" opacity="0.6"/>
+        <rect x="345" y="278" width="60" height="74" fill="#a9ddff" stroke="#5b8dba" stroke-width="2.5" rx="4"/>
+        <line x1="375" y1="278" x2="375" y2="352" stroke="#5b8dba" stroke-width="1.5"/>
+        <line x1="345" y1="315" x2="405" y2="315" stroke="#5b8dba" stroke-width="1.5"/>
+        <text x="362" y="305" font-size="13" text-anchor="middle">🌳</text>
+        <text x="388" y="305" font-size="13" text-anchor="middle">☀️</text>
+        <text x="362" y="345" font-size="13" text-anchor="middle">🌻</text>
+        <text x="388" y="345" font-size="13" text-anchor="middle">🌷</text>
+        <text class="room-label" x="375" y="362" text-anchor="middle" fill="#5b4b65" font-family="Bubblegum Sans, cursive">Window</text>
+
+        <!-- Front door (decoration + color picker target) -->
+        <rect id="houseDoor" x="210" y="370" width="60" height="22" rx="4" fill="#d65a9b" stroke="#7a2855" stroke-width="3"/>
+        <circle cx="258" cy="381" r="2.5" fill="#ffd700"/>
+        <text x="240" y="386" font-size="12" text-anchor="middle">💗</text>
+
+        <!-- 🌻 OUTDOOR GARDEN — to the right of the house, with a fence -->
+        <line x1="430" y1="180" x2="430" y2="380" stroke="#a4773e" stroke-width="3" stroke-dasharray="6,4"/>
+        <a class="house-room-link" href="room.html?room=garden">
+          <!-- sky -->
+          <rect x="435" y="180" width="155" height="100" fill="#a9ddff" rx="4"/>
+          <!-- grass -->
+          <rect x="435" y="280" width="155" height="100" fill="#a4dfb0" rx="4"/>
+          <!-- sun -->
+          <text x="565" y="208" font-size="22" text-anchor="middle">☀️</text>
+          <!-- clouds -->
+          <text x="465" y="205" font-size="16" text-anchor="middle">☁️</text>
+          <!-- butterfly + bee -->
+          <text x="500" y="240" font-size="18" text-anchor="middle">🦋</text>
+          <text x="555" y="265" font-size="14" text-anchor="middle">🐝</text>
+          <!-- flowers in the grass -->
+          <text x="455" y="345" font-size="22" text-anchor="middle">🌻</text>
+          <text x="490" y="355" font-size="22" text-anchor="middle">🌷</text>
+          <text x="525" y="345" font-size="22" text-anchor="middle">🌼</text>
+          <!-- bunny -->
+          <text x="565" y="365" font-size="20" text-anchor="middle">🐰</text>
+          <!-- label -->
+          <text class="room-label" x="512" y="390" text-anchor="middle" fill="#5b4b65" font-family="Bubblegum Sans, cursive">🌻 Garden</text>
+        </a>
+
+        <!-- flowers right next to the house (front yard) -->
+        <text x="38" y="395" font-size="22">🌸</text>
+        <text x="20" y="395" font-size="18">🌷</text>
+      </svg>
+      <p class="house-greeting" id="houseGreeting">Welcome home! 💗</p>
+
+      <div class="paint-card">
+        <h3>🎨 Paint your house!</h3>
+        <div class="paint-themes" id="paintThemes"></div>
+        <div class="paint-custom">
+          <label>🏠 Roof:  <input type="color" id="paintRoof"  value="#ff8ac8"></label>
+          <label>🧱 Walls: <input type="color" id="paintBody"  value="#fff3d0"></label>
+          <label>🚪 Door:  <input type="color" id="paintDoor"  value="#d65a9b"></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="rooms-card">
+      <h2 class="rooms-title">🚪 The Rooms 🚪</h2>
+      <p class="rooms-sub">Click a room (in the house above OR a card below) to peek inside!</p>
+      <div class="rooms-grid" id="roomsGrid">
+        <a class="room-card" href="room.html?room=bedroom"
+          style="--room-accent:#b77dff; --room-soft:#efe4ff;">
+          <span class="room-emoji">🛏️</span><span class="room-name">Bedroom</span>
+        </a>
+        <a class="room-card" href="room.html?room=kitchen"
+          style="--room-accent:#ff9d57; --room-soft:#ffe9d8;">
+          <span class="room-emoji">🍪</span><span class="room-name">Kitchen</span>
+        </a>
+        <a class="room-card" href="room.html?room=art"
+          style="--room-accent:#2c9fe8; --room-soft:#e5f5ff;">
+          <span class="room-emoji">🎨</span><span class="room-name">Art Room</span>
+        </a>
+        <a class="room-card" href="room.html?room=garden"
+          style="--room-accent:#49c98d; --room-soft:#e2f8ee;">
+          <span class="room-emoji">🌻</span><span class="room-name">Garden</span>
+        </a>
+        <a class="room-card" href="room.html?room=playroom"
+          style="--room-accent:#ff7dbd; --room-soft:#ffe4f1;">
+          <span class="room-emoji">🎈</span><span class="room-name">Playroom</span>
+        </a>
+        <a class="room-card" href="room.html?room=library"
+          style="--room-accent:#6e88a8; --room-soft:#eaf0f6;">
+          <span class="room-emoji">📚</span><span class="room-name">Library</span>
+        </a>
+        <a class="room-card" href="room.html?room=bathroom"
+          style="--room-accent:#5aa8ff; --room-soft:#e4f1ff;">
+          <span class="room-emoji">🛁</span><span class="room-name">Bathroom</span>
+        </a>
+        <a class="room-card" href="room.html?room=treasure"
+          style="--room-accent:#ffb347; --room-soft:#fff3d9;">
+          <span class="room-emoji">💎</span><span class="room-name">Treasure</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script src="day-night.js"></script>
+  <script>
+    // === Personalize with the user's avatar/custom name ===
+    function loadAvatar() {
+      try {
+        return JSON.parse(localStorage.getItem('xiya_avatar') || 'null');
+      } catch (e) { return null; }
+    }
+    const avatar = loadAvatar();
+    const myName = (avatar && (avatar.customName || avatar.name)) || 'My';
+    const isPossessive = myName.endsWith('s') ? `${myName}'` : `${myName}'s`;
+
+    document.getElementById('houseTitle').textContent = `${isPossessive} House`;
+    document.getElementById('houseGreeting').textContent = `Welcome home, ${myName}! 💗`;
+    const sign = document.getElementById('houseSign');
+    if (sign) {
+      const signText = `${isPossessive} House`;
+      sign.textContent = signText.length > 16 ? 'My House' : signText;
+    }
+
+    // === Paint your house === //
+    const themes = [
+      { id:'pink',    name:'Pink Cottage',  roof:'#ff8ac8', body:'#fff3d0', door:'#d65a9b' },
+      { id:'blue',    name:'Blue Castle',   roof:'#5aa8ff', body:'#eaf4ff', door:'#1f5aa8' },
+      { id:'purple',  name:'Purple Dream',  roof:'#b77dff', body:'#efe4ff', door:'#7a3dc4' },
+      { id:'green',   name:'Forest Cabin',  roof:'#4caf6a', body:'#fff8d6', door:'#7a4a22' },
+      { id:'sunset',  name:'Sunset',        roof:'#ff8a4a', body:'#ffe0c2', door:'#a83d1f' },
+      { id:'winter',  name:'Snow House',    roof:'#e8f4ff', body:'#fafdff', door:'#5b8dba' },
+      { id:'rainbow', name:'Rainbow',       roof:'#ff5c9e', body:'#fff0d6', door:'#7d3dc4' },
+    ];
+
+    const houseRoof    = document.getElementById('houseRoof');
+    const houseBody    = document.getElementById('houseBody');
+    const houseDoor    = document.getElementById('houseDoor');
+    const paintRoof    = document.getElementById('paintRoof');
+    const paintBody    = document.getElementById('paintBody');
+    const paintDoor    = document.getElementById('paintDoor');
+    const themeButtons = document.getElementById('paintThemes');
+
+    const COLOR_KEY = 'xiya_house_colors';
+    function loadColors() {
+      try {
+        const c = JSON.parse(localStorage.getItem(COLOR_KEY) || 'null');
+        if (c && c.roof && c.body && c.door) return c;
+      } catch (e) {}
+      return { roof: themes[0].roof, body: themes[0].body, door: themes[0].door };
+    }
+    function saveColors(c) {
+      localStorage.setItem(COLOR_KEY, JSON.stringify(c));
+    }
+    function applyColors(c) {
+      houseRoof.setAttribute('fill', c.roof);
+      houseBody.setAttribute('fill', c.body);
+      houseDoor.setAttribute('fill', c.door);
+      paintRoof.value = c.roof;
+      paintBody.value = c.body;
+      paintDoor.value = c.door;
+      // Highlight the matching preset (if any)
+      document.querySelectorAll('.paint-theme').forEach(btn => {
+        const t = themes.find(x => x.id === btn.dataset.themeId);
+        btn.classList.toggle('active', !!t && t.roof === c.roof && t.body === c.body && t.door === c.door);
+      });
+    }
+
+    // Build the preset theme buttons
+    themes.forEach(t => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'paint-theme';
+      btn.dataset.themeId = t.id;
+      btn.innerHTML = `
+        <span class="swatches">
+          <span class="swatch" style="background:${t.roof}"></span>
+          <span class="swatch" style="background:${t.body}"></span>
+          <span class="swatch" style="background:${t.door}"></span>
+        </span>
+        <span>${t.name}</span>
+      `;
+      btn.addEventListener('click', () => {
+        const c = { roof: t.roof, body: t.body, door: t.door };
+        saveColors(c);
+        applyColors(c);
+      });
+      themeButtons.appendChild(btn);
+    });
+
+    // Custom color pickers — update + save as you change them
+    function onColorInput() {
+      const c = { roof: paintRoof.value, body: paintBody.value, door: paintDoor.value };
+      saveColors(c);
+      applyColors(c);
+    }
+    paintRoof.addEventListener('input', onColorInput);
+    paintBody.addEventListener('input', onColorInput);
+    paintDoor.addEventListener('input', onColorInput);
+
+    // Apply saved colors on load
+    applyColors(loadColors());
+  </script>
+</body>
+</html>

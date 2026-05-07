@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Piano - Xiya's World</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Comic+Neue:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+      background:
+        radial-gradient(circle at 20% 12%, rgba(255,255,255,0.9), transparent 14%),
+        radial-gradient(circle at 85% 18%, rgba(255,255,255,0.7), transparent 18%),
+        linear-gradient(180deg, #8fd8ff 0%, #ffdff2 55%, #fff4c9 100%);
+      color: #5b4b65;
+      padding: 24px 16px 44px;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 120px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      border: 3px solid #FF69B4;
+      color: #FF69B4;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+    }
+
+    .title-box {
+      flex: 1;
+      text-align: center;
+      background: rgba(255,255,255,0.88);
+      border: 3px solid #ffb0d9;
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+    }
+
+    .title-box h1 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #FF69B4;
+      font-size: 2.5rem;
+      margin-bottom: 6px;
+    }
+
+    .title-box p {
+      color: #687596;
+      font-size: 1.08rem;
+    }
+
+    .piano-stage {
+      position: relative;
+      overflow: hidden;
+      padding: 28px;
+      border-radius: 34px;
+      background: rgba(255,255,255,0.9);
+      border: 4px solid #FF69B4;
+      box-shadow: 0 16px 34px rgba(0,0,0,0.12);
+    }
+
+    .piano-stage::before {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -70px;
+      top: -80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,196,231,0.95), rgba(255,196,231,0));
+      pointer-events: none;
+    }
+
+    .piano-help {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 22px;
+      padding: 18px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fffafd 0%, #eef8ff 100%);
+      border: 2px dashed #a9ddff;
+      text-align: center;
+    }
+
+    .piano-help strong {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #2c9fe8;
+      font-size: 1.45rem;
+    }
+
+    .piano-wrap {
+      position: relative;
+      z-index: 1;
+      padding: 18px 18px 24px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #ff80bf 0%, #ffb1dc 100%);
+      box-shadow: inset 0 -12px 0 rgba(160,47,102,0.18), 0 18px 30px rgba(255,105,180,0.22);
+    }
+
+    .piano-keys {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(54px, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+
+    .piano-key {
+      min-height: 220px;
+      border: 3px solid #d8d1e5;
+      border-radius: 0 0 18px 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff6fb 100%);
+      color: #6b5c79;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.35rem;
+      cursor: pointer;
+      box-shadow: inset 0 -14px 0 rgba(255,105,180,0.08), 0 10px 18px rgba(0,0,0,0.13);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
+      touch-action: manipulation;
+    }
+
+    .piano-key:active,
+    .piano-key.playing {
+      transform: translateY(7px);
+      box-shadow: inset 0 -5px 0 rgba(255,105,180,0.16), 0 4px 9px rgba(0,0,0,0.13);
+      background: linear-gradient(180deg, #fff3fa 0%, #ffd8ee 100%);
+    }
+
+    .keyboard-tip {
+      margin-top: 18px;
+      text-align: center;
+      color: #7a6d95;
+      font-weight: 700;
+    }
+
+    /* === Song Challenge === */
+    .song-panel {
+      margin-top: 24px;
+      padding: 22px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #fff8e0 0%, #ffe4f1 100%);
+      border: 3px dashed #ff7dbd;
+      text-align: center;
+    }
+    .song-panel h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #FF69B4;
+      font-size: 1.7rem;
+      margin-bottom: 4px;
+    }
+    .song-panel .song-sub {
+      color: #7a6d95;
+      margin-bottom: 14px;
+    }
+    .song-picker {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .song-pick-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(255,125,189,0.3);
+      transition: transform 0.15s ease;
+    }
+    .song-pick-btn:hover { transform: scale(1.05); }
+    .song-pick-btn.active {
+      background: linear-gradient(135deg, #ffb347 0%, #ff8ac8 100%);
+      box-shadow: 0 0 0 4px rgba(255,125,189,0.35);
+    }
+    .song-notes {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 14px 0;
+      min-height: 56px;
+    }
+    .song-note {
+      width: 44px; height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: #fff;
+      border: 2px solid #ffc6e2;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.4rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+      transition: all 0.2s ease;
+    }
+    .song-note.done {
+      background: #c8f5d4;
+      border-color: #4cc16f;
+      color: #1f9d61;
+    }
+    .song-note.now {
+      background: #ffe4f1;
+      border-color: #ff5c9e;
+      color: #ff5c9e;
+      animation: notePulse 0.8s ease-in-out infinite;
+      transform: scale(1.15);
+    }
+    .song-note.wrong {
+      background: #ffd6d6;
+      border-color: #d6336c;
+      color: #d6336c;
+      animation: noteShake 0.3s ease-in-out;
+    }
+    @keyframes notePulse {
+      0%, 100% { box-shadow: 0 4px 8px rgba(255,92,158,0.3); }
+      50%      { box-shadow: 0 4px 18px rgba(255,92,158,0.7); }
+    }
+    @keyframes noteShake {
+      0%,100% { transform: translateX(0); }
+      25%     { transform: translateX(-5px); }
+      75%     { transform: translateX(5px); }
+    }
+    .song-status {
+      min-height: 28px;
+      font-weight: 700;
+      color: #c43d85;
+      margin: 8px 0;
+    }
+    .song-status.win  { color: #1f9d61; font-size: 1.15rem; }
+    .song-status.oops { color: #d6336c; }
+    .ticket-counter {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px solid #ffb347;
+      color: #c43d85;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .piano-key.song-target {
+      background: linear-gradient(180deg, #ffe4f1 0%, #ffb6dc 100%) !important;
+      border-color: #ff5c9e !important;
+      box-shadow: 0 0 0 3px rgba(255,92,158,0.4), inset 0 -14px 0 rgba(255,105,180,0.18) !important;
+    }
+
+    @media (max-width: 768px) {
+      .top-bar {
+        flex-direction: column;
+      }
+
+      .title-box h1 {
+        font-size: 2rem;
+      }
+
+      .piano-stage {
+        padding: 18px;
+      }
+
+      .piano-wrap {
+        overflow-x: auto;
+      }
+
+      .piano-keys {
+        min-width: 620px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="top-bar">
+      <a class="back-link" href="index.html">Back Home</a>
+      <div class="title-box">
+        <h1>Xiya's Piano</h1>
+        <p>Tap the keys and make your own song.</p>
+      </div>
+    </div>
+
+    <section class="piano-stage">
+      <div class="piano-help">
+        <strong>Play a song</strong>
+        <p>Use your finger, mouse, or keyboard letters A through K.</p>
+      </div>
+
+      <div class="piano-wrap">
+        <div class="piano-keys">
+          <button class="piano-key" type="button" data-key="a" data-note="261.63">C</button>
+          <button class="piano-key" type="button" data-key="s" data-note="293.66">D</button>
+          <button class="piano-key" type="button" data-key="d" data-note="329.63">E</button>
+          <button class="piano-key" type="button" data-key="f" data-note="349.23">F</button>
+          <button class="piano-key" type="button" data-key="g" data-note="392.00">G</button>
+          <button class="piano-key" type="button" data-key="h" data-note="440.00">A</button>
+          <button class="piano-key" type="button" data-key="j" data-note="493.88">B</button>
+          <button class="piano-key" type="button" data-key="k" data-note="523.25">C</button>
+        </div>
+      </div>
+
+      <p class="keyboard-tip">Keyboard: A S D F G H J K</p>
+
+      <div class="song-panel">
+        <h3>&#127925; Song Challenge &#127925;</h3>
+        <p class="song-sub">Pick a song, then play the pink note. Finish it for <strong>2 tickets!</strong> &#127915;</p>
+        <div class="song-picker" id="songPicker"></div>
+        <div class="song-notes" id="songNotes"></div>
+        <p class="song-status" id="songStatus">Pick a song above to start!</p>
+        <div class="ticket-counter">&#127915; Your tickets: <span id="ticketCount">0</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let audioContext = null;
+    const pressedKeys = new Set();
+    const pianoKeys = Array.from(document.querySelectorAll('.piano-key'));
+    const keyMap = new Map(pianoKeys.map((key) => [key.dataset.key, key]));
+
+    pianoKeys.forEach((key) => {
+      key.addEventListener('pointerdown', async () => {
+        await playKey(key);
+      });
+      key.addEventListener('pointerup', () => key.classList.remove('playing'));
+      key.addEventListener('pointerleave', () => key.classList.remove('playing'));
+    });
+
+    window.addEventListener('keydown', async (event) => {
+      const key = event.key.toLowerCase();
+      if (pressedKeys.has(key) || !keyMap.has(key)) return;
+      pressedKeys.add(key);
+      await playKey(keyMap.get(key));
+    });
+
+    window.addEventListener('keyup', (event) => {
+      const key = event.key.toLowerCase();
+      pressedKeys.delete(key);
+      keyMap.get(key)?.classList.remove('playing');
+    });
+
+    async function playKey(key) {
+      await ensureAudioContext();
+      key.classList.add('playing');
+      playNote(Number(key.dataset.note), audioContext.currentTime, 0.5);
+      checkSongNote(key.textContent.trim());
+    }
+
+    async function ensureAudioContext() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioContext.state === 'suspended') {
+        await audioContext.resume();
+      }
+    }
+
+    function playNote(frequency, startTime, duration) {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(frequency, startTime);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.1, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(startTime);
+      oscillator.stop(startTime + duration + 0.04);
+    }
+
+    // === Song Challenge ===
+    // Note: there are two C's on this keyboard (low at index 0, high at 7).
+    // Songs reference "C" which matches either, since both letters are "C".
+    const ticketStorageKey = 'xiya_ticket_total';
+    const SONG_REWARD = 2;
+    const songs = [
+      { id: 'twinkle', name: '⭐ Twinkle Twinkle',
+        notes: ['C','C','G','G','A','A','G','F','F','E','E','D','D','C'] },
+      { id: 'mary',    name: '🐑 Mary Had a Lamb',
+        notes: ['E','D','C','D','E','E','E','D','D','D','E','G','G'] },
+      { id: 'hotcross', name: '🥖 Hot Cross Buns',
+        notes: ['E','D','C','E','D','C','C','C','C','D','D','D','D','E','D','C'] },
+      { id: 'happybday', name: '🎂 Happy Birthday',
+        notes: ['C','C','D','C','F','E','C','C','D','C','G','F'] },
+    ];
+
+    const songPicker  = document.getElementById('songPicker');
+    const songNotes   = document.getElementById('songNotes');
+    const songStatus  = document.getElementById('songStatus');
+    const ticketCount = document.getElementById('ticketCount');
+
+    let currentSong = null;
+    let songProgress = 0;
+    let lastWinAt = 0;
+
+    function loadTickets() {
+      const n = Number(localStorage.getItem(ticketStorageKey));
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    }
+    function saveTickets(n) {
+      localStorage.setItem(ticketStorageKey, String(n));
+    }
+    function renderTickets() {
+      ticketCount.textContent = loadTickets();
+    }
+    renderTickets();
+
+    function setStatus(text, kind) {
+      songStatus.textContent = text;
+      songStatus.className = 'song-status' + (kind ? ' ' + kind : '');
+    }
+
+    function renderSongNotes() {
+      songNotes.innerHTML = '';
+      if (!currentSong) return;
+      currentSong.notes.forEach((note, i) => {
+        const el = document.createElement('div');
+        el.className = 'song-note';
+        if (i < songProgress) el.classList.add('done');
+        else if (i === songProgress) el.classList.add('now');
+        el.textContent = note;
+        songNotes.appendChild(el);
+      });
+      highlightTargetKey();
+    }
+
+    function highlightTargetKey() {
+      pianoKeys.forEach(k => k.classList.remove('song-target'));
+      if (!currentSong || songProgress >= currentSong.notes.length) return;
+      const want = currentSong.notes[songProgress];
+      // Highlight first matching key (works fine for both C's)
+      const target = pianoKeys.find(k => k.textContent.trim() === want);
+      if (target) target.classList.add('song-target');
+    }
+
+    function pickSong(song) {
+      currentSong = song;
+      songProgress = 0;
+      document.querySelectorAll('.song-pick-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.songId === song.id);
+      });
+      setStatus(`Play the pink note: ${song.notes[0]}`);
+      renderSongNotes();
+    }
+
+    function checkSongNote(notePlayed) {
+      if (!currentSong || songProgress >= currentSong.notes.length) return;
+      const want = currentSong.notes[songProgress];
+      if (notePlayed === want) {
+        songProgress++;
+        if (songProgress >= currentSong.notes.length) {
+          // Song complete! Award tickets (with a tiny cooldown to stop accidental double-fires)
+          const now = Date.now();
+          if (now - lastWinAt > 800) {
+            lastWinAt = now;
+            const total = loadTickets() + SONG_REWARD;
+            saveTickets(total);
+            renderTickets();
+            setStatus(`🎉 You did it! +${SONG_REWARD} tickets! 🎟️🎟️`, 'win');
+            playWinSound();
+            // Lifetime music stats (used by trophies)
+            const songsDone = Number(localStorage.getItem('xiya_piano_songs_done') || 0) + 1;
+            localStorage.setItem('xiya_piano_songs_done', String(songsDone));
+            try {
+              const unique = JSON.parse(localStorage.getItem('xiya_piano_unique') || '[]');
+              if (Array.isArray(unique) && !unique.includes(currentSong.id)) {
+                unique.push(currentSong.id);
+                localStorage.setItem('xiya_piano_unique', JSON.stringify(unique));
+              }
+            } catch (e) { /* shrug */ }
+          }
+          renderSongNotes();
+        } else {
+          setStatus(`Nice! Next note: ${currentSong.notes[songProgress]}`);
+          renderSongNotes();
+        }
+      } else {
+        // Wrong note — flash the current note and tell her gently
+        const noteEls = songNotes.querySelectorAll('.song-note');
+        const current = noteEls[songProgress];
+        if (current) {
+          current.classList.remove('now');
+          current.classList.add('wrong');
+          setTimeout(() => {
+            current.classList.remove('wrong');
+            current.classList.add('now');
+          }, 350);
+        }
+        setStatus(`Oops! Try ${want} 💗`, 'oops');
+      }
+    }
+
+    function playWinSound() {
+      // Play a little C-E-G chord arpeggio for the win
+      ensureAudioContext().then(() => {
+        const t = audioContext.currentTime;
+        playNote(523.25, t,        0.25); // C
+        playNote(659.25, t + 0.15, 0.25); // E
+        playNote(783.99, t + 0.30, 0.40); // G
+      });
+    }
+
+    function buildSongPicker() {
+      songs.forEach(song => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'song-pick-btn';
+        btn.dataset.songId = song.id;
+        btn.textContent = song.name;
+        btn.addEventListener('click', () => pickSong(song));
+        songPicker.appendChild(btn);
+      });
+    }
+    buildSongPicker();
+  </script>
+</body>
+</html>

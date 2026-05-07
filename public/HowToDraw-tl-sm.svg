@@ -1,0 +1,384 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1120" role="img" aria-labelledby="title desc">
+  <title id="title">How 2 Draw Thunderlake and Supermeow</title>
+  <desc id="desc">A colorful step by step drawing poster showing how to draw Thunderlake and Supermeow in six simple steps each.</desc>
+  <defs>
+    <style>
+      .title {
+        font-family: "Arial Rounded MT Bold", "Comic Sans MS", sans-serif;
+        font-weight: 700;
+      }
+      .body {
+        font-family: "Trebuchet MS", "Comic Sans MS", sans-serif;
+      }
+      .panel {
+        fill: #ffffff;
+        stroke: #5a96ff;
+        stroke-width: 6;
+      }
+      .panel-left {
+        fill: #fff7fb;
+      }
+      .panel-right {
+        fill: #fffaf6;
+      }
+      .card {
+        fill: #ffffff;
+        stroke: #ffd3e8;
+        stroke-width: 3;
+      }
+      .pink-title {
+        fill: #ff4d9c;
+      }
+      .blue-title {
+        fill: #4f7eff;
+      }
+      .small-note {
+        fill: #7b7394;
+        font-size: 20px;
+      }
+      .step-label {
+        fill: #7a6d95;
+        font-size: 18px;
+        font-weight: 700;
+        stroke: #ffffff;
+        stroke-width: 6;
+        stroke-linejoin: round;
+        paint-order: stroke fill;
+      }
+      .label-bg {
+        fill: #ffffff;
+        opacity: 0.95;
+      }
+      .number {
+        fill: #ffffff;
+        stroke: #ffb5d2;
+        stroke-width: 4;
+      }
+      .number-text {
+        fill: #ff6ba9;
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .sketch {
+        fill: none;
+        stroke: #f3a8c8;
+        stroke-width: 7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .thunder {
+        fill: none;
+        stroke: #28bf63;
+        stroke-width: 8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .super {
+        fill: none;
+        stroke: #4c7fff;
+        stroke-width: 8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .accent-pink {
+        fill: #ff87bc;
+      }
+      .accent-blue {
+        fill: #7aa7ff;
+      }
+      .accent-yellow {
+        fill: #ffd968;
+      }
+      .accent-green {
+        fill: #74d98d;
+      }
+      .paper-shadow {
+        fill: #e6f4ff;
+      }
+      .soft-pink {
+        fill: #ffe4f1;
+        stroke: #f3a8c8;
+        stroke-width: 5;
+      }
+      .soft-blue {
+        fill: #e4efff;
+        stroke: #4c7fff;
+        stroke-width: 5;
+      }
+      .cape-fill {
+        fill: #dbe8ff;
+        stroke: #4c7fff;
+        stroke-width: 5;
+      }
+      .bolt-fill {
+        fill: #fff3a0;
+        stroke: #28bf63;
+        stroke-width: 5;
+      }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1120" fill="#f6fbff"/>
+  <circle cx="156" cy="108" r="82" fill="#ffe6f3"/>
+  <circle cx="1450" cy="124" r="88" fill="#e7f1ff"/>
+  <circle cx="1460" cy="980" r="92" fill="#fff0d8"/>
+  <rect x="28" y="28" width="1544" height="1064" rx="38" fill="#fffdfc" stroke="#9bd7ff" stroke-width="8"/>
+
+  <text x="120" y="135" class="title blue-title" font-size="96">HOW 2 DRAW</text>
+  <text x="120" y="180" class="title pink-title" font-size="34">Thunderlake and Supermeow in easy, happy steps</text>
+  <path d="M95 208 C410 194, 810 230, 1508 202" fill="none" stroke="#5b95ff" stroke-width="10" stroke-linecap="round"/>
+
+  <g transform="translate(72 250)">
+    <rect class="panel panel-left" x="0" y="0" width="700" height="790" rx="34"/>
+    <text x="36" y="60" class="title pink-title" font-size="52">Thunderlake</text>
+    <text x="36" y="94" class="body small-note">Start with soft bunny shapes, then add a stormy hero pose.</text>
+
+    <g transform="translate(26 128)">
+      <rect class="card" x="0" y="0" width="306" height="190" rx="28"/>
+      <circle class="number" cx="32" cy="30" r="18"/>
+      <text x="26" y="38" class="title number-text">1</text>
+      <rect class="label-bg" x="64" y="18" width="194" height="30" rx="15"/>
+      <text x="160" y="39" text-anchor="middle" class="body step-label">Round head</text>
+      <circle class="sketch" cx="150" cy="92" r="48"/>
+      <path class="sketch" d="M114 74 Q150 58 186 74"/>
+      <rect class="label-bg" x="64" y="18" width="194" height="30" rx="15"/>
+      <text x="160" y="39" text-anchor="middle" class="body step-label">Round head</text>
+    </g>
+
+    <g transform="translate(344 128)">
+      <rect class="card" x="0" y="0" width="306" height="190" rx="28"/>
+      <circle class="number" cx="32" cy="30" r="18"/>
+      <text x="26" y="38" class="title number-text">2</text>
+      <rect class="label-bg" x="58" y="18" width="202" height="30" rx="15"/>
+      <text x="162" y="39" text-anchor="middle" class="body step-label">Add floppy ears</text>
+      <circle class="sketch" cx="150" cy="92" r="48"/>
+      <path class="sketch" d="M116 74 Q82 104 88 150 Q95 178 126 150"/>
+      <path class="sketch" d="M184 74 Q218 104 212 150 Q205 178 174 150"/>
+      <rect class="label-bg" x="58" y="18" width="202" height="30" rx="15"/>
+      <text x="162" y="39" text-anchor="middle" class="body step-label">Add floppy ears</text>
+    </g>
+
+    <g transform="translate(26 340)">
+      <rect class="card" x="0" y="0" width="306" height="190" rx="28"/>
+      <circle class="number" cx="32" cy="30" r="18"/>
+      <text x="26" y="38" class="title number-text">3</text>
+      <rect class="label-bg" x="58" y="18" width="202" height="30" rx="15"/>
+      <text x="162" y="39" text-anchor="middle" class="body step-label">Face and smile</text>
+      <circle class="sketch" cx="150" cy="92" r="48"/>
+      <path class="sketch" d="M116 74 Q82 104 88 150 Q95 178 126 150"/>
+      <path class="sketch" d="M184 74 Q218 104 212 150 Q205 178 174 150"/>
+      <path class="thunder" d="M134 87 q8 -9 16 0"/>
+      <path class="thunder" d="M166 87 q8 -9 16 0"/>
+      <path class="thunder" d="M152 104 q8 10 0 18 q-8 -8 0 -18"/>
+      <path class="thunder" d="M136 132 Q151 146 168 132"/>
+      <rect class="label-bg" x="58" y="18" width="202" height="30" rx="15"/>
+      <text x="162" y="39" text-anchor="middle" class="body step-label">Face and smile</text>
+    </g>
+
+    <g transform="translate(344 340)">
+      <rect class="card" x="0" y="0" width="306" height="190" rx="28"/>
+      <circle class="number" cx="32" cy="30" r="18"/>
+      <text x="26" y="38" class="title number-text">4</text>
+      <rect class="label-bg" x="64" y="18" width="188" height="30" rx="15"/>
+      <text x="162" y="39" text-anchor="middle" class="body step-label">Body and paws</text>
+      <ellipse class="sketch" cx="150" cy="80" rx="48" ry="46"/>
+      <path class="sketch" d="M116 62 Q82 92 88 138 Q95 166 126 138"/>
+      <path class="sketch" d="M184 62 Q218 92 212 138 Q205 166 174 138"/>
+      <path class="thunder" d="M134 76 q8 -9 16 0"/>
+      <path class="thunder" d="M166 76 q8 -9 16 0"/>
+      <path class="thunder" d="M152 95 q8 10 0 18 q-8 -8 0 -18"/>
+      <path class="thunder" d="M136 122 Q151 136 168 122"/>
+      <path class="thunder" d="M126 132 Q108 170 120 184"/>
+      <path class="thunder" d="M178 132 Q198 168 186 184"/>
+      <path class="thunder" d="M143 126 Q147 146 135 160"/>
+      <path class="thunder" d="M161 126 Q159 148 173 160"/>
+      <rect class="label-bg" x="64" y="18" width="188" height="30" rx="15"/>
+      <text x="162" y="39" text-anchor="middle" class="body step-label">Body and paws</text>
+    </g>
+
+    <g transform="translate(26 552)">
+      <rect class="card" x="0" y="0" width="306" height="190" rx="28"/>
+      <circle class="number" cx="32" cy="30" r="18"/>
+      <text x="26" y="38" class="title number-text">5</text>
+      <rect class="label-bg" x="62" y="18" width="190" height="30" rx="15"/>
+      <text x="160" y="39" text-anchor="middle" class="body step-label">Lightning tail</text>
+      <ellipse class="sketch" cx="134" cy="88" rx="44" ry="42"/>
+      <path class="sketch" d="M104 70 Q72 98 80 142 Q88 164 114 138"/>
+      <path class="sketch" d="M164 70 Q196 98 188 142 Q180 164 154 138"/>
+      <path class="thunder" d="M118 84 q8 -9 16 0"/>
+      <path class="thunder" d="M146 84 q8 -9 16 0"/>
+      <path class="thunder" d="M136 102 q8 10 0 18 q-8 -8 0 -18"/>
+      <path class="thunder" d="M122 128 Q136 140 151 128"/>
+      <path class="thunder" d="M112 142 Q92 168 94 184"/>
+      <path class="thunder" d="M156 142 Q174 164 190 156"/>
+      <path class="thunder" d="M188 154 L228 132 L210 168 L242 160"/>
+      <path class="thunder" d="M124 170 L110 186"/>
+      <path class="thunder" d="M152 170 L166 186"/>
+      <rect class="label-bg" x="62" y="18" width="190" height="30" rx="15"/>
+      <text x="160" y="39" text-anchor="middle" class="body step-label">Lightning tail</text>
+    </g>
+
+    <g transform="translate(344 552)">
+      <rect class="card" x="0" y="0" width="306" height="190" rx="28"/>
+      <circle class="number" cx="32" cy="30" r="18"/>
+      <text x="26" y="38" class="title number-text">6</text>
+      <rect class="label-bg" x="70" y="18" width="176" height="30" rx="15"/>
+      <text x="160" y="39" text-anchor="middle" class="body step-label">Hero finish</text>
+      <path class="bolt-fill" d="M205 92 L244 66 L226 104 L258 94 L224 122 L235 90 Z"/>
+      <ellipse class="soft-pink" cx="140" cy="74" rx="40" ry="38"/>
+      <path class="sketch" d="M103 102 q-18 20 -24 46"/>
+      <path class="sketch" d="M110 60 Q76 82 86 128 Q94 146 118 124"/>
+      <path class="sketch" d="M170 60 Q204 82 194 128 Q186 146 162 124"/>
+      <path class="thunder" d="M124 71 q8 -9 16 0"/>
+      <path class="thunder" d="M151 71 q8 -9 16 0"/>
+      <path class="thunder" d="M139 88 q8 10 0 18 q-8 -8 0 -18"/>
+      <path class="thunder" d="M123 112 Q141 130 162 112"/>
+      <path class="thunder" d="M116 126 Q90 164 90 188"/>
+      <path class="thunder" d="M162 122 Q196 116 214 90"/>
+      <path class="thunder" d="M120 160 Q102 180 110 196"/>
+      <path class="thunder" d="M154 156 Q182 182 206 178"/>
+      <path class="thunder" d="M205 92 L244 66 L226 104 L258 94"/>
+      <path class="thunder" d="M68 88 L46 58"/>
+      <path class="thunder" d="M70 112 L32 114"/>
+      <path class="thunder" d="M226 62 L252 42"/>
+      <path class="thunder" d="M228 82 L266 72"/>
+      <circle class="accent-yellow" cx="248" cy="58" r="8"/>
+      <rect class="label-bg" x="70" y="18" width="176" height="30" rx="15"/>
+      <text x="160" y="39" text-anchor="middle" class="body step-label">Hero finish</text>
+    </g>
+  </g>
+
+  <g transform="translate(828 250)">
+    <rect class="panel panel-right" x="0" y="0" width="700" height="790" rx="34"/>
+    <text x="36" y="60" class="title blue-title" font-size="52">Supermeow</text>
+    <text x="36" y="94" class="body small-note">Build a moon-cat face, then launch into a flying superhero pose.</text>
+
+    <g transform="translate(26 128)">
+      <rect class="card" x="0" y="0" width="306" height="190" rx="28"/>
+      <circle class="number" cx="32" cy="30" r="18"/>
+      <text x="26" y="38" class="title number-text">1</text>
+      <rect class="label-bg" x="52" y="18" width="214" height="30" rx="15"/>
+      <text x="164" y="39" text-anchor="middle" class="body step-label">Round moon face</text>
+      <circle class="sketch" cx="150" cy="92" r="48"/>
+      <rect class="label-bg" x="52" y="18" width="214" height="30" rx="15"/>
+      <text x="164" y="39" text-anchor="middle" class="body step-label">Round moon face</text>
+    </g>
+
+    <g transform="translate(344 128)">
+      <rect class="card" x="0" y="0" width="306" height="190" rx="28"/>
+      <circle class="number" cx="32" cy="30" r="18"/>
+      <text x="26" y="38" class="title number-text">2</text>
+      <rect class="label-bg" x="96" y="18" width="142" height="30" rx="15"/>
+      <text x="166" y="39" text-anchor="middle" class="body step-label">Cat ears</text>
+      <circle class="sketch" cx="150" cy="96" r="46"/>
+      <path class="sketch" d="M114 64 L130 34 L146 68"/>
+      <path class="sketch" d="M154 68 L170 34 L186 64"/>
+      <rect class="label-bg" x="96" y="18" width="142" height="30" rx="15"/>
+      <text x="166" y="39" text-anchor="middle" class="body step-label">Cat ears</text>
+    </g>
+
+    <g transform="translate(26 340)">
+      <rect class="card" x="0" y="0" width="306" height="190" rx="28"/>
+      <circle class="number" cx="32" cy="30" r="18"/>
+      <text x="26" y="38" class="title number-text">3</text>
+      <rect class="label-bg" x="56" y="18" width="210" height="30" rx="15"/>
+      <text x="166" y="39" text-anchor="middle" class="body step-label">Eyes and whiskers</text>
+      <circle class="sketch" cx="150" cy="96" r="46"/>
+      <path class="sketch" d="M114 64 L130 34 L146 68"/>
+      <path class="sketch" d="M154 68 L170 34 L186 64"/>
+      <path class="super" d="M128 90 q10 -10 20 0"/>
+      <path class="super" d="M154 90 q10 -10 20 0"/>
+      <path class="super" d="M150 102 q0 10 0 16"/>
+      <path class="super" d="M136 122 Q150 134 164 122"/>
+      <path class="super" d="M108 108 L82 100"/>
+      <path class="super" d="M108 118 L80 118"/>
+      <path class="super" d="M192 108 L218 100"/>
+      <path class="super" d="M192 118 L220 118"/>
+      <rect class="label-bg" x="56" y="18" width="210" height="30" rx="15"/>
+      <text x="166" y="39" text-anchor="middle" class="body step-label">Eyes and whiskers</text>
+    </g>
+
+    <g transform="translate(344 340)">
+      <rect class="card" x="0" y="0" width="306" height="190" rx="28"/>
+      <circle class="number" cx="32" cy="30" r="18"/>
+      <text x="26" y="38" class="title number-text">4</text>
+      <rect class="label-bg" x="84" y="18" width="166" height="30" rx="15"/>
+      <text x="166" y="39" text-anchor="middle" class="body step-label">Hero body</text>
+      <circle class="sketch" cx="150" cy="72" r="40"/>
+      <path class="sketch" d="M118 44 L132 18 L146 50"/>
+      <path class="sketch" d="M154 50 L168 18 L182 44"/>
+      <path class="super" d="M130 68 q8 -8 16 0"/>
+      <path class="super" d="M154 68 q8 -8 16 0"/>
+      <path class="super" d="M149 80 q0 8 0 14"/>
+      <path class="super" d="M136 102 Q150 114 164 102"/>
+      <path class="super" d="M136 108 Q118 136 116 164"/>
+      <path class="super" d="M164 108 Q192 118 208 142"/>
+      <path class="super" d="M140 142 Q124 168 116 182"/>
+      <path class="super" d="M164 142 Q186 168 202 180"/>
+      <path class="super" d="M160 128 Q214 96 236 112 Q218 136 178 146"/>
+      <circle class="accent-yellow" cx="150" cy="130" r="12"/>
+      <path d="M143 130 q7 -8 14 0 q-7 8 -14 0" class="accent-blue"/>
+      <rect class="label-bg" x="84" y="18" width="166" height="30" rx="15"/>
+      <text x="166" y="39" text-anchor="middle" class="body step-label">Hero body</text>
+    </g>
+
+    <g transform="translate(26 552)">
+      <rect class="card" x="0" y="0" width="306" height="190" rx="28"/>
+      <circle class="number" cx="32" cy="30" r="18"/>
+      <text x="26" y="38" class="title number-text">5</text>
+      <rect class="label-bg" x="80" y="18" width="178" height="30" rx="15"/>
+      <text x="168" y="39" text-anchor="middle" class="body step-label">Cape and tail</text>
+      <circle class="sketch" cx="132" cy="80" r="38"/>
+      <path class="sketch" d="M102 52 L116 26 L130 58"/>
+      <path class="sketch" d="M138 58 L152 26 L166 52"/>
+      <path class="super" d="M116 76 q8 -8 16 0"/>
+      <path class="super" d="M140 76 q8 -8 16 0"/>
+      <path class="super" d="M135 88 q0 8 0 14"/>
+      <path class="super" d="M122 102 Q136 114 150 102"/>
+      <path class="super" d="M122 108 Q96 130 90 160"/>
+      <path class="super" d="M150 108 Q184 112 212 132"/>
+      <path class="super" d="M150 126 Q210 86 238 98 Q220 148 170 150"/>
+      <path class="super" d="M92 154 Q78 186 62 186 Q70 166 92 154"/>
+      <path class="super" d="M188 156 Q220 176 228 188 Q206 188 182 168"/>
+      <path class="super" d="M230 48 q20 10 8 30 q-18 2 -22 -14 q2 -14 14 -16"/>
+      <circle class="accent-yellow" cx="248" cy="84" r="8"/>
+      <circle class="accent-yellow" cx="228" cy="66" r="6"/>
+      <rect class="label-bg" x="80" y="18" width="178" height="30" rx="15"/>
+      <text x="168" y="39" text-anchor="middle" class="body step-label">Cape and tail</text>
+    </g>
+
+    <g transform="translate(344 552)">
+      <rect class="card" x="0" y="0" width="306" height="190" rx="28"/>
+      <circle class="number" cx="32" cy="30" r="18"/>
+      <text x="26" y="38" class="title number-text">6</text>
+      <rect class="label-bg" x="82" y="18" width="178" height="30" rx="15"/>
+      <text x="168" y="39" text-anchor="middle" class="body step-label">Super finish</text>
+      <path class="cape-fill" d="M184 126 Q242 92 266 106 Q246 148 194 150 Q224 130 184 126"/>
+      <circle class="soft-blue" cx="162" cy="76" r="36"/>
+      <path class="super" d="M88 124 Q120 70 176 66"/>
+      <path class="sketch" d="M133 48 L146 24 L158 52"/>
+      <path class="sketch" d="M167 52 L180 24 L192 48"/>
+      <path class="super" d="M148 72 q8 -8 16 0"/>
+      <path class="super" d="M170 72 q8 -8 16 0"/>
+      <path class="super" d="M167 84 q0 8 0 14"/>
+      <path class="super" d="M152 98 Q166 110 180 98"/>
+      <path class="super" d="M154 108 Q132 132 118 168"/>
+      <path class="super" d="M184 106 Q220 100 244 114"/>
+      <path class="super" d="M184 126 Q242 92 266 106 Q246 148 194 150"/>
+      <path class="super" d="M124 164 Q106 188 94 196"/>
+      <path class="super" d="M204 154 Q236 172 250 190"/>
+      <path class="super" d="M120 58 q-30 -18 -48 -14 q12 28 42 36"/>
+      <circle class="accent-yellow" cx="86" cy="74" r="8"/>
+      <circle class="accent-yellow" cx="102" cy="52" r="6"/>
+      <path class="super" d="M254 74 l26 -8"/>
+      <path class="super" d="M248 58 l18 -18"/>
+      <rect class="label-bg" x="82" y="18" width="178" height="30" rx="15"/>
+      <text x="168" y="39" text-anchor="middle" class="body step-label">Super finish</text>
+    </g>
+  </g>
+
+  <g transform="translate(116 1060)">
+    <rect x="0" y="-38" width="1368" height="40" rx="18" fill="#fff5fb" stroke="#ffd0e8" stroke-width="3"/>
+    <text x="28" y="-12" class="body small-note">Tip: draw lightly first, then go over your favorite lines darker when the pose looks right.</text>
+  </g>
+</svg>

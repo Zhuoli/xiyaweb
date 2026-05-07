@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How To Draw - Xiya's World</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Comic+Neue:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.86), transparent 25%),
+        linear-gradient(180deg, #91d7ff 0%, #ffe3f4 52%, #fff6d0 100%);
+      color: #5b4b65;
+      padding: 24px 16px 48px;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 120px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.94);
+      border: 3px solid #FF69B4;
+      color: #FF69B4;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+    }
+
+    .hero-card {
+      flex: 1;
+      background:
+        radial-gradient(circle at top right, rgba(255,255,255,0.8), transparent 30%),
+        linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,244,251,0.96) 100%);
+      border: 4px solid #ffb0d9;
+      border-radius: 34px;
+      padding: 22px 24px;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+    }
+
+    .hero-card h1 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #FF69B4;
+      font-size: 2.6rem;
+      margin-bottom: 8px;
+    }
+
+    .hero-card p {
+      font-size: 1.08rem;
+      line-height: 1.55;
+      color: #687596;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.94);
+      border: 2px solid #ffd0e8;
+      color: #6c77c8;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.85fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .poster-card,
+    .side-card,
+    .mini-card {
+      background: rgba(255,255,255,0.92);
+      border-radius: 32px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.1);
+    }
+
+    .poster-card {
+      border: 4px solid #FF69B4;
+      padding: 22px;
+    }
+
+    .poster-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .poster-head h2 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #6c77c8;
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+
+    .poster-head p {
+      color: #7a6d95;
+      line-height: 1.5;
+    }
+
+    .sticker {
+      flex-shrink: 0;
+      padding: 10px 14px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #ff8ec8 0%, #ffbf64 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      text-align: center;
+      box-shadow: 0 10px 18px rgba(255, 105, 180, 0.18);
+    }
+
+    .poster-frame {
+      padding: 18px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #fffdfd 0%, #fff4fb 100%);
+      border: 3px dashed #ffb0d9;
+    }
+
+    .poster-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 22px;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.12);
+    }
+
+    .caption {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 1.03rem;
+      color: #687596;
+      line-height: 1.5;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .side-card {
+      border: 3px solid #ffb0d9;
+      padding: 20px;
+    }
+
+    .side-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #FF69B4;
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+
+    .side-card p {
+      color: #687596;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .step-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step-item {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fffefe 0%, #fff5fb 100%);
+      border: 2px solid #ffe0ef;
+      color: #6c77c8;
+      font-weight: 700;
+    }
+
+    .step-item span {
+      display: block;
+      margin-top: 4px;
+      color: #7d7298;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .tip-bubble {
+      padding: 14px 16px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fff7fd 0%, #fff3dd 100%);
+      border: 2px solid #ffdca5;
+      color: #7a6d95;
+      line-height: 1.5;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .mini-card {
+      border: 3px solid #ffd6eb;
+      padding: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(255,244,251,0.92) 100%);
+    }
+
+    .mini-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #6c77c8;
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+
+    .mini-card p {
+      color: #7a6d95;
+      line-height: 1.5;
+    }
+
+    .mini-card strong {
+      color: #FF69B4;
+    }
+
+    @media (max-width: 900px) {
+      .studio-grid,
+      .mini-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .top-bar {
+        flex-direction: column;
+      }
+
+      .hero-card h1 {
+        font-size: 2rem;
+      }
+
+      .poster-card,
+      .side-card,
+      .mini-card {
+        padding: 16px;
+      }
+
+      .poster-head {
+        flex-direction: column;
+      }
+
+      .poster-frame {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="top-bar">
+      <a class="back-link" href="index.html">Back Home</a>
+
+      <div class="hero-card">
+        <h1>How To Draw</h1>
+        <p>This page is now a real little drawing studio. It shows the cleaner poster version and gives quick tips so the lesson feels easier to follow.</p>
+        <div class="badge-row">
+          <div class="badge">✏️ Step by step</div>
+          <div class="badge">🐰 Thunderlake</div>
+          <div class="badge">🌙 Supermeow</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="studio-grid">
+      <article class="poster-card">
+        <div class="poster-head">
+          <div>
+            <h2>Xiya's Drawing Poster</h2>
+            <p>The poster starts with simple shapes and grows them into full characters. The cleaner image makes the lines and titles easier to read.</p>
+          </div>
+          <div class="sticker">Draw With<br>Big Shapes</div>
+        </div>
+
+        <div class="poster-frame">
+          <img src="HowToDraw-xiya-poster.jpg" alt="Xiya's hand-drawn poster showing step-by-step drawings for Thunderlake and Supermeow">
+        </div>
+
+        <p class="caption">Start with the circle and long ears, then keep adding tiny details one step at a time. The moon character begins with a round face and builds up from there.</p>
+      </article>
+
+      <aside class="side-stack">
+        <section class="side-card">
+          <h3>How To Use It</h3>
+          <div class="step-list">
+            <div class="step-item">1. Copy the big shape first
+              <span>Do not worry about tiny details yet. Just get the circle or head shape down.</span>
+            </div>
+            <div class="step-item">2. Add the ears and face
+              <span>Once the main shape looks right, add the easy features like ears, eyes, and smile.</span>
+            </div>
+            <div class="step-item">3. Finish with action lines
+              <span>Use the green arrows and lines to add movement and make the character feel alive.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="side-card">
+          <h3>Drawing Tip</h3>
+          <div class="tip-bubble">
+            If a step looks tricky, draw it lightly once, then go over it again darker. That keeps mistakes small and makes the final picture look cleaner.
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="mini-grid">
+      <article class="mini-card">
+        <h3>Thunderlake</h3>
+        <p><strong>Best first move:</strong> make one round head, then add two long floppy ears. That gives you the whole character shape right away.</p>
+      </article>
+
+      <article class="mini-card">
+        <h3>Supermeow</h3>
+        <p><strong>Best first move:</strong> draw the moon face as a simple circle, then place the eyes and ears before adding the flying pose.</p>
+      </article>
+
+      <article class="mini-card">
+        <h3>Make It Yours</h3>
+        <p><strong>Extra idea:</strong> after you copy the poster once, change the face, colors, or pose so you invent your own Xiya character too.</p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

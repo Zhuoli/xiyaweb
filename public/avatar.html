@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose Avatar - Xiya's World</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Comic+Neue:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+      background:
+        radial-gradient(circle at 18% 14%, rgba(255,255,255,0.7), transparent 16%),
+        radial-gradient(circle at top right, rgba(255,255,255,0.8), transparent 28%),
+        linear-gradient(180deg, #90d8ff 0%, #ffe2f1 55%, #fff7d6 100%);
+      color: #5b4b65;
+      padding: 24px 16px 40px;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 120px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      border: 3px solid #FF69B4;
+      color: #FF69B4;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+    }
+
+    .title-box {
+      flex: 1;
+      text-align: center;
+      background: rgba(255,255,255,0.86);
+      border: 3px solid #ffb0d9;
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+    }
+
+    .title-box h1 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #FF69B4;
+      font-size: 2.4rem;
+      margin-bottom: 6px;
+    }
+
+    .title-box p {
+      font-size: 1.05rem;
+      color: #687596;
+    }
+
+    .avatar-stage {
+      background: rgba(255,255,255,0.9);
+      border: 4px solid #FF69B4;
+      border-radius: 32px;
+      padding: 26px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .avatar-stage::before,
+    .avatar-stage::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .avatar-stage::before {
+      width: 180px;
+      height: 180px;
+      top: -40px;
+      right: -20px;
+      background: radial-gradient(circle, rgba(255, 193, 232, 0.95) 0%, rgba(255, 193, 232, 0) 70%);
+    }
+
+    .avatar-stage::after {
+      width: 140px;
+      height: 140px;
+      bottom: -30px;
+      left: -20px;
+      background: radial-gradient(circle, rgba(170, 219, 255, 0.85) 0%, rgba(170, 219, 255, 0) 72%);
+    }
+
+    .current-avatar {
+      --avatar-accent: #ff7dbd;
+      --avatar-soft: #ffe4f1;
+      --avatar-shadow: rgba(255,105,180,0.15);
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 22px;
+      padding: 22px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #fffdfd 0%, #fff0fa 55%, #fff8dc 100%);
+      border: 3px dashed #ffb0d9;
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar-preview {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffffff 0%, var(--avatar-soft) 100%);
+      border: 4px solid var(--avatar-accent);
+      box-shadow: 0 10px 20px var(--avatar-shadow);
+      font-size: 3.8rem;
+    }
+
+    .avatar-preview::before,
+    .avatar-preview::after {
+      content: "✦";
+      position: absolute;
+      color: var(--avatar-accent);
+      opacity: 0.75;
+    }
+
+    .avatar-preview::before {
+      top: 10px;
+      left: 14px;
+      font-size: 1rem;
+      transform: rotate(-12deg);
+    }
+
+    .avatar-preview::after {
+      right: 14px;
+      bottom: 12px;
+      font-size: 0.9rem;
+      transform: rotate(16deg);
+    }
+
+    .current-avatar h2 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: var(--avatar-accent);
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .preview-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.9);
+      border: 2px solid color-mix(in srgb, var(--avatar-accent) 32%, white);
+      color: var(--avatar-accent);
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .current-avatar p {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      color: #687596;
+      margin-bottom: 10px;
+    }
+
+    .preview-vibe {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.9);
+      color: #7a6d95;
+      font-size: 0.96rem;
+      font-weight: 700;
+      border: 2px solid rgba(255,255,255,0.95);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+      margin-bottom: 12px;
+    }
+
+    .save-status {
+      min-height: 26px;
+      font-weight: 700;
+      color: #1f9d61;
+    }
+
+    .custom-name-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 6px 0 12px;
+    }
+    .custom-name-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #c43d85;
+    }
+    .custom-name-input {
+      flex: 1;
+      min-width: 140px;
+      padding: 8px 12px;
+      border: 2px dashed #ff7dbd;
+      border-radius: 999px;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      color: #c43d85;
+      background: #fff;
+      outline: none;
+    }
+    .custom-name-input:focus {
+      border-style: solid;
+      box-shadow: 0 0 0 4px rgba(255,125,189,0.2);
+    }
+    .custom-name-reset {
+      background: #fff;
+      border: 2px solid #ff7dbd;
+      color: #c43d85;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .custom-name-reset:hover { background: #ffe4f1; }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .avatar-option {
+      --avatar-accent: #ff9fcf;
+      --avatar-border: #ffd3e8;
+      --avatar-bg-top: #fffefe;
+      --avatar-bg-bottom: #fff4fb;
+      --avatar-shadow: rgba(255,105,180,0.12);
+      width: 100%;
+      padding: 20px 16px;
+      border-radius: 26px;
+      border: 3px solid var(--avatar-border);
+      background: linear-gradient(180deg, var(--avatar-bg-top) 0%, var(--avatar-bg-bottom) 100%);
+      color: #5b4b65;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      font-family: inherit;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .avatar-option:hover {
+      transform: translateY(-4px);
+      border-color: var(--avatar-accent);
+      box-shadow: 0 12px 24px var(--avatar-shadow);
+    }
+
+    .avatar-option.selected {
+      border-color: var(--avatar-accent);
+      box-shadow: 0 0 0 4px var(--avatar-shadow);
+      background: linear-gradient(180deg, #ffffff 0%, var(--avatar-bg-bottom) 100%);
+    }
+
+    .avatar-option::before {
+      content: "";
+      position: absolute;
+      inset: auto auto 16px 18px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.9);
+      box-shadow:
+        18px -8px 0 0 rgba(255,255,255,0.75),
+        210px 8px 0 0 rgba(255,255,255,0.7);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .avatar-option .emoji-bubble {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.72) 100%);
+      border: 3px solid rgba(255,255,255,0.9);
+      box-shadow: inset 0 -10px 20px rgba(255,255,255,0.45), 0 10px 22px var(--avatar-shadow);
+    }
+
+    .avatar-option .emoji-bubble::before,
+    .avatar-option .emoji-bubble::after {
+      content: "♥";
+      position: absolute;
+      color: var(--avatar-accent);
+      opacity: 0.5;
+      font-size: 0.9rem;
+    }
+
+    .avatar-option .emoji-bubble::before {
+      left: 10px;
+      top: 12px;
+      transform: rotate(-12deg);
+    }
+
+    .avatar-option .emoji-bubble::after {
+      right: 12px;
+      bottom: 10px;
+      transform: rotate(16deg);
+    }
+
+    .avatar-option .emoji {
+      display: block;
+      font-size: 3.2rem;
+      line-height: 1;
+    }
+
+    .avatar-option strong {
+      display: block;
+      font-family: 'Bubblegum Sans', cursive;
+      color: var(--avatar-accent);
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    .avatar-option span {
+      display: block;
+      font-size: 0.98rem;
+      line-height: 1.4;
+      color: #687596;
+    }
+
+    .avatar-option .sparkle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.9);
+      color: var(--avatar-accent);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .avatar-option .tiny-note {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #8a82a4;
+      font-style: italic;
+    }
+
+    .avatar-option.plain::before {
+      display: none;
+    }
+
+    .avatar-option.plain .emoji-bubble::before,
+    .avatar-option.plain .emoji-bubble::after {
+      content: none;
+    }
+
+    .avatar-option.plain .tiny-note {
+      font-style: normal;
+    }
+
+    .holiday-panel {
+      position: relative;
+      z-index: 1;
+      margin-top: 22px;
+      padding: 22px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(255,246,222,0.96) 100%);
+      border: 3px solid #ffd68f;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.08);
+    }
+
+    .holiday-panel h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #ff9f45;
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .holiday-panel p {
+      color: #7d7298;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .holiday-empty {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.88);
+      border: 2px dashed #ffd6a8;
+      color: #8a82a4;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .draw-panel {
+      position: relative;
+      z-index: 1;
+      margin-top: 22px;
+      padding: 22px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(229,245,255,0.96) 100%);
+      border: 3px solid #8bd0ff;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.08);
+    }
+
+    .draw-panel h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #2c9fe8;
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .draw-panel p {
+      color: #687596;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .draw-area {
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(220px, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+
+    .avatar-canvas {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 1;
+      background: #ffffff;
+      border: 4px solid #8bd0ff;
+      border-radius: 28px;
+      box-shadow: inset 0 0 0 6px #f3fbff, 0 12px 24px rgba(44,159,232,0.16);
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .draw-tools {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.82);
+      border: 2px dashed #b8e4ff;
+    }
+
+    .draw-tools label {
+      display: grid;
+      gap: 6px;
+      color: #5b4b65;
+      font-weight: 700;
+    }
+
+    .draw-tools input[type="color"],
+    .draw-tools input[type="range"] {
+      width: 100%;
+    }
+
+    .draw-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .draw-action {
+      flex: 1 1 130px;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #5ab8ff 0%, #ff91cf 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(44,159,232,0.18);
+    }
+
+    .draw-action.eraser {
+      background: linear-gradient(135deg, #ffffff 0%, #cfeeff 100%);
+      color: #2c9fe8;
+      border: 2px solid #8bd0ff;
+    }
+
+    .draw-action.active {
+      box-shadow: 0 0 0 4px rgba(44,159,232,0.18), 0 8px 18px rgba(44,159,232,0.18);
+      transform: translateY(-1px);
+    }
+
+    .draw-action.clear {
+      background: linear-gradient(135deg, #a9b7c9 0%, #7e91aa 100%);
+    }
+
+    .custom-avatar-img,
+    .avatar-preview img {
+      width: 82%;
+      height: 82%;
+      object-fit: contain;
+      border-radius: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .top-bar {
+        flex-direction: column;
+      }
+
+      .title-box h1 {
+        font-size: 2rem;
+      }
+
+      .avatar-stage {
+        padding: 18px;
+      }
+
+      .current-avatar {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .avatar-preview {
+        margin: 0 auto;
+      }
+
+      .avatar-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .draw-area {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="top-bar">
+      <a class="back-link" href="index.html">Back Home</a>
+
+      <div class="title-box">
+        <h1>Choose Your Avatar</h1>
+        <p>Pick the friend that represents you in Xiya's World.</p>
+      </div>
+    </div>
+
+    <section class="avatar-stage">
+      <div class="current-avatar" id="currentAvatarCard">
+        <div class="avatar-preview" id="currentAvatarEmoji">🐰</div>
+        <div>
+          <div class="preview-badge">✨ Current Pick</div>
+          <h2 id="currentAvatarName">Bunny Hop</h2>
+          <div class="custom-name-box">
+            <label class="custom-name-label" for="customNameInput">✏️ My name:</label>
+            <input
+              class="custom-name-input"
+              id="customNameInput"
+              type="text"
+              maxlength="20"
+              placeholder="Type your name!"
+              autocomplete="off">
+            <button class="custom-name-reset" type="button" id="customNameReset" title="Use the original name">↺ Reset</button>
+          </div>
+          <div class="preview-vibe" id="currentAvatarVibe">Favorite vibe: Bubblegum cuddles</div>
+          <p id="currentAvatarDescription">A super bouncy bunny who loves sparkles, stories, and silly adventures.</p>
+          <p class="save-status" id="saveStatus">Your avatar will be saved here.</p>
+        </div>
+      </div>
+
+      <div class="avatar-grid" id="avatarGrid">
+        <button class="avatar-option" type="button" data-id="bunny" data-emoji="🐰" data-name="Bunny Hop" data-description="A super snuggly bunny who bounces through glittery gardens collecting hugs and happy little giggles." data-vibe="Favorite vibe: Bubblegum cuddles" style="--avatar-accent:#ff7dbd; --avatar-border:#ffc6e2; --avatar-bg-top:#fffafd; --avatar-bg-bottom:#ffe4f1; --avatar-shadow:rgba(255,125,189,0.18);">
+          <span class="emoji-bubble"><span class="emoji">🐰</span></span>
+          <span class="sparkle-label">✦ Snuggle Sparkle</span>
+          <strong>Bunny Hop</strong>
+          <span>Fast feet, pink ears, and the softest happy hops.</span>
+          <span class="tiny-note">Always carrying a pocket full of tiny hearts.</span>
+        </button>
+
+        <button class="avatar-option" type="button" data-id="cat" data-emoji="🐱" data-name="Rainbow Cat" data-description="A cozy blue cat who curls up in moonlight, finds the fluffiest clouds, and purrs magical rainbow songs." data-vibe="Favorite vibe: Moonbeam purrs" style="--avatar-accent:#5aa8ff; --avatar-border:#c8e1ff; --avatar-bg-top:#fafdff; --avatar-bg-bottom:#e4f1ff; --avatar-shadow:rgba(90,168,255,0.18);">
+          <span class="emoji-bubble"><span class="emoji">🐱</span></span>
+          <span class="sparkle-label">✦ Cozy Glow</span>
+          <strong>Rainbow Cat</strong>
+          <span>Blue whiskers, soft purrs, and sleepy rainbow cuddles.</span>
+          <span class="tiny-note">Expert at napping in the cutest corners.</span>
+        </button>
+
+        <button class="avatar-option" type="button" data-id="unicorn" data-emoji="🦄" data-name="Star Unicorn" data-description="A dreamy unicorn with twinkly hooves who trots across marshmallow clouds leaving little glitter kisses behind." data-vibe="Favorite vibe: Cotton-candy wishes">
+          <span class="emoji-bubble"><span class="emoji">🦄</span></span>
+          <span class="sparkle-label">✦ Dreamy Shine</span>
+          <strong>Star Unicorn</strong>
+          <span>Sweet cloud gallops and extra sparkly wishes.</span>
+          <span class="tiny-note">Probably smells like cupcakes and stars.</span>
+        </button>
+
+        <button class="avatar-option" type="button" data-id="fox" data-emoji="🦊" data-name="Sunny Fox" data-description="A bright little fox with a fluffy tail who giggles through games and chases sunbeams like they are ribbons." data-vibe="Favorite vibe: Honey-sun zoomies">
+          <span class="emoji-bubble"><span class="emoji">🦊</span></span>
+          <span class="sparkle-label">✦ Sunny Zoom</span>
+          <strong>Sunny Fox</strong>
+          <span>Quick paws, warm smiles, and playful golden twirls.</span>
+          <span class="tiny-note">Wiggles when adventures get exciting.</span>
+        </button>
+
+        <button class="avatar-option" type="button" data-id="panda" data-emoji="🐼" data-name="Cloud Panda" data-description="A cuddly panda who loves sleepy cloud picnics, warm hugs, and sipping cocoa under twinkly lanterns." data-vibe="Favorite vibe: Marshmallow naps">
+          <span class="emoji-bubble"><span class="emoji">🐼</span></span>
+          <span class="sparkle-label">✦ Pillow Puff</span>
+          <strong>Cloud Panda</strong>
+          <span>Round cheeks, soft paws, and the calmest cozy hugs.</span>
+          <span class="tiny-note">Would absolutely share the last cookie.</span>
+        </button>
+
+        <button class="avatar-option plain" type="button" data-id="fairy" data-emoji="🧚" data-name="Twinkle Fairy" data-description="A tiny fairy who sprinkles twinkles everywhere and cheers on every adventure." data-vibe="Favorite vibe: Starlight breeze">
+          <span class="emoji-bubble"><span class="emoji">🧚</span></span>
+          <span class="sparkle-label">✦ Light Magic</span>
+          <strong>Twinkle Fairy</strong>
+          <span>Tiny wings and bright magic.</span>
+          <span class="tiny-note">Always ready to help with an adventure.</span>
+        </button>
+      </div>
+
+      <section class="draw-panel">
+        <h3>Draw Your Own Avatar</h3>
+        <p>Use your finger, mouse, or trackpad to draw a special avatar, then save it as your current pick.</p>
+        <div class="draw-area">
+          <canvas class="avatar-canvas" id="avatarCanvas" width="360" height="360" aria-label="Draw your own avatar"></canvas>
+          <div class="draw-tools">
+            <label>
+              Crayon color
+              <input id="drawColor" type="color" value="#ff69b4">
+            </label>
+            <label>
+              Crayon size
+              <input id="drawSize" type="range" min="4" max="34" value="12">
+            </label>
+            <div class="draw-actions">
+              <button class="draw-action active" type="button" id="drawModeButton">Draw</button>
+              <button class="draw-action eraser" type="button" id="eraserModeButton">Eraser</button>
+              <button class="draw-action" type="button" id="saveDrawingButton">Use My Drawing</button>
+              <button class="draw-action clear" type="button" id="clearDrawingButton">Clear Drawing</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="holiday-panel">
+        <h3 id="holidaySectionTitle">Holiday Avatars</h3>
+        <p id="holidaySectionMessage">Visit on holidays to unlock special avatars and keep them in your collection.</p>
+        <div class="avatar-grid" id="holidayAvatarGrid"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const storageKey = 'xiya_avatar';
+    const holidayStorageKey = 'xiya_holiday_avatars';
+    const defaultAvatar = {
+      id: 'bunny',
+      emoji: '🐰',
+      name: 'Bunny Hop',
+      description: 'A super bouncy bunny who loves sparkles, stories, and silly adventures.',
+      vibe: 'Favorite vibe: Bubblegum cuddles',
+      accent: '#ff7dbd',
+      soft: '#ffe4f1',
+      shadow: 'rgba(255,125,189,0.18)',
+    };
+
+    const previewEmoji = document.getElementById('currentAvatarEmoji');
+    const previewName = document.getElementById('currentAvatarName');
+    const customNameInput = document.getElementById('customNameInput');
+    const customNameReset = document.getElementById('customNameReset');
+    const previewVibe = document.getElementById('currentAvatarVibe');
+    const previewDescription = document.getElementById('currentAvatarDescription');
+    const saveStatus = document.getElementById('saveStatus');
+    const currentAvatarCard = document.getElementById('currentAvatarCard');
+    const holidaySectionTitle = document.getElementById('holidaySectionTitle');
+    const holidaySectionMessage = document.getElementById('holidaySectionMessage');
+    const holidayAvatarGrid = document.getElementById('holidayAvatarGrid');
+    const avatarCanvas = document.getElementById('avatarCanvas');
+    const drawColor = document.getElementById('drawColor');
+    const drawSize = document.getElementById('drawSize');
+    const drawModeButton = document.getElementById('drawModeButton');
+    const eraserModeButton = document.getElementById('eraserModeButton');
+    const saveDrawingButton = document.getElementById('saveDrawingButton');
+    const clearDrawingButton = document.getElementById('clearDrawingButton');
+    const drawingContext = avatarCanvas.getContext('2d');
+    let drawingTool = 'draw';
+    const avatarThemes = {
+      bunny: { accent: '#ff7dbd', soft: '#ffe4f1', shadow: 'rgba(255,125,189,0.18)' },
+      cat: { accent: '#5aa8ff', soft: '#e4f1ff', shadow: 'rgba(90,168,255,0.18)' },
+      unicorn: { accent: '#b77dff', soft: '#efe4ff', shadow: 'rgba(183,125,255,0.18)' },
+      fox: { accent: '#ff9d57', soft: '#ffe9d8', shadow: 'rgba(255,157,87,0.18)' },
+      panda: { accent: '#6e88a8', soft: '#eaf0f6', shadow: 'rgba(110,136,168,0.18)' },
+      fairy: { accent: '#49c98d', soft: '#e2f8ee', shadow: 'rgba(73,201,141,0.18)' },
+    };
+    const holidayCatalog = [
+      {
+        holidayId: 'new-year',
+        id: 'holiday-new-year',
+        emoji: '🐧',
+        name: 'Party Penguin',
+        description: 'A cheerful penguin in a tiny party hat who waddles through fireworks, confetti, and midnight countdown sparkles.',
+        vibe: 'Favorite vibe: Midnight confetti dance',
+        accent: '#6f82ff',
+        soft: '#e7ebff',
+        shadow: 'rgba(111,130,255,0.18)',
+        border: '#cfd6ff',
+        bgTop: '#fbfcff',
+        bgBottom: '#e8ecff',
+        badge: '✦ New Year',
+        summary: 'Party hat waddles and midnight fireworks.',
+        note: 'Unlocked on New Year’s Day.',
+      },
+      {
+        holidayId: 'valentine',
+        id: 'holiday-valentine',
+        emoji: '🐻',
+        name: 'Heart Bear',
+        description: 'A rosy valentine bear who carries love notes, ribbon bows, and a pocket full of candy-heart hugs.',
+        vibe: 'Favorite vibe: Candy-heart cuddles',
+        accent: '#ff6b9f',
+        soft: '#ffe4ef',
+        shadow: 'rgba(255,107,159,0.18)',
+        border: '#ffc6dc',
+        bgTop: '#fffafd',
+        bgBottom: '#ffe7f1',
+        badge: '✦ Valentine',
+        summary: 'Rosy bows, candy hearts, and warm valentine hugs.',
+        note: 'Unlocked on the day of love.',
+      },
+      {
+        holidayId: 'st-patrick',
+        id: 'holiday-st-patrick',
+        emoji: '🧝',
+        name: 'Lucky Leprechaun',
+        description: 'A playful little leprechaun who skips through shamrocks, gold coins, and rainbow trails on lucky green boots.',
+        vibe: 'Favorite vibe: Shamrock rainbow luck',
+        accent: '#48b86f',
+        soft: '#e1f7e8',
+        shadow: 'rgba(72,184,111,0.18)',
+        border: '#bfeccc',
+        bgTop: '#fafffb',
+        bgBottom: '#e4f8ea',
+        badge: '✦ Clover Day',
+        summary: 'Shamrocks, gold coins, and lucky little giggles.',
+        note: 'Unlocked on St. Patrick’s Day.',
+      },
+      {
+        holidayId: 'easter',
+        id: 'holiday-easter',
+        emoji: '🐣',
+        name: 'Easter Chick',
+        description: 'A fluffy little chick who peeks out of painted eggs and bounces through flower fields on sunny spring mornings.',
+        vibe: 'Favorite vibe: Pastel egg hunt',
+        accent: '#ffb15c',
+        soft: '#fff2df',
+        shadow: 'rgba(255,177,92,0.18)',
+        border: '#ffdcb9',
+        bgTop: '#fffdfa',
+        bgBottom: '#fff2e3',
+        badge: '✦ Easter',
+        summary: 'Painted eggs, spring flowers, and chirpy egg-hunt joy.',
+        note: 'Unlocked on Easter Sunday.',
+      },
+      {
+        holidayId: 'independence-day',
+        id: 'holiday-independence',
+        emoji: '🦅',
+        name: 'Star Eagle',
+        description: 'A proud little eagle who loops across summer skies with ribbon tails, fireworks, and bright starry cheers.',
+        vibe: 'Favorite vibe: Firework sky loops',
+        accent: '#5072ff',
+        soft: '#e5ebff',
+        shadow: 'rgba(80,114,255,0.18)',
+        border: '#cad6ff',
+        bgTop: '#fbfcff',
+        bgBottom: '#e7edff',
+        badge: '✦ Fourth of July',
+        summary: 'Summer fireworks, star banners, and sky-high cheers.',
+        note: 'Unlocked on Independence Day.',
+      },
+      {
+        holidayId: 'halloween',
+        id: 'holiday-halloween',
+        emoji: '🦇',
+        name: 'Pumpkin Bat',
+        description: 'A tiny bat in a pumpkin cape who flutters through moonlight, candy buckets, and gentle spooky fun.',
+        vibe: 'Favorite vibe: Moonlit candy flutter',
+        accent: '#ff8a3d',
+        soft: '#ffeddc',
+        shadow: 'rgba(255,138,61,0.18)',
+        border: '#ffd3b2',
+        bgTop: '#fffdf9',
+        bgBottom: '#fff0dd',
+        badge: '✦ Halloween',
+        summary: 'Pumpkin capes, candy buckets, and playful spooky flutters.',
+        note: 'Unlocked on Halloween night.',
+      },
+      {
+        holidayId: 'thanksgiving',
+        id: 'holiday-thanksgiving',
+        emoji: '🦃',
+        name: 'Harvest Turkey',
+        description: 'A thankful turkey friend who waddles through crunchy leaves sharing pie warmth, family feasts, and grateful hugs.',
+        vibe: 'Favorite vibe: Cozy pie-table hugs',
+        accent: '#c88245',
+        soft: '#f9eadb',
+        shadow: 'rgba(200,130,69,0.18)',
+        border: '#ebcfb1',
+        bgTop: '#fffdf9',
+        bgBottom: '#f8ecdf',
+        badge: '✦ Thanksgiving',
+        summary: 'Autumn leaves, pie warmth, and thankful feast-day cheer.',
+        note: 'Unlocked on Thanksgiving.',
+      },
+      {
+        holidayId: 'christmas',
+        id: 'holiday-christmas',
+        emoji: '🦌',
+        name: 'Jingle Reindeer',
+        description: 'A festive reindeer with a bright bell collar who dashes through snowflakes, stockings, and cozy Christmas lights.',
+        vibe: 'Favorite vibe: Snowy sleigh jingles',
+        accent: '#d95454',
+        soft: '#ffe9e9',
+        shadow: 'rgba(217,84,84,0.18)',
+        border: '#f3c4c4',
+        bgTop: '#fffdfd',
+        bgBottom: '#ffefef',
+        badge: '✦ Christmas',
+        summary: 'Snowy bells, sleigh cheer, and cozy Christmas sparkle.',
+        note: 'Unlocked on Christmas Day.',
+      },
+    ];
+
+    const unlockedHolidayAvatars = ensureHolidayUnlocks();
+    renderHolidaySection(unlockedHolidayAvatars);
+
+    const activeAvatar = loadAvatar();
+    renderAvatar(activeAvatar);
+    highlightSelection(activeAvatar.id);
+    wireAvatarButtons();
+    wireCustomName();
+    setupDrawingCanvas();
+
+    function getStoredAvatar() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        return saved && typeof saved === 'object' ? saved : null;
+      } catch (e) { return null; }
+    }
+    function wireCustomName() {
+      customNameInput.addEventListener('input', () => {
+        const stored = getStoredAvatar();
+        if (!stored) return;
+        const typed = customNameInput.value.trim().slice(0, 20);
+        stored.customName = typed;
+        localStorage.setItem(storageKey, JSON.stringify(stored));
+        previewName.textContent = typed || stored.name;
+        saveStatus.textContent = typed
+          ? `Saved! You will be called "${typed}".`
+          : `Using the original name "${stored.name}".`;
+      });
+      customNameReset.addEventListener('click', () => {
+        const stored = getStoredAvatar();
+        if (!stored) return;
+        delete stored.customName;
+        localStorage.setItem(storageKey, JSON.stringify(stored));
+        customNameInput.value = '';
+        previewName.textContent = stored.name;
+        saveStatus.textContent = `Back to "${stored.name}".`;
+      });
+    }
+
+    function loadAvatar() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        const hasEmojiAvatar = typeof saved.emoji === 'string';
+        const hasImageAvatar = typeof saved.imageData === 'string' && saved.imageData.startsWith('data:image/png;base64,');
+        if (!saved || typeof saved.id !== 'string' || typeof saved.name !== 'string' || (!hasEmojiAvatar && !hasImageAvatar)) {
+          return defaultAvatar;
+        }
+        return saved;
+      } catch (error) {
+        return defaultAvatar;
+      }
+    }
+
+    function renderAvatar(avatar) {
+      if (avatar.imageData && avatar.imageData.startsWith('data:image/png;base64,')) {
+        const image = document.createElement('img');
+        image.src = avatar.imageData;
+        image.alt = avatar.name;
+        previewEmoji.replaceChildren(image);
+      } else {
+        previewEmoji.textContent = avatar.emoji;
+      }
+      const displayName = (avatar.customName && avatar.customName.trim()) || avatar.name;
+      previewName.textContent = displayName;
+      customNameInput.value = avatar.customName || '';
+      previewVibe.textContent = avatar.vibe || 'Favorite vibe: Bubblegum cuddles';
+      previewDescription.textContent = avatar.description || defaultAvatar.description;
+      applyTheme(avatar);
+    }
+
+    function highlightSelection(id) {
+      document.querySelectorAll('.avatar-option').forEach((option) => {
+        option.classList.toggle('selected', option.dataset.id === id);
+      });
+    }
+
+    function applyTheme(avatar) {
+      const theme = {
+        accent: avatar.accent || (avatarThemes[avatar.id] || avatarThemes.bunny).accent,
+        soft: avatar.soft || (avatarThemes[avatar.id] || avatarThemes.bunny).soft,
+        shadow: avatar.shadow || (avatarThemes[avatar.id] || avatarThemes.bunny).shadow,
+      };
+      currentAvatarCard.style.setProperty('--avatar-accent', theme.accent);
+      currentAvatarCard.style.setProperty('--avatar-soft', theme.soft);
+      currentAvatarCard.style.setProperty('--avatar-shadow', theme.shadow);
+    }
+
+    function wireAvatarButtons() {
+      document.querySelectorAll('.avatar-option').forEach((option) => {
+        option.addEventListener('click', () => {
+          const avatar = avatarFromDataset(option.dataset);
+          const previous = getStoredAvatar();
+          if (previous && previous.customName) avatar.customName = previous.customName;
+          localStorage.setItem(storageKey, JSON.stringify(avatar));
+          renderAvatar(avatar);
+          highlightSelection(avatar.id);
+          const shown = avatar.customName || avatar.name;
+          saveStatus.textContent = `${shown} is now your avatar.`;
+        });
+      });
+    }
+
+    function avatarFromDataset(dataset) {
+      return {
+        id: dataset.id,
+        emoji: dataset.emoji,
+        name: dataset.name,
+        description: dataset.description,
+        vibe: dataset.vibe,
+        accent: dataset.accent,
+        soft: dataset.soft,
+        shadow: dataset.shadow,
+      };
+    }
+
+    function setupDrawingCanvas() {
+      resetCanvas();
+
+      let isDrawing = false;
+      let lastPoint = null;
+
+      avatarCanvas.addEventListener('pointerdown', (event) => {
+        isDrawing = true;
+        avatarCanvas.setPointerCapture(event.pointerId);
+        lastPoint = getCanvasPoint(event);
+        drawDot(lastPoint);
+      });
+
+      avatarCanvas.addEventListener('pointermove', (event) => {
+        if (!isDrawing || !lastPoint) return;
+        const point = getCanvasPoint(event);
+        drawLine(lastPoint, point);
+        lastPoint = point;
+      });
+
+      avatarCanvas.addEventListener('pointerup', () => {
+        isDrawing = false;
+        lastPoint = null;
+      });
+
+      avatarCanvas.addEventListener('pointercancel', () => {
+        isDrawing = false;
+        lastPoint = null;
+      });
+
+      clearDrawingButton.addEventListener('click', () => {
+        resetCanvas();
+        saveStatus.textContent = 'Your drawing board is clean.';
+      });
+
+      drawModeButton.addEventListener('click', () => {
+        setDrawingTool('draw');
+        saveStatus.textContent = 'Draw mode is ready.';
+      });
+
+      eraserModeButton.addEventListener('click', () => {
+        setDrawingTool('eraser');
+        saveStatus.textContent = 'Eraser mode is ready.';
+      });
+
+      saveDrawingButton.addEventListener('click', () => {
+        const previous = getStoredAvatar();
+        const avatar = {
+          id: 'custom-drawing',
+          emoji: '🎨',
+          imageData: avatarCanvas.toDataURL('image/png'),
+          name: 'My Drawing',
+          description: 'A one-of-a-kind avatar drawn by you.',
+          vibe: 'Favorite vibe: Artist magic',
+          accent: '#2c9fe8',
+          soft: '#e5f5ff',
+          shadow: 'rgba(44,159,232,0.18)',
+        };
+        if (previous && previous.customName) avatar.customName = previous.customName;
+        localStorage.setItem(storageKey, JSON.stringify(avatar));
+        renderAvatar(avatar);
+        highlightSelection(avatar.id);
+        saveStatus.textContent = 'Your drawing is now your avatar.';
+      });
+    }
+
+    function resetCanvas() {
+      drawingContext.fillStyle = '#ffffff';
+      drawingContext.fillRect(0, 0, avatarCanvas.width, avatarCanvas.height);
+      drawingContext.lineCap = 'round';
+      drawingContext.lineJoin = 'round';
+    }
+
+    function getCanvasPoint(event) {
+      const rect = avatarCanvas.getBoundingClientRect();
+      return {
+        x: ((event.clientX - rect.left) / rect.width) * avatarCanvas.width,
+        y: ((event.clientY - rect.top) / rect.height) * avatarCanvas.height,
+      };
+    }
+
+    function setDrawingTool(tool) {
+      drawingTool = tool;
+      drawModeButton.classList.toggle('active', tool === 'draw');
+      eraserModeButton.classList.toggle('active', tool === 'eraser');
+      avatarCanvas.style.cursor = tool === 'eraser' ? 'cell' : 'crosshair';
+    }
+
+    function drawDot(point) {
+      drawingContext.fillStyle = drawingTool === 'eraser' ? '#ffffff' : drawColor.value;
+      drawingContext.beginPath();
+      drawingContext.arc(point.x, point.y, Number(drawSize.value) / 2, 0, Math.PI * 2);
+      drawingContext.fill();
+    }
+
+    function drawLine(from, to) {
+      drawingContext.strokeStyle = drawingTool === 'eraser' ? '#ffffff' : drawColor.value;
+      drawingContext.lineWidth = Number(drawSize.value);
+      drawingContext.beginPath();
+      drawingContext.moveTo(from.x, from.y);
+      drawingContext.lineTo(to.x, to.y);
+      drawingContext.stroke();
+    }
+
+    function renderHolidaySection(avatars) {
+      const activeHolidayIds = getTodayHolidayIds();
+
+      if (avatars.length === 0) {
+        holidaySectionTitle.textContent = 'Holiday Avatars';
+        holidaySectionMessage.textContent = 'Visit on holidays to unlock special avatars and keep them in your collection.';
+        holidayAvatarGrid.innerHTML = '<div class="holiday-empty">No holiday avatars yet. Come back on a holiday for a new surprise.</div>';
+        return;
+      }
+
+      if (activeHolidayIds.length > 0) {
+        holidaySectionTitle.textContent = 'Holiday Avatar Unlocked';
+        holidaySectionMessage.textContent = 'A holiday avatar is available today. Pick it now, and it stays in your collection.';
+      } else {
+        holidaySectionTitle.textContent = 'Holiday Avatar Collection';
+        holidaySectionMessage.textContent = 'Your unlocked holiday avatars stay here even after the holiday is over.';
+      }
+
+      holidayAvatarGrid.innerHTML = avatars.map((avatar) => `
+        <button
+          class="avatar-option"
+          type="button"
+          data-id="${avatar.id}"
+          data-emoji="${avatar.emoji}"
+          data-name="${avatar.name}"
+          data-description="${avatar.description}"
+          data-vibe="${avatar.vibe}"
+          data-accent="${avatar.accent}"
+          data-soft="${avatar.soft}"
+          data-shadow="${avatar.shadow}"
+          style="--avatar-accent:${avatar.accent}; --avatar-border:${avatar.border}; --avatar-bg-top:${avatar.bgTop}; --avatar-bg-bottom:${avatar.bgBottom}; --avatar-shadow:${avatar.shadow};"
+        >
+          <span class="emoji-bubble"><span class="emoji">${avatar.emoji}</span></span>
+          <span class="sparkle-label">${avatar.badge}</span>
+          <strong>${avatar.name}</strong>
+          <span>${avatar.summary}</span>
+          <span class="tiny-note">${avatar.note}</span>
+        </button>
+      `).join('');
+    }
+
+    function ensureHolidayUnlocks() {
+      const unlocked = loadUnlockedHolidayAvatars();
+      const unlockedById = new Map(unlocked.map((avatar) => {
+        const latest = holidayCatalog.find((item) => item.id === avatar.id);
+        return [avatar.id, latest || avatar];
+      }));
+      const activeHolidayIds = getTodayHolidayIds();
+
+      holidayCatalog.forEach((avatar) => {
+        if (activeHolidayIds.includes(avatar.holidayId) && !unlockedById.has(avatar.id)) {
+          unlockedById.set(avatar.id, avatar);
+        }
+      });
+
+      const merged = Array.from(unlockedById.values());
+      localStorage.setItem(holidayStorageKey, JSON.stringify(merged));
+
+      return merged;
+    }
+
+    function loadUnlockedHolidayAvatars() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(holidayStorageKey) || '[]');
+        return Array.isArray(saved) ? saved.filter((avatar) => avatar && typeof avatar.id === 'string') : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function getTodayHolidayIds() {
+      const today = new Date();
+      return holidayCatalog
+        .filter((avatar) => isHolidayActive(avatar.holidayId, today))
+        .map((avatar) => avatar.holidayId);
+    }
+
+    function isHolidayActive(holidayId, date) {
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+
+      if (holidayId === 'new-year') return month === 1 && day === 1;
+      if (holidayId === 'valentine') return month === 2 && day === 14;
+      if (holidayId === 'st-patrick') return month === 3 && day === 17;
+      if (holidayId === 'independence-day') return month === 7 && day === 4;
+      if (holidayId === 'halloween') return month === 10 && day === 31;
+      if (holidayId === 'christmas') return month === 12 && day === 25;
+      if (holidayId === 'thanksgiving') return isThanksgiving(date);
+      if (holidayId === 'easter') return isSameCalendarDay(date, getEasterDate(date.getFullYear()));
+      return false;
+    }
+
+    function isThanksgiving(date) {
+      return date.getMonth() === 10 && date.getDay() === 4 && Math.ceil(date.getDate() / 7) === 4;
+    }
+
+    function isSameCalendarDay(a, b) {
+      return a.getFullYear() === b.getFullYear()
+        && a.getMonth() === b.getMonth()
+        && a.getDate() === b.getDate();
+    }
+
+    function getEasterDate(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month - 1, day);
+    }
+  </script>
+</body>
+</html>

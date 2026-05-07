@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Circus - Xiya's World</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Comic+Neue:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+      color: #fff;
+      padding: 20px 16px 60px;
+      background:
+        radial-gradient(circle at 50% 0%, #ff5c9e 0%, #7a2855 35%, #2a0a2a 80%, #0a0518 100%);
+    }
+
+    .page { max-width: 980px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 130px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.95);
+      border: 3px solid #ff5c9e;
+      color: #c43d85;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+    }
+    .title-box {
+      flex: 1;
+      text-align: center;
+      background: rgba(255,255,255,0.92);
+      border: 3px solid #ffd97d;
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+      color: #c43d85;
+    }
+    .title-box h1 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 2.5rem;
+    }
+    .title-box p { color: #687596; font-size: 1.05rem; margin-top: 4px; }
+
+    /* === Stage (above seats) === */
+    .circus-stage {
+      position: relative;
+      max-width: 760px;
+      margin: 0 auto 0;
+      padding: 30px 20px 24px;
+      border-radius: 28px 28px 8px 8px;
+      background: linear-gradient(180deg, #ff5c9e 0%, #c43d85 100%);
+      border: 4px solid #ffd97d;
+      border-bottom: 6px solid #7a2855;
+      text-align: center;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.4);
+    }
+    .circus-tent-stripes {
+      position: absolute;
+      top: -3px; left: -3px; right: -3px;
+      height: 50px;
+      background: repeating-linear-gradient(90deg, #ff5c9e 0 30px, #fff 30px 60px);
+      border-radius: 24px 24px 0 0;
+      border-top: 4px solid #ffd97d;
+    }
+    .stage-area {
+      position: relative;
+      margin-top: 50px;
+      height: 280px;
+      background: linear-gradient(180deg, #2a0a2a 0%, #4a1a4a 70%, #1a0530 100%);
+      border-radius: 16px;
+      border: 3px solid #ffd97d;
+      overflow: hidden;
+    }
+    /* Stage floor */
+    .stage-area::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 60px;
+      background: linear-gradient(180deg, #5a3a1a 0%, #2a1a0a 100%);
+      border-top: 2px solid #ffd97d;
+      z-index: 0;
+    }
+    /* Two spotlights overlay the stage */
+    .spotlight {
+      position: absolute;
+      top: -20px;
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 0 60px 240px 60px;
+      border-color: transparent transparent rgba(255,217,125,0.22) transparent;
+      pointer-events: none;
+      z-index: 1;
+      transition: left 1.6s ease-in-out, right 1.6s ease-in-out;
+    }
+    .spotlight.left  { left:  8%; }
+    .spotlight.right { right: 8%; }
+
+    /* === The Amazing Show stage === */
+    .stage-show {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .stage-show.curtain-fade { animation: curtainFade 0.5s ease-in-out; }
+    @keyframes curtainFade {
+      0% { opacity: 1; transform: scale(1); }
+      40% { opacity: 0.1; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Performer = an emoji somewhere on the stage. Use --x and --y to position. */
+    .perf {
+      position: absolute;
+      left: var(--x, 50%);
+      bottom: var(--y, 60px);
+      transform: translateX(-50%);
+      font-size: var(--size, 4rem);
+      line-height: 1;
+      filter: drop-shadow(0 0 12px gold);
+      will-change: transform;
+    }
+    .perf.bigger { --size: 5.5rem; }
+    .perf.small  { --size: 2.6rem; }
+
+    /* Animation variants for performers */
+    .perf.bounce  { animation: pBounce 1.0s ease-in-out infinite; }
+    .perf.swing   { animation: pSwing 1.3s ease-in-out infinite; }
+    .perf.spin    { animation: pSpin 2.5s linear infinite; }
+    .perf.shake   { animation: pShake 0.4s ease-in-out infinite; }
+    .perf.float   { animation: pFloat 3s ease-in-out infinite; }
+    .perf.walkRight { animation: pWalkRight 4s linear infinite; }
+    .perf.walkLeft  { animation: pWalkLeft 4s linear infinite; }
+    .perf.jumpArc   { animation: pJumpArc 2.5s ease-in-out infinite; }
+    .perf.tightrope { animation: pWobble 1.6s ease-in-out infinite; }
+    .perf.reverse { animation-direction: reverse; }
+    .perf.delay1 { animation-delay: 0.3s; }
+    .perf.delay2 { animation-delay: 0.6s; }
+    .perf.delay3 { animation-delay: 0.9s; }
+    .perf.fast { animation-duration: 0.6s; }
+
+    @keyframes pBounce { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -40px); } }
+    @keyframes pSwing  { 0%,100% { transform: translate(-50%, 0) rotate(-18deg); } 50% { transform: translate(-50%, 0) rotate(18deg); } }
+    @keyframes pSpin   { 0% { transform: translate(-50%, 0) rotate(0); } 100% { transform: translate(-50%, 0) rotate(360deg); } }
+    @keyframes pShake  { 0%,100% { transform: translate(-50%, 0); } 25% { transform: translate(-58%, 0); } 75% { transform: translate(-42%, 0); } }
+    @keyframes pFloat  { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -25px); } }
+    @keyframes pWalkRight {
+      0%   { transform: translate(-50%, 0); left: 8%; }
+      50%  { transform: translate(-50%, -8px); left: 90%; }
+      100% { transform: translate(-50%, 0); left: 8%; }
+    }
+    @keyframes pWalkLeft {
+      0%   { transform: translate(-50%, 0); left: 90%; }
+      50%  { transform: translate(-50%, -8px); left: 8%; }
+      100% { transform: translate(-50%, 0); left: 90%; }
+    }
+    @keyframes pJumpArc {
+      0%, 100% { transform: translate(-50%, 0) scale(1); }
+      45% { transform: translate(-50%, -90px) scale(1.05); }
+      55% { transform: translate(-50%, -90px) scale(1.05); }
+    }
+    @keyframes pWobble {
+      0%, 100% { transform: translate(-50%, 0) rotate(-6deg); }
+      50% { transform: translate(-50%, -4px) rotate(6deg); }
+    }
+
+    /* Stage props */
+    .prop {
+      position: absolute;
+      left: var(--x, 50%);
+      bottom: var(--y, 60px);
+      transform: translateX(-50%);
+      font-size: var(--size, 3.4rem);
+      line-height: 1;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+    }
+    .prop.fire-ring { font-size: 4.5rem; animation: pSpin 2s linear infinite; }
+    .prop.tightrope-line {
+      width: 70%;
+      height: 3px;
+      left: 15%;
+      transform: none;
+      background: repeating-linear-gradient(90deg, #ffd97d 0 8px, #c9a050 8px 12px);
+      bottom: 110px;
+      filter: none;
+    }
+
+    /* Sparkles & FX */
+    .sparkle-fx {
+      position: absolute;
+      pointer-events: none;
+      font-size: 1.2rem;
+      animation: sparkleFly 1.6s ease-out forwards;
+      opacity: 0;
+    }
+    @keyframes sparkleFly {
+      0% { transform: translate(0,0) scale(0.5); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translate(var(--dx, 60px), var(--dy, -80px)) scale(1.4); opacity: 0; }
+    }
+
+    /* Fireworks for the finale */
+    .firework {
+      position: absolute;
+      font-size: 2.5rem;
+      pointer-events: none;
+      animation: fireworkBurst 1.4s ease-out forwards;
+      opacity: 0;
+    }
+    @keyframes fireworkBurst {
+      0% { transform: scale(0.2); opacity: 0; }
+      30% { opacity: 1; }
+      80% { transform: scale(2.2); opacity: 0.7; }
+      100% { transform: scale(2.6); opacity: 0; }
+    }
+
+    /* Audience cheer bubbles popping up at the bottom */
+    .cheer {
+      position: absolute;
+      bottom: 6px;
+      font-family: 'Bubblegum Sans', cursive;
+      background: rgba(255,255,255,0.95);
+      color: #c43d85;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid #ffd97d;
+      font-size: 0.95rem;
+      animation: cheerFloat 2s ease-out forwards;
+      opacity: 0;
+      pointer-events: none;
+    }
+    @keyframes cheerFloat {
+      0% { transform: translateY(0) scale(0.6); opacity: 0; }
+      20% { transform: translateY(-10px) scale(1.05); opacity: 1; }
+      100% { transform: translateY(-50px) scale(1); opacity: 0; }
+    }
+    .stage-title {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.6);
+      color: #ffd97d;
+      padding: 4px 16px;
+      border-radius: 999px;
+      border: 2px solid #ffd97d;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.05rem;
+      white-space: nowrap;
+    }
+    /* Confetti during the show */
+    .confetti {
+      position: absolute;
+      font-size: 1.2rem;
+      animation: confettiDrop linear infinite;
+      pointer-events: none;
+      top: -20px;
+    }
+    @keyframes confettiDrop {
+      0% { transform: translateY(0) rotate(0); }
+      100% { transform: translateY(260px) rotate(720deg); }
+    }
+
+    /* === Seats === */
+    .circus-seats {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 12px 26px;
+      border-radius: 0 0 28px 28px;
+      background: linear-gradient(180deg, #5a3a8a 0%, #2a0a4a 100%);
+      border: 4px solid #ffd97d;
+      border-top: none;
+      box-shadow: 0 16px 30px rgba(0,0,0,0.4);
+    }
+    .circus-stage-msg {
+      text-align: center;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.2rem;
+      color: #ffd97d;
+      margin-bottom: 12px;
+    }
+    .seat-rows {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .seat-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+    .seat {
+      position: relative;
+      width: 50px; height: 54px;
+      background: linear-gradient(180deg, #c43d85 0%, #7a2855 100%);
+      border: 2px solid #ffd97d;
+      border-radius: 8px 8px 14px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .seat::before {
+      content: '';
+      position: absolute;
+      top: 4px; left: 4px; right: 4px;
+      height: 18px;
+      background: #7a2855;
+      border-radius: 4px;
+    }
+    .seat.empty:hover { transform: translateY(-3px) scale(1.05); filter: drop-shadow(0 0 14px gold); }
+    .seat.taken { cursor: default; }
+    .seat.taken::after {
+      content: attr(data-occupant);
+      font-size: 1.5rem;
+      position: relative;
+      z-index: 1;
+      animation: seatBob 1.6s ease-in-out infinite;
+    }
+    .seat.mine::after {
+      content: attr(data-occupant);
+      font-size: 1.7rem;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 0 10px gold);
+      animation: seatBob 1.4s ease-in-out infinite;
+    }
+    /* 🎒 Tiny backpack on the seated player avatar */
+    .seat.mine::before {
+      content: '🎒';
+      position: absolute;
+      bottom: 8px;
+      right: 4px;
+      font-size: 0.7rem;
+      transform: rotate(-12deg);
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5));
+      z-index: 2;
+      width: auto; height: auto;
+      background: none;
+      border-radius: 0;
+    }
+    @keyframes seatBob {
+      0%,100% { transform: translateY(0); }
+      50%     { transform: translateY(-3px); }
+    }
+
+    /* === Show controls / countdown === */
+    .show-bar {
+      max-width: 760px;
+      margin: 14px auto 0;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.95);
+      border: 3px solid #ffd97d;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+    }
+    .show-bar .pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #fff8d6;
+      border: 2px solid #ffb347;
+    }
+    .show-bar .pill.urgent { animation: urgentPulse 0.6s ease-in-out infinite; }
+    @keyframes urgentPulse { 50% { background: #ff8a4a; color: #fff; } }
+
+    .leave-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(255,125,189,0.35);
+    }
+
+    /* === End-of-show celebration === */
+    .show-end {
+      display: none;
+      text-align: center;
+      padding: 22px;
+      margin-top: 14px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #ffd97d 0%, #ff9d57 100%);
+      color: #5b3a1a;
+      border: 4px solid #fff;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.3);
+    }
+    .show-end.show { display: block; animation: showEndPop 0.5s ease-out; }
+    @keyframes showEndPop {
+      0%   { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .show-end h2 { font-family: 'Bubblegum Sans', cursive; font-size: 2rem; margin-bottom: 6px; }
+    .show-end p { font-size: 1.1rem; margin-bottom: 14px; }
+    .show-end a {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: #fff;
+      color: #c43d85;
+      text-decoration: none;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.1rem;
+      border: 3px solid #c43d85;
+    }
+
+    @media (max-width: 768px) {
+      .top-bar { flex-direction: column; }
+      .title-box h1 { font-size: 2rem; }
+      .stage-show .perform-emoji { font-size: 4rem; }
+      .seat { width: 42px; height: 46px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="top-bar">
+      <a class="back-link" href="town.html">⬅ Back to Town</a>
+      <div class="title-box">
+        <h1>🎪 The Big Top 🎪</h1>
+        <p id="ctxMsg">Welcome! Tickets are <strong>3 🎟️</strong> each. You have <strong id="ticketDisplay">0</strong> 🎟️.</p>
+      </div>
+    </div>
+
+    <section class="circus-stage">
+      <div class="circus-tent-stripes"></div>
+      <div class="stage-area" id="stageArea">
+        <div class="spotlight left"  id="spotL"></div>
+        <div class="spotlight right" id="spotR"></div>
+        <div class="stage-show" id="stageShow"></div>
+        <div class="stage-title" id="stageTitle">Get ready!</div>
+      </div>
+    </section>
+
+    <section class="circus-seats">
+      <p class="circus-stage-msg" id="seatsMsg">🪑 Click any empty seat to sit down!</p>
+      <div class="seat-rows" id="seatRows"></div>
+    </section>
+
+    <div class="show-bar" id="showBar" style="display:none;">
+      <div class="pill" id="timerPill">⏱️ 2:00</div>
+      <div>🎪 Enjoy the show!</div>
+      <button type="button" class="leave-btn" id="leaveBtn">Leave Early</button>
+    </div>
+
+    <div class="show-end" id="showEnd">
+      <h2>🎉 Bravo! What a show! 🎉</h2>
+      <p id="endMsg">+10 tickets! Hope you had fun!</p>
+      <a href="town.html">⬅ Back to Town</a>
+    </div>
+  </main>
+
+  <script src="day-night.js"></script>
+  <script>
+    // === Set up seats: 3 rows × 5 seats === //
+    const NUM_ROWS = 3, NUM_COLS = 5;
+    const ANIMAL_OCCUPANTS = ['🐰','🐱','🐼','🦊','🐨','🐯','🐸','🐻','🐮','🦁'];
+
+    function loadAvatar() {
+      try { return JSON.parse(localStorage.getItem('xiya_avatar') || 'null'); }
+      catch (e) { return null; }
+    }
+    const avatar = loadAvatar();
+    const myEmoji = (avatar && avatar.emoji) || '🐰';
+    const myName  = (avatar && (avatar.customName || avatar.name)) || 'You';
+
+    // Place 4-6 random animals in seats (NOT all)
+    const totalSeats = NUM_ROWS * NUM_COLS;
+    const occupants = new Array(totalSeats).fill(null);
+    const fillCount = 4 + Math.floor(Math.random() * 3);  // 4–6
+    let placed = 0;
+    while (placed < fillCount) {
+      const idx = Math.floor(Math.random() * totalSeats);
+      if (!occupants[idx]) {
+        occupants[idx] = ANIMAL_OCCUPANTS[Math.floor(Math.random() * ANIMAL_OCCUPANTS.length)];
+        placed++;
+      }
+    }
+
+    const seatRows = document.getElementById('seatRows');
+    let mySeatIdx = -1;
+    for (let r = 0; r < NUM_ROWS; r++) {
+      const row = document.createElement('div');
+      row.className = 'seat-row';
+      for (let c = 0; c < NUM_COLS; c++) {
+        const idx = r * NUM_COLS + c;
+        const seat = document.createElement('button');
+        seat.type = 'button';
+        seat.className = 'seat ' + (occupants[idx] ? 'taken' : 'empty');
+        if (occupants[idx]) seat.dataset.occupant = occupants[idx];
+        seat.title = occupants[idx] ? 'Already taken!' : 'Sit here!';
+        seat.dataset.idx = idx;
+        seat.addEventListener('click', () => onSeatClick(idx, seat));
+        row.appendChild(seat);
+      }
+      seatRows.appendChild(row);
+    }
+
+    // === Sit + show === //
+    const SHOW_LENGTH_MS = 2 * 60 * 1000;  // 2 minutes
+    const REWARD = 10;
+    const stageShow  = document.getElementById('stageShow');
+    const stageTitle = document.getElementById('stageTitle');
+    const stageArea  = document.getElementById('stageArea');
+    const showBar    = document.getElementById('showBar');
+    const timerPill  = document.getElementById('timerPill');
+    const showEnd    = document.getElementById('showEnd');
+    const endMsg     = document.getElementById('endMsg');
+    const seatsMsg   = document.getElementById('seatsMsg');
+    const ctxMsg     = document.getElementById('ctxMsg');
+    const leaveBtn   = document.getElementById('leaveBtn');
+
+    const SHOW_COST = 3;
+    const ticketDisplay = document.getElementById('ticketDisplay');
+    function getTickets() {
+      return Number(localStorage.getItem('xiya_ticket_total') || 0);
+    }
+    function setTickets(n) {
+      localStorage.setItem('xiya_ticket_total', String(n));
+      if (ticketDisplay) ticketDisplay.textContent = n;
+    }
+    setTickets(getTickets());
+
+    function onSeatClick(idx, seatEl) {
+      if (occupants[idx]) return;       // taken
+      if (mySeatIdx >= 0) return;       // already sat down
+      // 🎟️ Check ticket cost
+      const cur = getTickets();
+      if (cur < SHOW_COST) {
+        seatsMsg.textContent = `🎟️ You need ${SHOW_COST} tickets to watch! Earn some in your house and come back. (You have ${cur}.)`;
+        return;
+      }
+      // Deduct the cost
+      setTickets(cur - SHOW_COST);
+      mySeatIdx = idx;
+      // Mark this seat as MY seat with my avatar emoji
+      seatEl.className = 'seat mine';
+      seatEl.dataset.occupant = myEmoji;
+      seatsMsg.textContent = `🪑 You bought a ticket and sat down! Enjoy the show, ${myName}!`;
+      ctxMsg.textContent   = `🎬 The lights dim... here comes the show! (-${SHOW_COST} 🎟️)`;
+      // Start the show
+      setTimeout(startShow, 800);
+    }
+
+    // === The AMAZING show: each act is a custom scene with multiple performers, props, and FX === //
+    // Each act builds an HTML scene inside the stage. Performers use --x and --y CSS variables for position.
+    const acts = [
+      {
+        title: '🎭 Welcome to the Circus!',
+        scene: `
+          <span class="perf bigger bounce" style="--x:50%;">🎪</span>
+          <span class="perf small float delay1" style="--x:20%; --y:160px;">✨</span>
+          <span class="perf small float delay2" style="--x:35%; --y:180px;">⭐</span>
+          <span class="perf small float delay3" style="--x:65%; --y:180px;">⭐</span>
+          <span class="perf small float" style="--x:80%; --y:160px;">✨</span>
+        `,
+        spotlights: [{ left:'42%' }, { right:'42%' }]
+      },
+      {
+        title: '🤹 The Amazing Juggler!',
+        scene: `
+          <span class="perf bounce"  style="--x:50%;">🤹</span>
+          <span class="perf small spin fast"        style="--x:36%; --y:160px;">⚽</span>
+          <span class="perf small spin fast delay1" style="--x:50%; --y:200px;">🏀</span>
+          <span class="perf small spin fast delay2" style="--x:64%; --y:160px;">⚾</span>
+        `,
+        spotlights: [{ left:'40%' }, { right:'40%' }]
+      },
+      {
+        title: '🦁 The Lion Through Fire!',
+        scene: `
+          <span class="prop fire-ring" style="--x:50%; --y:80px;">🔥</span>
+          <span class="prop"            style="--x:50%; --y:80px;">⭕</span>
+          <span class="perf jumpArc"    style="--x:50%; --y:60px;">🦁</span>
+          <span class="perf small bounce delay1" style="--x:15%;">🐻</span>
+          <span class="perf small bounce delay2" style="--x:85%;">🦊</span>
+        `,
+        spotlights: [{ left:'30%' }, { right:'30%' }]
+      },
+      {
+        title: '🐘 Elephant Balance Act!',
+        scene: `
+          <span class="perf jumpArc"   style="--x:50%; --y:90px;">🐘</span>
+          <span class="prop spin"      style="--x:50%; --y:60px; --size:2.6rem;">🥎</span>
+          <span class="perf small swing delay1" style="--x:25%;">🤡</span>
+          <span class="perf small swing delay2" style="--x:75%;">🤡</span>
+        `,
+        spotlights: [{ left:'42%' }, { right:'42%' }]
+      },
+      {
+        title: '🤡 The Silly Clown Parade!',
+        scene: `
+          <span class="perf walkRight"  style="--y:60px;">🤡</span>
+          <span class="perf walkLeft delay1" style="--y:60px;">🤡</span>
+          <span class="perf small float" style="--x:20%; --y:170px;">🎈</span>
+          <span class="perf small float delay1" style="--x:50%; --y:180px;">🎈</span>
+          <span class="perf small float delay2" style="--x:80%; --y:170px;">🎈</span>
+          <span class="perf small bounce" style="--x:50%; --y:140px;">🎶</span>
+        `,
+        spotlights: [{ left:'10%' }, { right:'10%' }]
+      },
+      {
+        title: '🐻 The Tightrope Walker!',
+        scene: `
+          <div class="prop tightrope-line"></div>
+          <span class="perf tightrope" style="--x:50%; --y:118px;">🐻</span>
+          <span class="perf small float" style="--x:50%; --y:175px;">☂️</span>
+          <span class="perf small bounce delay1" style="--x:15%;">🦊</span>
+          <span class="perf small bounce delay2" style="--x:85%;">🐰</span>
+        `,
+        spotlights: [{ left:'42%' }, { right:'42%' }]
+      },
+      {
+        title: '🤸 The Acrobat Pyramid!',
+        scene: `
+          <span class="perf bounce delay1"  style="--x:30%; --y:60px;">🐱</span>
+          <span class="perf bounce delay2"  style="--x:50%; --y:60px;">🦁</span>
+          <span class="perf bounce delay3"  style="--x:70%; --y:60px;">🐯</span>
+          <span class="perf bounce"         style="--x:40%; --y:140px;">🐻</span>
+          <span class="perf bounce delay1"  style="--x:60%; --y:140px;">🦊</span>
+          <span class="perf jumpArc bigger" style="--x:50%; --y:220px;">🤸</span>
+        `,
+        spotlights: [{ left:'42%' }, { right:'42%' }]
+      },
+      {
+        title: '🦄 The Magic Unicorn!',
+        scene: `
+          <span class="perf walkRight"  style="--y:60px;">🦄</span>
+          <span class="perf small float"        style="--x:20%; --y:200px;">✨</span>
+          <span class="perf small float delay1" style="--x:35%; --y:180px;">⭐</span>
+          <span class="perf small float delay2" style="--x:50%; --y:210px;">🌈</span>
+          <span class="perf small float delay3" style="--x:65%; --y:180px;">⭐</span>
+          <span class="perf small float"        style="--x:80%; --y:200px;">✨</span>
+        `,
+        spotlights: [{ left:'12%' }, { right:'12%' }]
+      },
+      {
+        title: '🎈 The Balloon Parade!',
+        scene: `
+          <span class="perf small float"         style="--x:10%; --y:60px;">🎈</span>
+          <span class="perf small float delay1"  style="--x:25%; --y:80px;">🎈</span>
+          <span class="perf small float delay2"  style="--x:40%; --y:60px;">🎈</span>
+          <span class="perf small float delay3"  style="--x:55%; --y:80px;">🎈</span>
+          <span class="perf small float"         style="--x:70%; --y:60px;">🎈</span>
+          <span class="perf small float delay1"  style="--x:85%; --y:80px;">🎈</span>
+          <span class="perf swing"  style="--x:30%;">🐼</span>
+          <span class="perf swing reverse delay2" style="--x:70%;">🐰</span>
+        `,
+        spotlights: [{ left:'15%' }, { right:'15%' }]
+      },
+      {
+        title: '🎼 The GRAND FINALE!',
+        scene: `
+          <span class="perf bounce delay1"  style="--x:18%;">🦁</span>
+          <span class="perf bounce delay2"  style="--x:34%;">🐘</span>
+          <span class="perf swing delay3"   style="--x:50%;">🤹</span>
+          <span class="perf bounce"         style="--x:66%;">🐻</span>
+          <span class="perf swing delay1"   style="--x:82%;">🦄</span>
+          <span class="perf small spin fast" style="--x:50%; --y:200px;">🎉</span>
+        `,
+        spotlights: [{ left:'8%' }, { right:'8%' }],
+        finale: true
+      },
+    ];
+    let actIdx = 0;
+    let showStartedAt = 0;
+    let showInterval = null;
+    let timerInterval = null;
+    let cheerInterval = null;
+    let fireworkInterval = null;
+    let fxInterval = null;
+
+    function setAct(act) {
+      stageTitle.textContent = act.title;
+      stageShow.innerHTML = act.scene;
+      stageShow.classList.remove('curtain-fade');
+      // Re-trigger the fade animation
+      void stageShow.offsetWidth;
+      stageShow.classList.add('curtain-fade');
+      // Move the spotlights
+      const spotL = document.getElementById('spotL');
+      const spotR = document.getElementById('spotR');
+      if (act.spotlights) {
+        const [l, r] = act.spotlights;
+        if (l && l.left)  { spotL.style.left = l.left;  spotL.style.right = ''; }
+        if (r && r.right) { spotR.style.right = r.right; spotR.style.left = ''; }
+      }
+    }
+
+    function spawnConfetti() {
+      const c = document.createElement('span');
+      c.className = 'confetti';
+      c.textContent = ['🎉','🎊','✨','⭐','💖'][Math.floor(Math.random() * 5)];
+      c.style.left = (Math.random() * 100) + '%';
+      c.style.animationDuration = (2 + Math.random() * 2) + 's';
+      stageArea.appendChild(c);
+      setTimeout(() => c.remove(), 4500);
+    }
+
+    function spawnSparkle() {
+      const s = document.createElement('span');
+      s.className = 'sparkle-fx';
+      s.textContent = ['✨','⭐','💫'][Math.floor(Math.random() * 3)];
+      s.style.left = (15 + Math.random() * 70) + '%';
+      s.style.bottom = (60 + Math.random() * 120) + 'px';
+      s.style.setProperty('--dx', ((Math.random() - 0.5) * 120) + 'px');
+      s.style.setProperty('--dy', (-60 - Math.random() * 80) + 'px');
+      stageArea.appendChild(s);
+      setTimeout(() => s.remove(), 1700);
+    }
+
+    function spawnFirework() {
+      const f = document.createElement('span');
+      f.className = 'firework';
+      f.textContent = ['🎆','🎇','✨','💥'][Math.floor(Math.random() * 4)];
+      f.style.left = (5 + Math.random() * 90) + '%';
+      f.style.top  = (5 + Math.random() * 70) + '%';
+      stageArea.appendChild(f);
+      setTimeout(() => f.remove(), 1500);
+    }
+
+    function spawnCheer() {
+      const cheers = ['Wow!', 'Bravo!', 'Yay!', 'Amazing!', 'So cool!', '👏👏👏', '🎉', '💗'];
+      const el = document.createElement('span');
+      el.className = 'cheer';
+      el.textContent = cheers[Math.floor(Math.random() * cheers.length)];
+      el.style.left = (10 + Math.random() * 80) + '%';
+      stageArea.appendChild(el);
+      setTimeout(() => el.remove(), 2100);
+    }
+
+    function startShow() {
+      showStartedAt = Date.now();
+      showBar.style.display = 'flex';
+      startMusic();   // 🎵 cheerful circus tune!
+      // First act
+      actIdx = 0;
+      setAct(acts[0]);
+      // Switch acts every ~12 seconds (10 acts × 12s = 120s = 2 minutes)
+      const ACT_DURATION_MS = SHOW_LENGTH_MS / acts.length;
+      showInterval = setInterval(() => {
+        actIdx++;
+        if (actIdx < acts.length) {
+          setAct(acts[actIdx]);
+          // Big spike of FX when a new act begins
+          for (let i = 0; i < 6; i++) setTimeout(spawnSparkle, i * 80);
+          if (acts[actIdx].finale) {
+            // Finale starts a firework barrage AND swaps to "ending" music!
+            if (fireworkInterval) clearInterval(fireworkInterval);
+            fireworkInterval = setInterval(spawnFirework, 280);
+            enterFinaleMusic();
+          }
+        }
+      }, ACT_DURATION_MS);
+      // Continuous FX: confetti, sparkles, audience cheers
+      const confettiTimer = setInterval(spawnConfetti, 600);
+      fxInterval = setInterval(spawnSparkle, 700);
+      cheerInterval = setInterval(spawnCheer, 1800);
+      // Timer countdown (every 250ms for smoothness)
+      timerInterval = setInterval(() => {
+        const remaining = SHOW_LENGTH_MS - (Date.now() - showStartedAt);
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          clearInterval(showInterval);
+          clearInterval(confettiTimer);
+          clearInterval(fxInterval);
+          clearInterval(cheerInterval);
+          if (fireworkInterval) clearInterval(fireworkInterval);
+          finishShow();
+          return;
+        }
+        const totalSecs = Math.ceil(remaining / 1000);
+        const m = Math.floor(totalSecs / 60), s = totalSecs % 60;
+        timerPill.textContent = `⏱️ ${m}:${String(s).padStart(2,'0')}`;
+        timerPill.classList.toggle('urgent', remaining < 10000);
+      }, 250);
+    }
+
+    function finishShow() {
+      // 🎵 Play the big final cadence chord, then stop the music
+      playFinalCadence();
+      setTimeout(() => stopMusic(), 2400);
+      // Reward!
+      const cur = getTickets();
+      setTickets(cur + REWARD);
+      // Mark show as watched (used by trophy)
+      const cnt = Number(localStorage.getItem('xiya_circus_shows') || 0) + 1;
+      localStorage.setItem('xiya_circus_shows', String(cnt));
+      // UI
+      stageTitle.textContent = '🎉 The End! Bravo! 🎉';
+      showBar.style.display = 'none';
+      const net = REWARD - SHOW_COST;
+      endMsg.textContent = `+${REWARD} 🎟️ for finishing! (Net: +${net} 🎟️ after ticket cost.) Total shows watched: ${cnt}`;
+      showEnd.classList.add('show');
+    }
+
+    leaveBtn.addEventListener('click', () => {
+      if (showInterval) clearInterval(showInterval);
+      if (timerInterval) clearInterval(timerInterval);
+      if (fxInterval) clearInterval(fxInterval);
+      if (cheerInterval) clearInterval(cheerInterval);
+      if (fireworkInterval) clearInterval(fireworkInterval);
+      stopMusic();
+      window.location.href = 'town.html';
+    });
+
+    // === 🎵 Circus music (synthesized with Web Audio API) === //
+    // A bouncy, happy melody with bass thumps that loops while the show plays.
+    // Near the end of the show, the music swaps to a "finale" melody that
+    // ascends and resolves so it sounds like it's wrapping up.
+    let audioCtx = null;
+    let musicTimer = null;
+    let bassTimer  = null;
+    let isFinaleMode = false;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return false;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return true;
+    }
+
+    function playTone(freq, startOffset, duration, volume, type) {
+      const t = audioCtx.currentTime + startOffset;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(volume, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + duration + 0.05);
+    }
+
+    function startMusic() {
+      if (!ensureAudio()) return;
+      isFinaleMode = false;
+      // Cheerful main melody (loops)
+      const melody = [
+        523, 392, 330, 392, 523, 392, 330, 262,
+        587, 392, 349, 392, 587, 392, 330, 262,
+      ];
+      // Finale melody: climbs up and resolves down to tonic — sounds like it's ending!
+      const finaleMelody = [
+        523, 587, 659, 698, 784, 880, 988, 1047,  // C  D  E  F  G  A  B  C↑  (climbing up)
+        988, 880, 784, 698, 659, 587, 523, 523,   // back down, resolving to C
+      ];
+      const NOTE_MS = 175;
+      let idx = 0;
+      const playNext = () => {
+        if (!audioCtx) return;
+        const m = isFinaleMode ? finaleMelody : melody;
+        const freq = m[idx % m.length];
+        // Finale notes are slightly louder and longer for drama
+        const dur = (isFinaleMode ? 1.9 : 1.6) * NOTE_MS / 1000;
+        const vol = isFinaleMode ? 0.10 : 0.07;
+        playTone(freq, 0, dur, vol, 'triangle');
+        idx++;
+      };
+      playNext();
+      musicTimer = setInterval(playNext, NOTE_MS);
+      // Bass thumps
+      let bassIdx = 0;
+      const bassNotes = [131, 131, 98, 98];          // C3 C3 G2 G2 — normal bass
+      const finaleBass = [131, 196, 261, 131];       // C3 G3 C4 C3 — bigger finale bass
+      const playBass = () => {
+        if (!audioCtx) return;
+        const b = isFinaleMode ? finaleBass : bassNotes;
+        playTone(b[bassIdx % b.length], 0, 0.22, 0.13, 'sine');
+        bassIdx++;
+      };
+      playBass();
+      bassTimer = setInterval(playBass, NOTE_MS * 4);
+    }
+
+    // Switch to "ending" music — climbing finale melody
+    function enterFinaleMusic() {
+      isFinaleMode = true;
+    }
+
+    // Big "ta-DA-DA!" final chord when the show finishes
+    function playFinalCadence() {
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      if (bassTimer)  { clearInterval(bassTimer);  bassTimer  = null; }
+      if (!audioCtx) return;
+      // Three short ascending notes: G G C — like "ta-da-DAA!"
+      playTone(392, 0.00, 0.18, 0.16, 'triangle');   // G
+      playTone(523, 0.20, 0.18, 0.16, 'triangle');   // C
+      playTone(784, 0.40, 0.20, 0.16, 'triangle');   // G higher
+      // Big final C major chord at the end (1.6 seconds)
+      playTone(523, 0.65, 1.6, 0.13, 'triangle');    // C
+      playTone(659, 0.65, 1.6, 0.13, 'triangle');    // E
+      playTone(784, 0.65, 1.6, 0.13, 'triangle');    // G
+      playTone(1047, 0.65, 1.6, 0.10, 'triangle');   // C high
+      playTone(131,  0.65, 1.6, 0.18, 'sine');       // bass C
+    }
+
+    function stopMusic() {
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      if (bassTimer)  { clearInterval(bassTimer);  bassTimer  = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+    }
+
+    // Stop music if the user navigates away
+    window.addEventListener('beforeunload', stopMusic);
+  </script>
+</body>
+</html>
