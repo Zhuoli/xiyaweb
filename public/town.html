@@ -139,7 +139,7 @@
       right: -8px;
       font-size: 1rem;
       transform: scaleX(var(--face-scale, 1)) rotate(-12deg);
-      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+      filter: hue-rotate(var(--bp-hue, 0deg)) drop-shadow(0 1px 2px rgba(0,0,0,0.4));
       pointer-events: none;
     }
     @keyframes townCharBob {
@@ -206,6 +206,27 @@
       filter: blur(2px);
       margin-top: -1px;
     }
+    /* 🌟 Real friends visiting town: pink glow + heart badge */
+    .npc.friend-npc .npc-name {
+      background: linear-gradient(135deg, #c43d85 0%, #ff8ac8 100%);
+      border: 1.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(196,61,133,0.4);
+    }
+    .npc.friend-npc .npc-emoji {
+      filter: drop-shadow(0 0 10px #ff8ac8) drop-shadow(0 4px 6px rgba(0,0,0,0.35));
+    }
+    .npc.friend-npc::after {
+      content: '💗';
+      position: absolute;
+      top: -6px;
+      right: -10px;
+      font-size: 0.8rem;
+      animation: friendHeart 1.6s ease-in-out infinite;
+    }
+    @keyframes friendHeart {
+      0%, 100% { transform: scale(1) rotate(-8deg); }
+      50%      { transform: scale(1.18) rotate(8deg); }
+    }
     /* Speech bubble that pops above an NPC when clicked */
     .npc-speech {
       position: absolute;
@@ -240,6 +261,1289 @@
       15%  { transform: translateX(-50%) scale(1.05); opacity: 1; }
       80%  { opacity: 1; }
       100% { transform: translateX(-50%) scale(1) translateY(-6px); opacity: 0; }
+    }
+
+    /* === ♻️ Recycling Center === */
+    .recycle-modal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(40,20,60,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .recycle-modal.open { display: flex; }
+    .recycle-card {
+      background: linear-gradient(180deg, #fff 0%, #e2f8ee 100%);
+      border: 4px solid #49c98d;
+      border-radius: 28px;
+      padding: 22px 22px 18px;
+      width: min(94%, 420px);
+      max-height: 88vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.3);
+      animation: rcPop 0.3s ease-out;
+    }
+    @keyframes rcPop {
+      0%   { transform: scale(0.7) rotate(-3deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .recycle-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #2a8a5a;
+      font-size: 1.6rem;
+    }
+    .recycle-card .rc-sub {
+      color: #5b4b65;
+      font-size: 0.95rem;
+      margin: 4px 0 12px;
+    }
+    .recycle-card .rc-diamonds {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px dashed #49c98d;
+      color: #2a8a5a;
+      font-family: 'Bubblegum Sans', cursive;
+      margin-bottom: 12px;
+    }
+    .rc-empty {
+      text-align: center;
+      padding: 20px;
+      color: #888;
+      font-style: italic;
+    }
+    .rc-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .rc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2px solid #c8f5d4;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #2a8a5a;
+    }
+    .rc-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rc-emoji { font-size: 1.6rem; }
+    .rc-count {
+      background: #fff;
+      border: 2px solid #49c98d;
+      color: #2a8a5a;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+    .rc-donate {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      background: linear-gradient(135deg, #49c98d 0%, #2a8a5a 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(73,201,141,0.3);
+    }
+    .rc-close {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #2a8a5a 0%, #49c98d 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    /* === 🛍️ The Shop (furniture, avatars, jewelry, books) === */
+    .shop-modal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(40,20,60,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .shop-modal.open { display: flex; }
+    .shop-card {
+      background: linear-gradient(180deg, #fff 0%, #ffe4f1 100%);
+      border: 4px solid #c43d85;
+      border-radius: 28px;
+      padding: 22px 22px 18px;
+      width: min(94%, 460px);
+      max-height: 88vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.3);
+      animation: shPop 0.3s ease-out;
+    }
+    @keyframes shPop {
+      0%   { transform: scale(0.7) rotate(-3deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .shop-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 1.7rem;
+    }
+    .shop-card .sh-tickets {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px dashed #c43d85;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      margin: 4px 0 12px;
+    }
+    .sh-tabs {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .sh-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 3px solid #ffc6e2;
+      background: #fff;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .sh-tab:hover { transform: translateY(-2px); }
+    .sh-tab.active {
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      border-color: #fff;
+      box-shadow: 0 0 0 3px rgba(255,125,189,0.3);
+    }
+    .sh-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .sh-item {
+      padding: 10px 6px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff 0%, #ffe4f1 100%);
+      border: 3px solid #ffc6e2;
+      text-align: center;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+    }
+    .sh-item .sh-emoji {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .sh-item .sh-name { font-size: 0.85rem; line-height: 1.1; }
+    .sh-item .sh-owned {
+      font-size: 0.78rem;
+      color: #999;
+      margin: 2px 0 6px;
+    }
+    .sh-buy {
+      display: block;
+      width: 100%;
+      padding: 6px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(255,125,189,0.3);
+    }
+    .sh-buy:disabled {
+      background: #d3d3d3;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .sh-close {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #c43d85 0%, #ff8ac8 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    /* === 🥐 Bakery shop === */
+    .bakery-modal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(40,20,60,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .bakery-modal.open { display: flex; }
+    .bakery-card {
+      background: linear-gradient(180deg, #fff 0%, #ffe9d8 100%);
+      border: 4px solid #a86b3a;
+      border-radius: 28px;
+      padding: 24px 26px;
+      width: min(92%, 420px);
+      max-height: 88vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.3);
+      animation: bkPop 0.3s ease-out;
+    }
+    @keyframes bkPop {
+      0%   { transform: scale(0.7) rotate(-3deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .bakery-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #a86b3a;
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+    }
+    .bakery-card .bk-sub {
+      color: #5b4b65;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    .bakery-tickets {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px dashed #a86b3a;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      margin-bottom: 12px;
+    }
+    .bakery-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .bk-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff 0%, #fff3d6 100%);
+      border: 3px solid #d4a96a;
+    }
+    .bk-item .bk-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #5a3a1a;
+      font-size: 1.05rem;
+    }
+    .bk-item .bk-emoji { font-size: 2rem; }
+    .bk-item .bk-count {
+      background: #fff;
+      border: 2px solid #ffb347;
+      color: #c43d85;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+    .bk-buy {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(255,125,189,0.3);
+    }
+    .bk-buy:disabled {
+      background: #d3d3d3;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .bk-close {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #a86b3a 0%, #d4a96a 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    /* === 🌸 Flower Shop === */
+    .flower-modal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(40,20,60,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .flower-modal.open { display: flex; }
+    .flower-card {
+      background: linear-gradient(180deg, #fff 0%, #e2f8ee 60%, #ffe4f1 100%);
+      border: 4px solid #ff8ac8;
+      border-radius: 28px;
+      padding: 24px 26px;
+      width: min(92%, 420px);
+      max-height: 88vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.3);
+      animation: flPop 0.3s ease-out;
+    }
+    @keyframes flPop {
+      0%   { transform: scale(0.7) rotate(-3deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .flower-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+    }
+    .flower-card .fl-sub {
+      color: #5b4b65;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    .flower-tickets {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px dashed #c43d85;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      margin-bottom: 12px;
+    }
+    .flower-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .fl-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff 0%, #ffe4f1 100%);
+      border: 2px solid #ff8ac8;
+    }
+    .fl-info {
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #7a2855;
+    }
+    .fl-emoji { font-size: 1.8rem; }
+    .fl-count {
+      background: #fff;
+      border: 2px solid #ff8ac8;
+      color: #c43d85;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+    .fl-buy {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(255,125,189,0.3);
+    }
+    .fl-buy:disabled {
+      background: #d3d3d3;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .fl-close {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #c43d85 0%, #ff8ac8 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    /* === 🏫 School === */
+    .school-modal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(40,20,60,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .school-modal.open { display: flex; }
+    .school-card {
+      background: linear-gradient(180deg, #fff 0%, #ffe2e2 100%);
+      border: 4px solid #a83a3a;
+      border-radius: 28px;
+      padding: 22px 22px 18px;
+      width: min(94%, 460px);
+      max-height: 88vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.3);
+      animation: schPop 0.3s ease-out;
+    }
+    @keyframes schPop {
+      0%   { transform: scale(0.7) rotate(-3deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .school-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #a83a3a;
+      font-size: 1.7rem;
+      margin-bottom: 4px;
+    }
+    .school-card .sc-sub {
+      color: #5b4b65;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    .sc-subjects {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+    .sc-subject {
+      padding: 14px 8px;
+      border-radius: 18px;
+      border: 3px solid #a83a3a;
+      background: linear-gradient(135deg, #fff 0%, #ffe9d8 100%);
+      cursor: pointer;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #a83a3a;
+      font-size: 1rem;
+      transition: transform 0.12s;
+      position: relative;
+    }
+    .sc-subject:hover { transform: translateY(-2px); }
+    .sc-subject .sc-sub-emoji {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: 4px;
+    }
+    .sc-subject.done {
+      background: #e8e8e8;
+      color: #888;
+      border-color: #aaa;
+      cursor: default;
+    }
+    .sc-subject.done::after {
+      content: '✓';
+      position: absolute;
+      top: 4px; right: 8px;
+      color: #2a8a5a;
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+    .sc-lesson {
+      padding: 8px 4px;
+    }
+    .sc-question {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #2c2640;
+      font-size: 1.4rem;
+      margin: 8px 0 14px;
+      min-height: 2em;
+    }
+    .sc-progress {
+      color: #888;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    .sc-answers {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sc-answer {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 3px solid #c43d85;
+      background: linear-gradient(135deg, #fff 0%, #ffe4f1 100%);
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .sc-answer:hover:not(:disabled) { transform: translateY(-2px); }
+    .sc-answer.right {
+      background: linear-gradient(135deg, #b8efc4 0%, #67d180 100%);
+      border-color: #2a8a5a;
+      color: #1f5b3a;
+    }
+    .sc-answer.wrong {
+      background: linear-gradient(135deg, #ffd5d5 0%, #ff8a8a 100%);
+      border-color: #b03a3a;
+      color: #6a1010;
+    }
+    .sc-answer:disabled { cursor: default; opacity: 0.7; }
+    .sc-feedback {
+      min-height: 1.4em;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.1rem;
+      margin: 4px 0 8px;
+    }
+    .sc-feedback.good { color: #2a8a5a; }
+    .sc-feedback.bad  { color: #b03a3a; }
+    .sc-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .sc-back, .sc-close {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #a83a3a 0%, #e87474 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .sc-back {
+      background: linear-gradient(135deg, #888 0%, #bbb 100%);
+    }
+
+    /* === 🛝 Playground === */
+    .playground-modal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(40,20,60,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .playground-modal.open { display: flex; }
+    .playground-card {
+      background: linear-gradient(180deg, #fff 0%, #e2f8ee 100%);
+      border: 4px solid #2a8a5a;
+      border-radius: 28px;
+      padding: 22px 22px 18px;
+      width: min(94%, 460px);
+      max-height: 88vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.3);
+      animation: pgPop 0.3s ease-out;
+    }
+    @keyframes pgPop {
+      0%   { transform: scale(0.7) rotate(-3deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .playground-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #2a8a5a;
+      font-size: 1.7rem;
+      margin-bottom: 4px;
+    }
+    .playground-card .pg-sub {
+      color: #5b4b65;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    .pg-progress {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px dashed #2a8a5a;
+      color: #2a8a5a;
+      font-family: 'Bubblegum Sans', cursive;
+      margin-bottom: 14px;
+    }
+    .pg-activities {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .pg-activity {
+      padding: 16px 8px;
+      border-radius: 22px;
+      border: 3px solid #2a8a5a;
+      background: linear-gradient(135deg, #fff 0%, #c8f5d4 100%);
+      cursor: pointer;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #2a8a5a;
+      font-size: 1rem;
+      transition: transform 0.12s;
+      position: relative;
+      overflow: hidden;
+    }
+    .pg-activity:hover { transform: translateY(-2px); }
+    .pg-activity .pg-act-emoji {
+      display: block;
+      font-size: 2.6rem;
+      margin-bottom: 4px;
+      animation: none;
+    }
+    .pg-activity.played::after {
+      content: '★';
+      position: absolute;
+      top: 4px; right: 8px;
+      color: #f5a623;
+      font-size: 1.4rem;
+    }
+    /* Each activity its own little wiggle when clicked */
+    .pg-activity.go-slide .pg-act-emoji   { animation: pgSlide 0.7s ease; }
+    .pg-activity.go-carousel .pg-act-emoji { animation: pgSpin 1s linear; }
+    .pg-activity.go-soccer .pg-act-emoji  { animation: pgKick 0.6s ease; }
+    .pg-activity.go-kite .pg-act-emoji    { animation: pgFly 1.2s ease; }
+    .pg-activity.go-balloon .pg-act-emoji { animation: pgBob 0.9s ease-in-out; }
+    .pg-activity.go-tumble .pg-act-emoji  { animation: pgTumble 0.9s ease-in-out; }
+    @keyframes pgSlide { 0% { transform: translate(0,0) rotate(0); } 50% { transform: translate(20px,18px) rotate(15deg); } 100% { transform: translate(0,0) rotate(0); } }
+    @keyframes pgSpin { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+    @keyframes pgKick { 0%,100% { transform: translate(0,0); } 30% { transform: translate(-8px,-6px); } 60% { transform: translate(18px,-12px); } }
+    @keyframes pgFly { 0% { transform: translate(0,0) rotate(0); } 50% { transform: translate(8px,-22px) rotate(-12deg); } 100% { transform: translate(0,0) rotate(0); } }
+    @keyframes pgBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+    @keyframes pgTumble { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+    .pg-feedback {
+      min-height: 1.4em;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #2a8a5a;
+      font-size: 1.15rem;
+      margin: 4px 0 8px;
+    }
+    .pg-feedback.bonus {
+      color: #c43d85;
+      font-size: 1.3rem;
+      animation: pgBonus 0.6s ease-out;
+    }
+    @keyframes pgBonus { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+    /* --- Per-activity play scenes --- */
+    .pg-back-btn {
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      background: linear-gradient(135deg, #888 0%, #bbb 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .pg-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #2a8a5a;
+      font-size: 0.95rem;
+      margin: 4px 6px 8px;
+    }
+    .pg-stats .live { color: #c43d85; }
+    .pg-scene {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      background: linear-gradient(180deg, #cef0ff 0%, #d4f3da 60%, #a4dfb0 100%);
+      border: 3px solid #2a8a5a;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      user-select: none;
+    }
+    .pg-action-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #c43d85 0%, #ff8ac8 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .pg-action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* 🛝 Slide */
+    .pg-slide-avatar {
+      position: absolute;
+      font-size: 2rem;
+      /* Default: standing at the foot of the ladder, on the ground */
+      left: 17%;
+      top: 92%;
+      transform: translate(-50%, -50%);
+      transition: top 1.4s linear, left 1.4s linear, transform 0.4s ease;
+      z-index: 2;
+    }
+    /* Climbing UP the ladder — straight up, same left position */
+    .pg-slide-avatar.climbing {
+      left: 17%;
+      top: 9%;
+    }
+    /* Then sliding DOWN — follows the slide curve, ends bottom-right */
+    .pg-slide-avatar.climbing.go {
+      top: 92%;
+      left: 91%;
+      transform: translate(-50%, -50%) rotate(-18deg);
+      transition: top 1.3s cubic-bezier(0.55, 0.08, 0.68, 0.53),
+                  left 1.3s cubic-bezier(0.55, 0.08, 0.68, 0.53),
+                  transform 1.3s cubic-bezier(0.55, 0.08, 0.68, 0.53);
+    }
+    /* Tiny "step" bounce while climbing for life */
+    @keyframes pgClimbStep {
+      0%, 100% { margin-top: 0; }
+      50%      { margin-top: -2px; }
+    }
+    .pg-slide-avatar.climbing:not(.go) { animation: pgClimbStep 0.3s linear infinite; }
+    .pg-slide-go {
+      position: absolute;
+      bottom: 10px; left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* 🎠 Carousel */
+    .pg-carousel-area {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pg-carousel-ring {
+      position: relative;
+      width: 180px; height: 180px;
+      transition: transform 1.4s cubic-bezier(0.22, 1.2, 0.36, 1);
+    }
+    .pg-carousel-post {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px; height: 110px;
+      background: linear-gradient(90deg, #c43d85 0%, #ff8ac8 50%, #c43d85 100%);
+      border-radius: 6px;
+    }
+    .pg-carousel-roof {
+      position: absolute;
+      top: -22px; left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 64px solid transparent;
+      border-right: 64px solid transparent;
+      border-bottom: 30px solid #c43d85;
+    }
+    .pg-carousel-horse {
+      position: absolute;
+      width: 50px; height: 50px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .pg-carousel-horse:hover { transform: scale(1.18); }
+    .pg-h-top    { top: 0;     left: 50%;  margin-left: -25px; }
+    .pg-h-right  { right: 0;   top: 50%;   margin-top: -25px;  }
+    .pg-h-bottom { bottom: 0;  left: 50%;  margin-left: -25px; }
+    .pg-h-left   { left: 0;    top: 50%;   margin-top: -25px;  }
+
+    /* ⚽ Soccer */
+    .pg-soccer-area {
+      position: absolute; inset: 0;
+      cursor: crosshair;
+    }
+    .pg-soccer-goal {
+      position: absolute;
+      top: 16px; left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      max-width: 220px;
+      height: 60px;
+      border: 5px solid #fff;
+      border-bottom: 0;
+      border-radius: 6px 6px 0 0;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,0.4) 0 2px, transparent 2px 9px),
+                  repeating-linear-gradient(90deg, rgba(255,255,255,0.4) 0 2px, transparent 2px 9px);
+    }
+    .pg-soccer-ball {
+      position: absolute;
+      bottom: 10px; left: 50%;
+      font-size: 1.7rem;
+      pointer-events: none;
+      transform: translate(-50%, 50%);
+      transition: top 0.55s cubic-bezier(0.4, 0, 0.6, 1),
+                  left 0.55s ease-out,
+                  bottom 0.55s ease-out,
+                  transform 0.55s ease-out;
+      z-index: 3;
+    }
+    .pg-soccer-msg {
+      position: absolute;
+      top: 90px; left: 50%;
+      transform: translateX(-50%) scale(0);
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.4rem;
+      color: #c43d85;
+      text-shadow: 0 2px 0 #fff;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.22, 1.6, 0.36, 1);
+      z-index: 4;
+    }
+    .pg-soccer-msg.show { transform: translateX(-50%) scale(1); }
+
+    /* 🪁 Kite */
+    .pg-kite-area {
+      position: absolute; inset: 0;
+      cursor: none;
+      background: linear-gradient(180deg, #b9e5ff 0%, #d4f3da 80%, #a4dfb0 100%);
+    }
+    .pg-kite-area::before, .pg-kite-area::after {
+      content: '☁️';
+      position: absolute;
+      font-size: 1.6rem;
+      opacity: 0.8;
+    }
+    .pg-kite-area::before { top: 16px; left: 30px; }
+    .pg-kite-area::after  { top: 36px; right: 50px; font-size: 1.3rem; }
+    .pg-kite {
+      position: absolute;
+      font-size: 2.4rem;
+      pointer-events: none;
+      transform: translate(-50%, -50%) rotate(-10deg);
+      transition: top 0.28s ease-out, left 0.28s ease-out, transform 0.4s ease-out;
+      z-index: 2;
+    }
+    .pg-kite-tail {
+      position: absolute;
+      font-size: 0.9rem;
+      pointer-events: none;
+      transition: top 0.4s ease-out, left 0.4s ease-out;
+      opacity: 0.7;
+    }
+
+    /* 🎈 Balloons */
+    .pg-balloon-area { position: absolute; inset: 0; }
+    .pg-balloon {
+      position: absolute;
+      font-size: 2.2rem;
+      cursor: pointer;
+      transform: translateX(-50%);
+      transition: transform 0.18s;
+      animation: pgBalloonRise linear forwards;
+      filter: hue-rotate(var(--bhue, 0deg));
+    }
+    .pg-balloon:hover { transform: translateX(-50%) scale(1.12); }
+    .pg-balloon.popped { animation: pgBalloonPop 0.4s ease-out forwards; pointer-events: none; }
+    @keyframes pgBalloonRise {
+      0%   { bottom: -50px; }
+      100% { bottom: 260px; }
+    }
+    @keyframes pgBalloonPop {
+      0%   { transform: translateX(-50%) scale(1); opacity: 1; }
+      100% { transform: translateX(-50%) scale(2.2); opacity: 0; }
+    }
+    .pg-balloon-start {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* 🤸 Cartwheels */
+    .pg-cartwheel-area {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pg-cartwheel-char {
+      font-size: 5.5rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.5s linear;
+    }
+    .pg-cartwheel-char.flip { animation: pgFlipOne 0.45s linear; }
+    @keyframes pgFlipOne { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+    .pg-cartwheel-hint {
+      position: absolute;
+      bottom: 12px; left: 50%;
+      transform: translateX(-50%);
+      color: #5b4b65;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.9rem;
+    }
+    .pg-combo {
+      position: absolute;
+      top: 14px; right: 14px;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.2rem;
+      transform: scale(0);
+      transition: transform 0.2s;
+    }
+    .pg-combo.show { transform: scale(1); }
+
+    /* Toast that floats over the modal when champion bonus fires */
+    .pg-toast {
+      position: absolute;
+      top: 6px; left: 50%;
+      transform: translateX(-50%) scale(0);
+      background: linear-gradient(135deg, #ffd97d 0%, #ff9d57 100%);
+      color: #5b3a1a;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+      transition: transform 0.4s cubic-bezier(0.22, 1.6, 0.36, 1);
+      z-index: 10;
+      white-space: nowrap;
+    }
+    .pg-toast.show { transform: translateX(-50%) scale(1); }
+
+    .pg-close {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #2a8a5a 0%, #67d180 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    /* === 👻 Graveyard === */
+    .graveyard-modal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(20,10,40,0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .graveyard-modal.open { display: flex; }
+    .graveyard-card {
+      background: linear-gradient(180deg, #4a2a6a 0%, #2a1a3a 70%, #1a0530 100%);
+      border: 4px solid #7a2855;
+      border-radius: 28px;
+      padding: 22px 22px 18px;
+      width: min(94%, 460px);
+      max-height: 88vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.5), 0 0 40px rgba(122,40,85,0.4);
+      animation: gyPop 0.35s ease-out;
+      color: #fff;
+      position: relative;
+    }
+    @keyframes gyPop {
+      0%   { transform: scale(0.7) rotate(-3deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    /* tiny stars in the spooky sky behind the modal card */
+    .graveyard-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        radial-gradient(circle 1.4px at 14% 18%, #fff, transparent 100%),
+        radial-gradient(circle 1.1px at 32% 8%,  #fff, transparent 100%),
+        radial-gradient(circle 1.6px at 55% 22%, #fff, transparent 100%),
+        radial-gradient(circle 1.2px at 75% 12%, #fff, transparent 100%),
+        radial-gradient(circle 1.4px at 90% 26%, #fff, transparent 100%),
+        radial-gradient(circle 1px   at 22% 30%, #fff, transparent 100%),
+        radial-gradient(circle 1.2px at 64% 8%,  #fff, transparent 100%);
+      opacity: 0.7;
+      animation: gyStarTwinkle 3s ease-in-out infinite;
+    }
+    @keyframes gyStarTwinkle { 0%,100% { opacity: 0.5; } 50% { opacity: 0.95; } }
+    .graveyard-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #ffd97d;
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+      text-shadow: 0 0 14px rgba(255,217,125,0.6);
+      position: relative;
+    }
+    .graveyard-card .gy-sub {
+      color: #e4d4f5;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .gy-candy-bar {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 2px dashed #ffd97d;
+      color: #ffd97d;
+      font-family: 'Bubblegum Sans', cursive;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .gy-things {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .gy-thing {
+      padding: 14px 6px;
+      border-radius: 18px;
+      border: 3px solid #7a2855;
+      background: linear-gradient(180deg, #5a3a8a 0%, #2a1a4a 100%);
+      cursor: pointer;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #fff;
+      font-size: 0.9rem;
+      transition: transform 0.12s;
+      position: relative;
+      overflow: hidden;
+    }
+    .gy-thing:hover { transform: translateY(-2px); }
+    .gy-thing .gy-emoji {
+      display: block;
+      font-size: 2.4rem;
+      margin-bottom: 2px;
+    }
+    .gy-thing.tap-ghost  .gy-emoji { animation: gyGhostFloat 2.2s ease-in-out infinite; }
+    .gy-thing.tap-stone:active .gy-emoji { animation: gyShake 0.4s ease-out; }
+    .gy-thing.tap-pumpkin .gy-emoji { animation: gyPumpkinBob 1.4s ease-in-out infinite; }
+    .gy-thing.tap-pumpkin.lit { box-shadow: 0 0 20px rgba(255,140,40,0.85); border-color: #ff9d57; }
+    .gy-thing.tap-pumpkin.lit .gy-emoji { filter: drop-shadow(0 0 12px #ff9d57); }
+    .gy-thing.tap-cat:active .gy-emoji { animation: gyCatPounce 0.5s ease-out; }
+    .gy-thing.tap-bat .gy-emoji { animation: gyBatFly 1.8s ease-in-out infinite; }
+    @keyframes gyGhostFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes gyShake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+    @keyframes gyPumpkinBob { 0%,100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.06) rotate(3deg); } }
+    @keyframes gyCatPounce { 0% { transform: scale(1); } 40% { transform: scale(1.3) translateY(-6px); } 100% { transform: scale(1); } }
+    @keyframes gyBatFly { 0% { transform: translate(-12px,0) rotate(-12deg); } 50% { transform: translate(12px,-8px) rotate(12deg); } 100% { transform: translate(-12px,0) rotate(-12deg); } }
+    .gy-thing.done::after {
+      content: '🍬';
+      position: absolute;
+      top: 4px; right: 8px;
+      font-size: 1rem;
+    }
+    .gy-message {
+      min-height: 1.4em;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #ffd97d;
+      font-size: 1.05rem;
+      margin: 6px 0 10px;
+      position: relative;
+    }
+    .gy-message.bonus {
+      color: #ffb347;
+      font-size: 1.2rem;
+      animation: gyBonus 0.5s ease-out;
+    }
+    @keyframes gyBonus { 0% { transform: scale(0.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+    .gy-close {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #7a2855 0%, #c43d85 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      position: relative;
+    }
+
+    /* === 🎒 Backpack button + modal (town only) === */
+    .backpack-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fff 0%, #ffe4f1 100%);
+      border: 3px solid #ff7dbd;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.15s ease;
+    }
+    .backpack-btn:hover { transform: translateY(-2px); }
+    .backpack-btn .bp-emoji {
+      display: inline-block;
+      filter: hue-rotate(var(--bp-hue, 0deg));
+    }
+
+    .bp-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(40,20,60,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .bp-modal.open { display: flex; }
+    .bp-card {
+      background: linear-gradient(180deg, #fff 0%, #fff0f7 100%);
+      border: 4px solid #ff7dbd;
+      border-radius: 28px;
+      padding: 24px 26px;
+      width: min(92%, 380px);
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.3);
+      animation: bpPop 0.3s ease-out;
+    }
+    @keyframes bpPop {
+      0%   { transform: scale(0.7) rotate(-3deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .bp-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 1.5rem;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .bp-card h4 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 1rem;
+      margin: 14px 0 6px;
+    }
+    .bp-colors {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .bp-color {
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: #fff;
+      cursor: pointer;
+      font-size: 1.6rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      padding: 0;
+      line-height: 1;
+    }
+    .bp-color:hover { transform: scale(1.12); }
+    .bp-color.active {
+      box-shadow: 0 0 0 3px #ff7dbd, 0 4px 8px rgba(0,0,0,0.18);
+    }
+    .bp-inventory {
+      list-style: none;
+      padding: 0;
+      margin: 4px 0 8px;
+    }
+    .bp-inventory li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2px solid #ffd6ea;
+      margin-bottom: 6px;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #5b4b65;
+    }
+    .bp-inventory li strong {
+      color: #c43d85;
+      font-size: 1.1rem;
+    }
+    .bp-eat {
+      margin-left: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(255,125,189,0.3);
+    }
+    .bp-eat:hover { transform: scale(1.05); }
+
+    /* Toast popup when you eat a treat */
+    .eat-toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.7);
+      background: linear-gradient(135deg, #ffd97d 0%, #ff9d57 100%);
+      color: #5b3a1a;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.1rem;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      z-index: 99998;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      text-align: center;
+    }
+    .eat-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .bp-close {
+      display: block;
+      margin: 12px auto 0;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(255,125,189,0.35);
     }
 
     .town-controls {
@@ -376,6 +1680,188 @@
       box-shadow: 0 4px 10px rgba(255,125,189,0.35);
     }
 
+    /* === 🍦 Ice Cream Shop (special fox + ice cream experience) === */
+    .icecream-modal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(40,20,60,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .icecream-modal.open { display: flex; }
+    .icecream-card {
+      background: linear-gradient(180deg, #fff 0%, #e4f1ff 100%);
+      border: 4px solid #5aa8ff;
+      border-radius: 28px;
+      padding: 28px 26px;
+      width: min(90%, 380px);
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.3);
+      animation: icPop 0.3s ease-out;
+    }
+    @keyframes icPop {
+      0%   { transform: scale(0.7) rotate(-5deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .ic-fox {
+      font-size: 4.5rem;
+      display: block;
+      margin-bottom: 8px;
+      animation: foxBob 1.4s ease-in-out infinite;
+    }
+    @keyframes foxBob {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+    .ic-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #1f5aa8;
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+    .ic-question {
+      color: #5b4b65;
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+    }
+    .ic-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    .ic-btn {
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .ic-btn:hover { transform: scale(1.05); }
+    .ic-btn.yes {
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(255,125,189,0.35);
+    }
+    .ic-btn.no {
+      background: #fff;
+      color: #5b4b65;
+      border-color: #b3acb3;
+    }
+
+    /* The actual ice cream you eat */
+    .ic-cone {
+      font-size: 7rem;
+      line-height: 1;
+      margin: 14px 0;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.2));
+      user-select: none;
+    }
+    .ic-cone:hover { transform: scale(1.08) rotate(-3deg); }
+    .ic-cone:active { transform: scale(0.95); }
+    .ic-instruction {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #1f5aa8;
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+    .ic-bites {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .ic-bite {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid #5aa8ff;
+      background: #fff;
+    }
+    .ic-bite.taken {
+      background: #ff8ac8;
+      border-color: #c43d85;
+    }
+
+    /* === Toppings picker === */
+    .ic-toppings {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 14px 0;
+    }
+    .ic-topping {
+      padding: 8px 12px;
+      border-radius: 16px;
+      border: 3px solid #ffc6e2;
+      background: #fff;
+      cursor: pointer;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #5b4b65;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .ic-topping:hover { transform: translateY(-2px); }
+    .ic-topping.selected {
+      background: linear-gradient(135deg, #ffd97d 0%, #ff9d57 100%);
+      border-color: #ff9d57;
+      color: #fff;
+      box-shadow: 0 0 0 3px rgba(255,157,87,0.25);
+    }
+    .ic-topping-emoji { font-size: 1.4rem; }
+
+    /* Math question UI for the toppings */
+    .ic-math-eq {
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 2.4rem;
+      color: #c43d85;
+      margin: 12px 0;
+    }
+    .ic-math-input {
+      width: 100px;
+      padding: 10px 12px;
+      font-size: 1.6rem;
+      text-align: center;
+      border: 3px solid #ff7dbd;
+      border-radius: 12px;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      outline: none;
+      margin-bottom: 4px;
+    }
+    .ic-math-input:focus { border-color: #c43d85; box-shadow: 0 0 0 4px rgba(255,125,189,0.2); }
+    .ic-math-feedback {
+      min-height: 1.4em;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #d6336c;
+    }
+
+    /* Toppings shown on the ice cream */
+    .ic-cone-wrap {
+      position: relative;
+      display: inline-block;
+      margin: 14px auto;
+    }
+    .ic-cone-toppings {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      pointer-events: none;
+      font-size: 1.6rem;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+    }
+
     @media (max-width: 768px) {
       .top-bar { flex-direction: column; }
       .title-box h1 { font-size: 2rem; }
@@ -390,28 +1876,33 @@
         <h1>🏛️ The Town 🏛️</h1>
         <p>Click a shop to visit! First visit to each shop gives you 🎟️ tickets!</p>
       </div>
+      <button class="backpack-btn" id="bpBtn" type="button" title="Open your backpack">
+        <span class="bp-emoji">🎒</span> Backpack
+      </button>
     </div>
 
     <section class="town-stage">
      <div class="town-svg-wrap">
-      <svg class="town-svg" viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" aria-label="Welcome to town!">
+      <svg class="town-svg" viewBox="0 0 1170 320" xmlns="http://www.w3.org/2000/svg" aria-label="Welcome to town!">
         <!-- sky -->
-        <rect x="0" y="0" width="760" height="220" fill="url(#townSky)"/>
+        <rect x="0" y="0" width="1170" height="220" fill="url(#townSky)"/>
         <!-- sun -->
-        <circle cx="650" cy="50" r="28" fill="#ffd97d"/>
-        <text x="650" y="60" font-size="32" text-anchor="middle">☀️</text>
+        <circle cx="780" cy="50" r="28" fill="#ffd97d"/>
+        <text x="780" y="60" font-size="32" text-anchor="middle">☀️</text>
         <!-- clouds -->
         <text x="100" y="50" font-size="28">☁️</text>
         <text x="320" y="40" font-size="24">☁️</text>
         <text x="500" y="55" font-size="26">☁️</text>
+        <text x="660" y="48" font-size="24">☁️</text>
+        <text x="880" y="58" font-size="22">☁️</text>
         <!-- distant trees -->
         <text x="20" y="220" font-size="40">🌳</text>
-        <text x="700" y="220" font-size="40">🌲</text>
+        <text x="970" y="220" font-size="40">🌲</text>
         <!-- ground -->
-        <rect x="0" y="220" width="760" height="100" fill="#a4dfb0"/>
+        <rect x="0" y="220" width="1170" height="100" fill="#a4dfb0"/>
         <!-- street -->
-        <rect x="0" y="270" width="760" height="35" fill="#7a7080"/>
-        <line x1="0" y1="288" x2="760" y2="288" stroke="#fff" stroke-width="2" stroke-dasharray="22,16"/>
+        <rect x="0" y="270" width="1170" height="35" fill="#7a7080"/>
+        <line x1="0" y1="288" x2="1170" y2="288" stroke="#fff" stroke-width="2" stroke-dasharray="22,16"/>
 
         <!-- 🏪 Shop -->
         <g class="shop" data-shop="shop">
@@ -471,6 +1962,75 @@
           <text x="720" y="240" font-size="16" text-anchor="middle">📮</text>
         </g>
 
+        <!-- 👻 The Graveyard (purple twilight area with gravestones, ghost, pumpkin) -->
+        <g class="shop" data-shop="graveyard">
+          <!-- twilight backdrop -->
+          <rect class="shop-body" x="1030" y="190" width="130" height="80" rx="6" fill="#3a2a5a" stroke="#7a5aaa" stroke-width="3"/>
+          <!-- name banner -->
+          <rect x="1042" y="176" width="105" height="18" rx="3" fill="#7a2855" stroke="#3a1a3a" stroke-width="1.5"/>
+          <text x="1095" y="190" font-size="11" text-anchor="middle" fill="#fff" font-family="Bubblegum Sans, cursive">GRAVEYARD</text>
+          <!-- pointy iron fence top -->
+          <path d="M 1033 200 L 1037 195 L 1041 200 L 1045 195 L 1049 200 L 1053 195 L 1057 200 L 1061 195 L 1065 200 L 1069 195 L 1073 200 L 1077 195 L 1081 200 L 1085 195 L 1089 200 L 1093 195 L 1097 200 L 1101 195 L 1105 200 L 1109 195 L 1113 200 L 1117 195 L 1121 200 L 1125 195 L 1129 200 L 1133 195 L 1137 200 L 1141 195 L 1145 200 L 1149 195 L 1153 200 L 1157 195"
+                stroke="#1a0d2a" stroke-width="2.5" fill="none"/>
+          <!-- spooky moon -->
+          <circle cx="1050" cy="208" r="8" fill="#ffd97d" opacity="0.95"/>
+          <!-- ground inside graveyard -->
+          <rect x="1033" y="226" width="124" height="44" fill="#2a1a3a"/>
+          <!-- gravestones -->
+          <text x="1052" y="252" font-size="22">🪦</text>
+          <text x="1085" y="252" font-size="22">🪦</text>
+          <text x="1116" y="252" font-size="22">🪦</text>
+          <!-- friendly ghost floating -->
+          <text x="1064" y="230" font-size="18">👻</text>
+          <!-- jack-o-lantern -->
+          <text x="1140" y="265" font-size="16">🎃</text>
+          <!-- black cat -->
+          <text x="1038" y="270" font-size="14">🐈‍⬛</text>
+          <!-- bats -->
+          <text x="1100" y="208" font-size="12">🦇</text>
+        </g>
+
+        <!-- 🛝 Playground (open-air, fenced grass area) -->
+        <g class="shop" data-shop="playground">
+          <!-- grass area -->
+          <rect class="shop-body" x="908" y="200" width="105" height="70" rx="6" fill="#9ee0aa" stroke="#2a8a5a" stroke-width="3"/>
+          <!-- name banner -->
+          <rect x="918" y="186" width="85" height="18" rx="3" fill="#2a8a5a" stroke="#1a5a3a" stroke-width="1.5"/>
+          <text x="960" y="200" font-size="11" text-anchor="middle" fill="#fff" font-family="Bubblegum Sans, cursive">PLAYGROUND</text>
+          <!-- top row of equipment -->
+          <text x="918" y="232" font-size="22">🛝</text>
+          <text x="945" y="232" font-size="20">🎠</text>
+          <text x="975" y="232" font-size="20">⚽</text>
+          <!-- bottom row -->
+          <text x="918" y="262" font-size="20">🪁</text>
+          <text x="947" y="262" font-size="20">🎈</text>
+          <text x="977" y="262" font-size="20">🤸</text>
+        </g>
+
+        <!-- 🏫 School (red brick, with bell tower) -->
+        <g class="shop" data-shop="school">
+          <!-- main body -->
+          <rect class="shop-body" x="775" y="155" width="105" height="115" rx="4" fill="#e87474" stroke="#a83a3a" stroke-width="3"/>
+          <!-- roof -->
+          <polygon points="765,160 827,108 890,160" fill="#a83a3a" stroke="#6a2222" stroke-width="2"/>
+          <!-- bell tower -->
+          <rect x="817" y="78" width="22" height="32" fill="#fff8d6" stroke="#a83a3a" stroke-width="2"/>
+          <polygon points="813,82 828,62 843,82" fill="#a83a3a" stroke="#6a2222" stroke-width="2"/>
+          <text x="828" y="103" font-size="16" text-anchor="middle">🔔</text>
+          <!-- door -->
+          <rect x="811" y="210" width="34" height="55" rx="3" fill="#7a3a3a" stroke="#5a2222" stroke-width="2"/>
+          <!-- windows -->
+          <rect x="785" y="180" width="18" height="22" fill="#fff8d6" stroke="#6a2222" stroke-width="1.5"/>
+          <line x1="794" y1="180" x2="794" y2="202" stroke="#6a2222" stroke-width="1"/>
+          <line x1="785" y1="191" x2="803" y2="191" stroke="#6a2222" stroke-width="1"/>
+          <rect x="853" y="180" width="18" height="22" fill="#fff8d6" stroke="#6a2222" stroke-width="1.5"/>
+          <line x1="862" y1="180" x2="862" y2="202" stroke="#6a2222" stroke-width="1"/>
+          <line x1="853" y1="191" x2="871" y2="191" stroke="#6a2222" stroke-width="1"/>
+          <!-- name banner -->
+          <text x="828" y="148" font-size="13" text-anchor="middle" fill="#fff" font-family="Bubblegum Sans, cursive">SCHOOL</text>
+          <text x="828" y="240" font-size="20" text-anchor="middle">🏫</text>
+        </g>
+
         <defs>
           <linearGradient id="townSky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#b9e5ff"/>
@@ -501,6 +2061,110 @@
       <div class="shops-grid" id="shopsGrid"></div>
     </section>
   </main>
+
+  <!-- ♻️ Recycling Center -->
+  <div class="recycle-modal" id="recycleModal" role="dialog" aria-modal="true">
+    <div class="recycle-card">
+      <h3>♻️ Recycling Center ♻️</h3>
+      <p class="rc-sub">Donate furniture you don't want!<br>Each one gives you <strong>3 💎 diamonds</strong>!</p>
+      <div class="rc-diamonds">💎 You have: <span id="rcDiamonds">0</span></div>
+      <div class="rc-list" id="rcList"></div>
+      <button class="rc-close" type="button" id="rcClose">Bye! 👋</button>
+    </div>
+  </div>
+
+  <!-- 🛍️ The Shop -->
+  <div class="shop-modal" id="shopModal" role="dialog" aria-modal="true">
+    <div class="shop-card">
+      <h3>🛍️ The Shop 🛍️</h3>
+      <div class="sh-tickets">🎟️ <span id="shTickets">0</span> &nbsp; 💎 <span id="shDiamonds">0</span></div>
+      <div class="sh-tabs" id="shTabs"></div>
+      <div class="sh-grid" id="shGrid"></div>
+      <button class="sh-close" type="button" id="shClose">Bye! 👋</button>
+    </div>
+  </div>
+
+  <!-- 🥐 Bakery shop -->
+  <div class="bakery-modal" id="bakeryModal" role="dialog" aria-modal="true">
+    <div class="bakery-card">
+      <h3>🥐 The Bakery 🥐</h3>
+      <p class="bk-sub">Fresh from the oven! Each treat costs <strong>2 🎟️</strong>.</p>
+      <div class="bakery-tickets">🎟️ You have: <span id="bkTickets">0</span></div>
+      <div class="bakery-list" id="bakeryList"></div>
+      <button class="bk-close" type="button" id="bkClose">Bye! 👋</button>
+    </div>
+  </div>
+
+  <!-- 🌸 Flower Shop popup -->
+  <div class="flower-modal" id="flowerModal" role="dialog" aria-modal="true">
+    <div class="flower-card">
+      <h3>🌸 The Flower Shop 🌸</h3>
+      <p class="fl-sub">Fresh-picked today! Each flower is <strong>2 🎟️</strong>.</p>
+      <div class="flower-tickets">🎟️ You have: <span id="flTickets">0</span></div>
+      <div class="flower-list" id="flowerList"></div>
+      <button class="fl-close" type="button" id="flClose">Bye! 👋</button>
+    </div>
+  </div>
+
+  <!-- 🎒 Backpack popup -->
+  <div class="bp-modal" id="bpModal" role="dialog" aria-modal="true">
+    <div class="bp-card">
+      <h3>🎒 Your Backpack</h3>
+      <h4>Pick a color:</h4>
+      <div class="bp-colors" id="bpColors"></div>
+      <h4>What's inside:</h4>
+      <ul class="bp-inventory" id="bpInventory"></ul>
+      <button class="bp-close" type="button" id="bpClose">Close</button>
+    </div>
+  </div>
+
+  <!-- 🍦 Ice Cream Shop popup (fox + question) -->
+  <div class="icecream-modal" id="icModal" role="dialog" aria-modal="true">
+    <div class="icecream-card" id="icCard">
+      <span class="ic-fox">🦊</span>
+      <h3 id="icTitle">Hi there!</h3>
+      <p class="ic-question" id="icQuestion">Do you want an ice cream? It's <strong>3 🎟️ tickets</strong>!</p>
+      <div class="ic-buttons" id="icButtons">
+        <button class="ic-btn yes" type="button" id="icYes">Yes please!</button>
+        <button class="ic-btn no"  type="button" id="icNo">No thanks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🏫 School popup -->
+  <div class="school-modal" id="schoolModal" role="dialog" aria-modal="true">
+    <div class="school-card">
+      <h3>🏫 The School</h3>
+      <p class="sc-sub" id="scSub">Pick a subject! Each one gives you 2 🎟️ tickets — once per day.</p>
+      <div id="scBody"></div>
+      <div class="sc-actions">
+        <button class="sc-close" type="button" id="scClose">Bye! 👋</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🛝 Playground popup -->
+  <div class="playground-modal" id="playgroundModal" role="dialog" aria-modal="true">
+    <div class="playground-card">
+      <h3 id="pgTitle">🛝 The Playground</h3>
+      <p class="pg-sub" id="pgSub">Pick something to play with! Try them ALL today for a bonus!</p>
+      <div class="pg-progress" id="pgProgress">★ 0 / 6 played today</div>
+      <div id="pgBody"></div>
+      <button class="pg-close" type="button" id="pgClose">Bye! 👋</button>
+    </div>
+  </div>
+
+  <!-- 👻 Graveyard popup -->
+  <div class="graveyard-modal" id="graveyardModal" role="dialog" aria-modal="true">
+    <div class="graveyard-card">
+      <h3>👻 The Graveyard 👻</h3>
+      <p class="gy-sub">A friendly spooky spot! Tap things to discover them. First visit each day gives you a candy 🍬!</p>
+      <div class="gy-candy-bar" id="gyCandyBar">🍬 Candies: <span id="gyCandyCount">0</span></div>
+      <div class="gy-things" id="gyThings"></div>
+      <div class="gy-message" id="gyMessage"></div>
+      <button class="gy-close" type="button" id="gyClose">Bye! 👋</button>
+    </div>
+  </div>
 
   <!-- Visit popup -->
   <div class="visit-modal" id="visitModal" role="dialog" aria-modal="true">
@@ -559,6 +2223,18 @@
           'Stamps! Stamps! Pretty stamps!',
           '📬 You\'ve got mail! (just kidding 😄)',
         ] },
+      { id:'recycle', emoji:'♻️', name:'Recycling Center',
+        accent:'#49c98d', soft:'#e2f8ee',
+        msgs:['Donate furniture you don\'t want and earn diamonds!'] },
+      { id:'school', emoji:'🏫', name:'The School',
+        accent:'#a83a3a', soft:'#ffe2e2',
+        msgs:['Time for a fun lesson! Each subject gives you tickets!'] },
+      { id:'playground', emoji:'🛝', name:'The Playground',
+        accent:'#2a8a5a', soft:'#e2f8ee',
+        msgs:['Slides, swings, kites and more! Play and earn tickets!'] },
+      { id:'graveyard', emoji:'👻', name:'The Graveyard',
+        accent:'#7a2855', soft:'#e4d4f5',
+        msgs:['Visit the friendly ghost and grab a candy!'] },
     ];
 
     const VISIT_REWARD = 2;
@@ -575,12 +2251,15 @@
     // Each shop has an x-coordinate (in % of the town width) where the avatar
     // is "near enough" to enter it.
     const SHOP_POS = {
-      shop:       12,
-      icecream:   29,
-      circus:     46,
-      bakery:     63,
-      flowers:    80,
-      postoffice: 95,
+      shop:       8,
+      icecream:   19,
+      circus:     30,
+      bakery:     41,
+      flowers:    52,
+      postoffice: 62,
+      school:     71,
+      playground: 82,
+      graveyard:  93,
     };
 
     // Set the avatar emoji from saved avatar
@@ -726,10 +2405,10 @@
       return a;
     }
 
-    function spawnNPC() {
-      const proto = pick(NPC_POOL);
+    function spawnNPC(protoArg) {
+      const proto = protoArg || pick(NPC_POOL);
       const el = document.createElement('div');
-      el.className = 'npc';
+      el.className = 'npc' + (proto.isFriend ? ' friend-npc' : '');
       el.innerHTML = `
         <div class="npc-name">${proto.name}</div>
         <div class="npc-emoji">${proto.emoji}</div>
@@ -743,7 +2422,9 @@
         emojiEl: el.querySelector('.npc-emoji'),
         x: Math.random() * 80 + 10,                            // start anywhere
         vx: (Math.random() < 0.5 ? -1 : 1) * (0.04 + Math.random() * 0.08),  // %/frame
-        phraseQueue: shuffled(PHRASES),       // every phrase shown once before any repeats
+        // Friends get their own friendly phrases; everyone else uses the common pool
+        phraseQueue: shuffled(proto.phrases || PHRASES),
+        isFriend: !!proto.isFriend,
       };
       el.style.left = npc.x + '%';
       el.addEventListener('click', (e) => {
@@ -752,6 +2433,46 @@
       });
       townSvgWrap.appendChild(el);
       npcs.push(npc);
+    }
+
+    // === 🌸 Friends in town: show every saved friend's avatar walking around === //
+    function loadFriends() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('xiya_friends') || '[]');
+        return Array.isArray(saved) ? saved : [];
+      } catch (e) { return []; }
+    }
+    // Same hash + emoji pool as index.html so the friend's emoji stays consistent
+    const FRIEND_EMOJIS = ['🌸','🌟','🦄','🐼','🦊','🐨','🐧','🐯','🐸','🐝','🦋','🐬','🌈','🍓','🍒'];
+    function emojiForCode(code) {
+      let h = 0;
+      for (const ch of code) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      return FRIEND_EMOJIS[h % FRIEND_EMOJIS.length];
+    }
+    const FRIEND_PHRASES = [
+      'Hi friend! 💗',
+      "I'm in town too!",
+      'Wanna hang out?',
+      "Let's go to the bakery! 🥐",
+      'Did you do school today? 🏫',
+      'I saved you a seat at the circus 🎪',
+      "I'm so happy you're here!",
+      'Race you to the playground! 🛝',
+      'Look what I bought! 🌸',
+      'Wave hi! 👋',
+      'Best friends forever! 💖',
+      "Want to see my house? Visit me from home!",
+    ];
+    function spawnFriendNPCs() {
+      const friends = loadFriends();
+      friends.forEach(code => {
+        spawnNPC({
+          emoji: emojiForCode(code),
+          name: code,
+          phrases: FRIEND_PHRASES,
+          isFriend: true,
+        });
+      });
     }
 
     // === Walking the player toward the NPC, then talking === //
@@ -796,8 +2517,9 @@
       setTimeout(() => bubble.remove(), 3000);
     }
 
-    // Spawn 4 random NPCs
+    // Spawn 4 random animal NPCs, plus one for each real friend on the list
     for (let i = 0; i < 4; i++) spawnNPC();
+    spawnFriendNPCs();
 
     // Animate them walking — but pause an NPC while it's talking with you!
     function tickNPCs() {
@@ -817,6 +2539,140 @@
       requestAnimationFrame(tickNPCs);
     }
     tickNPCs();
+
+    // === 🎒 Backpack === //
+    const bpModal     = document.getElementById('bpModal');
+    const bpBtn       = document.getElementById('bpBtn');
+    const bpClose     = document.getElementById('bpClose');
+    const bpColors    = document.getElementById('bpColors');
+    const bpInventory = document.getElementById('bpInventory');
+
+    const BACKPACK_COLORS = [
+      { name:'Brown',  hue:   0 },
+      { name:'Pink',   hue: 320 },
+      { name:'Blue',   hue: 200 },
+      { name:'Green',  hue: 100 },
+      { name:'Purple', hue: 270 },
+      { name:'Yellow', hue:  50 },
+      { name:'Red',    hue: 350 },
+    ];
+
+    function applyBackpackHue(hue) {
+      document.documentElement.style.setProperty('--bp-hue', hue + 'deg');
+      localStorage.setItem('xiya_backpack_hue', String(hue));
+    }
+    function renderBackpackColors() {
+      bpColors.innerHTML = '';
+      const currentHue = Number(localStorage.getItem('xiya_backpack_hue') || 0);
+      BACKPACK_COLORS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bp-color' + (c.hue === currentHue ? ' active' : '');
+        btn.title = c.name;
+        btn.innerHTML = `<span style="filter: hue-rotate(${c.hue}deg);">🎒</span>`;
+        btn.addEventListener('click', () => {
+          applyBackpackHue(c.hue);
+          renderBackpackColors();
+        });
+        bpColors.appendChild(btn);
+      });
+    }
+    function renderBackpackInventory() {
+      const num = (k) => Number(localStorage.getItem(k) || 0);
+      // Always shown (currency)
+      const stuff = [
+        { emoji:'🎟️', label:'Tickets',   key:'xiya_ticket_total',     value: num('xiya_ticket_total') },
+        { emoji:'💎', label:'Diamonds',  key:'xiya_diamonds_total',   value: num('xiya_diamonds_total') },
+      ];
+      // Bakery treats (always shown so you can see what you have/eat)
+      const bakery = [
+        { emoji:'🍦', label:'Ice creams', key:'xiya_icecreams_eaten',  value: num('xiya_icecreams_eaten') },
+        { emoji:'🍪', label:'Cookies',    key:'xiya_bakery_cookies',   value: num('xiya_bakery_cookies'),   eatable:true },
+        { emoji:'🍞', label:'Bread',      key:'xiya_bakery_bread',     value: num('xiya_bakery_bread'),     eatable:true },
+        { emoji:'🥐', label:'Croissant',  key:'xiya_bakery_croissant', value: num('xiya_bakery_croissant'), eatable:true },
+        { emoji:'🎂', label:'Cake',       key:'xiya_bakery_cake',      value: num('xiya_bakery_cake'),      eatable:true },
+        { emoji:'🧁', label:'Cupcakes',   key:'xiya_bakery_cupcakes',  value: num('xiya_bakery_cupcakes'),  eatable:true },
+      ];
+      // Shop items — only show items you actually own (count > 0) to keep the list short
+      const shop = [];
+      if (typeof SHOP_CATEGORIES !== 'undefined') {
+        SHOP_CATEGORIES.forEach(cat => {
+          cat.items.forEach(item => {
+            const v = num(`xiya_shop_${cat.id}_${item.id}`);
+            if (v > 0) shop.push({ emoji: item.emoji, label: item.name, value: v });
+          });
+        });
+      }
+      // Flowers — only show ones you actually own
+      const flowers = [];
+      if (typeof FLOWER_ITEMS !== 'undefined') {
+        FLOWER_ITEMS.forEach(item => {
+          const v = num(`xiya_flowers_${item.id}`);
+          if (v > 0) flowers.push({ emoji: item.emoji, label: item.name, value: v });
+        });
+      }
+      // 🎁 Treasure chest treasures from the Flappy Bird game (only shown if owned)
+      const treasures = [
+        { emoji:'👑', label:'Royal Crown',    key:'xiya_treasures_crown' },
+        { emoji:'🪄', label:'Magic Wand',     key:'xiya_treasures_wand' },
+        { emoji:'🦄', label:'Unicorn Charm',  key:'xiya_treasures_unicorn' },
+        { emoji:'💍', label:'Magic Ring',     key:'xiya_treasures_ring' },
+      ].map(t => ({ ...t, value: num(t.key) })).filter(t => t.value > 0);
+      if (localStorage.getItem('xiya_gold_potion') === '1') {
+        treasures.push({ emoji:'🧪', label:'Gold Potion (used!)', value: 1 });
+      }
+      // 🍬 Graveyard candy
+      const candyCount = num('xiya_candy');
+      if (candyCount > 0) treasures.unshift({ emoji:'🍬', label:'Candy', value: candyCount });
+      const all = [...stuff, ...bakery, ...flowers, ...treasures, ...shop];
+      bpInventory.innerHTML = all.map(s => {
+        const eatBtn = (s.eatable && s.value > 0)
+          ? `<button class="bp-eat" type="button" data-key="${s.key}" data-emoji="${s.emoji}" data-name="${s.label}">🍴 Eat</button>`
+          : '';
+        return `<li><span>${s.emoji} ${s.label}</span><span><strong>${s.value}</strong>${eatBtn}</span></li>`;
+      }).join('');
+      // Wire up the Eat buttons
+      bpInventory.querySelectorAll('.bp-eat').forEach(btn => {
+        btn.addEventListener('click', () => eatTreat(btn.dataset.key, btn.dataset.name, btn.dataset.emoji));
+      });
+    }
+
+    // === 🍴 Eat a treat → day gets 2 minutes longer === //
+    const DAY_EXTEND_SECS = 120;
+    function eatTreat(key, name, emoji) {
+      const cur = Number(localStorage.getItem(key) || 0);
+      if (cur <= 0) return;
+      // Decrement the treat count
+      localStorage.setItem(key, String(cur - 1));
+      // Extend the day: rewind active_secs by 2 minutes (floored at 0)
+      const active = Number(localStorage.getItem('xiya_active_secs') || 0);
+      localStorage.setItem('xiya_active_secs', String(Math.max(0, active - DAY_EXTEND_SECS)));
+      // Toast
+      showEatToast(`${emoji} Yum! Your day got <strong>2 minutes longer</strong>!`);
+      // Re-render the inventory so the count updates
+      renderBackpackInventory();
+    }
+    function showEatToast(html) {
+      const toast = document.createElement('div');
+      toast.className = 'eat-toast';
+      toast.innerHTML = html;
+      document.body.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 400);
+      }, 2400);
+    }
+    function openBackpack() {
+      renderBackpackColors();
+      renderBackpackInventory();
+      bpModal.classList.add('open');
+    }
+    function closeBackpack() { bpModal.classList.remove('open'); }
+    if (bpBtn) bpBtn.addEventListener('click', openBackpack);
+    if (bpClose) bpClose.addEventListener('click', closeBackpack);
+    if (bpModal) bpModal.addEventListener('click', (e) => { if (e.target === bpModal) closeBackpack(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bpModal && bpModal.classList.contains('open')) closeBackpack(); });
 
     // Render shop cards
     const grid = document.getElementById('shopsGrid');
@@ -853,6 +2709,46 @@
     const closeBtn  = document.getElementById('visitClose');
 
     function visitShop(shop) {
+      // 🍦 The ice cream shop is special! A fox asks if you want one.
+      if (shop.id === 'icecream') {
+        openIceCreamShop();
+        return;
+      }
+      // 🥐 The bakery is special! Browse and buy treats.
+      if (shop.id === 'bakery') {
+        openBakery();
+        return;
+      }
+      // 🌸 The flower shop: buy flowers for 2 tickets each.
+      if (shop.id === 'flowers') {
+        openFlowers();
+        return;
+      }
+      // 🛍️ The Shop is special! Browse 4 categories of stuff.
+      if (shop.id === 'shop') {
+        openShop();
+        return;
+      }
+      // ♻️ Recycling Center: donate furniture for diamonds!
+      if (shop.id === 'recycle') {
+        openRecycle();
+        return;
+      }
+      // 🏫 School: pick a subject and earn tickets!
+      if (shop.id === 'school') {
+        openSchool();
+        return;
+      }
+      // 🛝 Playground: click stuff, get the daily bonus!
+      if (shop.id === 'playground') {
+        openPlayground();
+        return;
+      }
+      // 👻 Graveyard: spooky-cute hangout — daily candy + giggles
+      if (shop.id === 'graveyard') {
+        openGraveyard();
+        return;
+      }
       // The circus is special! Going there opens the actual circus page.
       if (shop.id === 'circus') {
         // Mark as visited so the trophy/ticket logic still works
@@ -893,6 +2789,1579 @@
     closeBtn.addEventListener('click', closeVisit);
     modal.addEventListener('click', (e) => { if (e.target === modal) closeVisit(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVisit(); });
+
+    // === 🍦 Ice Cream Shop === //
+    const ICECREAM_COST = 3;
+    const ICECREAM_BITES = 3;
+    const icModal       = document.getElementById('icModal');
+    const icCard        = document.getElementById('icCard');
+    const icTitle       = document.getElementById('icTitle');
+    const icQuestion    = document.getElementById('icQuestion');
+    const icButtons     = document.getElementById('icButtons');
+    const icYes         = document.getElementById('icYes');
+    const icNo          = document.getElementById('icNo');
+
+    function openIceCreamShop() {
+      // Reset to the "do you want one?" state
+      const cur = Number(localStorage.getItem('xiya_ticket_total') || 0);
+      icTitle.textContent = '🦊 Hi there!';
+      icQuestion.innerHTML = `Do you want an ice cream? It costs <strong>${ICECREAM_COST} 🎟️ tickets</strong>.<br>(You have <strong>${cur}</strong>.)`;
+      icButtons.innerHTML = '';
+      icButtons.appendChild(icYes);
+      icButtons.appendChild(icNo);
+      icYes.disabled = false;
+      // Disable Yes if not enough tickets
+      if (cur < ICECREAM_COST) {
+        icYes.disabled = true;
+        icYes.textContent = 'Not enough 🎟️';
+      } else {
+        icYes.textContent = 'Yes please!';
+      }
+      // Mark visit (for the Town Visitor trophy)
+      const visited = loadVisits();
+      const isFirst = !visited.includes('icecream');
+      if (isFirst) {
+        visited.push('icecream');
+        saveVisits(visited);
+        const newCardEl = grid.querySelector(`.shop-card[data-shop-id="icecream"]`);
+        if (newCardEl) newCardEl.classList.add('visited');
+      }
+      icModal.classList.add('open');
+    }
+    function closeIceCreamShop() { icModal.classList.remove('open'); }
+
+    // Available toppings for the ice cream
+    const TOPPINGS = [
+      { id:'cherry',     name:'Cherry',     emoji:'🍒' },
+      { id:'chocolate',  name:'Chocolate',  emoji:'🍫' },
+      { id:'sprinkles',  name:'Sprinkles',  emoji:'✨' },
+      { id:'strawberry', name:'Strawberry', emoji:'🍓' },
+      { id:'banana',     name:'Banana',     emoji:'🍌' },
+    ];
+
+    function pickToppings() {
+      // Take 3 tickets right away (you committed when you said yes!)
+      const cur = Number(localStorage.getItem('xiya_ticket_total') || 0);
+      localStorage.setItem('xiya_ticket_total', String(cur - ICECREAM_COST));
+
+      const selected = new Set();
+
+      // Show the toppings picker
+      function renderToppingsPicker() {
+        icTitle.textContent = '🦊 Pick your toppings!';
+        icQuestion.innerHTML =
+          `<span class="ic-instruction">Solve a math problem for each topping you want! 🧮</span>` +
+          `<div class="ic-toppings" id="icToppings">` +
+          TOPPINGS.map(t =>
+            `<button class="ic-topping${selected.has(t.id) ? ' selected' : ''}" type="button" data-id="${t.id}">` +
+            `<span class="ic-topping-emoji">${t.emoji}</span>${t.name}</button>`
+          ).join('') +
+          `</div>`;
+        // Wire up topping toggles (with math!)
+        document.getElementById('icToppings').querySelectorAll('.ic-topping').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            if (selected.has(id)) {
+              // Already selected — remove without math
+              selected.delete(id);
+              btn.classList.remove('selected');
+            } else {
+              // Not selected — must answer a math question to add!
+              const topping = TOPPINGS.find(t => t.id === id);
+              renderMathQuestion(topping, () => {
+                selected.add(id);
+                renderToppingsPicker();
+              });
+            }
+          });
+        });
+        // "Done" button
+        icButtons.innerHTML = '';
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = 'ic-btn yes';
+        doneBtn.textContent = '✅ Make it!';
+        doneBtn.addEventListener('click', () => startEatingIceCream(Array.from(selected)));
+        icButtons.appendChild(doneBtn);
+      }
+
+      // Show a math question for the chosen topping
+      function renderMathQuestion(topping, onSuccess) {
+        const a = 1 + Math.floor(Math.random() * 9);   // 1-9
+        const b = 1 + Math.floor(Math.random() * 9);   // 1-9
+        const correct = a + b;
+        icTitle.textContent = '🦊 Quick math!';
+        icQuestion.innerHTML =
+          `<p style="margin-bottom:6px;">To add ${topping.emoji} <strong>${topping.name}</strong>, solve:</p>` +
+          `<div class="ic-math-eq">${a} + ${b} = ?</div>` +
+          `<input class="ic-math-input" id="mathIn" type="number" inputmode="numeric" autocomplete="off">` +
+          `<p class="ic-math-feedback" id="mathFeedback"></p>`;
+        icButtons.innerHTML = '';
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'ic-btn no';
+        cancelBtn.textContent = '↩ Back';
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'ic-btn yes';
+        checkBtn.textContent = 'Check ✓';
+        icButtons.appendChild(cancelBtn);
+        icButtons.appendChild(checkBtn);
+
+        const inputEl    = document.getElementById('mathIn');
+        const feedbackEl = document.getElementById('mathFeedback');
+        setTimeout(() => inputEl.focus(), 80);
+
+        function check() {
+          const ans = Number(inputEl.value);
+          if (ans === correct) {
+            onSuccess();
+          } else {
+            feedbackEl.textContent = `Not quite! Try again 💗 (${a} + ${b})`;
+            inputEl.value = '';
+            inputEl.focus();
+          }
+        }
+        checkBtn.addEventListener('click', check);
+        inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+        cancelBtn.addEventListener('click', renderToppingsPicker);
+      }
+
+      renderToppingsPicker();
+    }
+
+    function startEatingIceCream(chosenToppingIds) {
+      const toppings = (chosenToppingIds || [])
+        .map(id => TOPPINGS.find(t => t.id === id))
+        .filter(Boolean);
+      // Pick a random ice cream emoji
+      const flavors = ['🍦','🍨','🍧'];
+      const flavor = flavors[Math.floor(Math.random() * flavors.length)];
+      // Build the eating UI (with toppings shown above the cone)
+      const toppingHtml = toppings.length
+        ? `<div class="ic-cone-toppings">${toppings.map(t => t.emoji).join('')}</div>`
+        : '';
+      icTitle.textContent = '🦊 Here\'s your ice cream!';
+      icQuestion.innerHTML = `<span class="ic-instruction">Click the ice cream to take bites! 🍴</span>` +
+        `<div class="ic-bites" id="icBites">` +
+        Array.from({length: ICECREAM_BITES}, () => '<div class="ic-bite"></div>').join('') +
+        `</div>` +
+        `<div class="ic-cone-wrap"><div class="ic-cone" id="icCone">${flavor}</div>${toppingHtml}</div>`;
+      icButtons.innerHTML = '';
+      let bitesLeft = ICECREAM_BITES;
+      let bitesTaken = 0;
+      const cone = document.getElementById('icCone');
+      const bitesEl = document.getElementById('icBites');
+      cone.addEventListener('click', () => {
+        if (bitesLeft <= 0) return;
+        bitesLeft--;
+        bitesTaken++;
+        // Mark a bite circle as taken
+        const bite = bitesEl.children[bitesTaken - 1];
+        if (bite) bite.classList.add('taken');
+        // Shrink the cone
+        cone.style.transform = `scale(${1 - (bitesTaken / ICECREAM_BITES) * 0.6})`;
+        if (bitesLeft === 0) {
+          // Track for the backpack inventory
+          const eaten = Number(localStorage.getItem('xiya_icecreams_eaten') || 0) + 1;
+          localStorage.setItem('xiya_icecreams_eaten', String(eaten));
+          // All eaten!
+          setTimeout(() => {
+            icTitle.textContent = '🦊 Wasn\'t that yummy?';
+            const yumLine = toppings.length
+              ? `🎉 You ate the whole ice cream with ${toppings.map(t => t.emoji + ' ' + t.name).join(', ')}!`
+              : `🎉 You ate the whole ice cream!`;
+            icQuestion.innerHTML = `${yumLine}<br>Come back anytime!`;
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'ic-btn yes';
+            closeBtn.textContent = 'Bye! 👋';
+            closeBtn.addEventListener('click', closeIceCreamShop);
+            icButtons.appendChild(closeBtn);
+          }, 600);
+        }
+      });
+    }
+
+    icYes.addEventListener('click', pickToppings);
+    icNo.addEventListener('click', () => {
+      icTitle.textContent = '🦊 Aww, ok!';
+      icQuestion.innerHTML = `Maybe next time! Have a nice day!`;
+      icButtons.innerHTML = '';
+      const byeBtn = document.createElement('button');
+      byeBtn.type = 'button';
+      byeBtn.className = 'ic-btn yes';
+      byeBtn.textContent = 'Bye! 👋';
+      byeBtn.addEventListener('click', closeIceCreamShop);
+      icButtons.appendChild(byeBtn);
+    });
+    icModal.addEventListener('click', (e) => { if (e.target === icModal) closeIceCreamShop(); });
+
+    // === 🥐 Bakery Shop === //
+    const BAKERY_COST = 2;
+    const BAKERY_ITEMS = [
+      { id:'cookies',    emoji:'🍪', name:'Cookies' },
+      { id:'bread',      emoji:'🍞', name:'Bread' },
+      { id:'croissant',  emoji:'🥐', name:'Croissant' },
+      { id:'cake',       emoji:'🎂', name:'Cake' },
+      { id:'cupcakes',   emoji:'🧁', name:'Cupcakes' },
+    ];
+    function bakeryKey(id) { return `xiya_bakery_${id}`; }
+    const bakeryModal = document.getElementById('bakeryModal');
+    const bakeryList  = document.getElementById('bakeryList');
+    const bkTickets   = document.getElementById('bkTickets');
+    const bkClose     = document.getElementById('bkClose');
+
+    function getTickets() { return Number(localStorage.getItem('xiya_ticket_total') || 0); }
+
+    const BAKERY_MAX = 5;
+    function renderBakery() {
+      const tickets = getTickets();
+      bkTickets.textContent = tickets;
+      bakeryList.innerHTML = '';
+      BAKERY_ITEMS.forEach(item => {
+        const owned = Number(localStorage.getItem(bakeryKey(item.id)) || 0);
+        const isFull = owned >= BAKERY_MAX;
+        const canBuy = tickets >= BAKERY_COST && !isFull;
+        const row = document.createElement('div');
+        row.className = 'bk-item';
+        row.innerHTML = `
+          <div class="bk-info">
+            <span class="bk-emoji">${item.emoji}</span>
+            <span>${item.name}</span>
+            <span class="bk-count" style="${isFull ? 'background:#ff5c9e;color:#fff;border-color:#c43d85;' : ''}">${owned}/${BAKERY_MAX}</span>
+          </div>
+          <button class="bk-buy" type="button" ${canBuy ? '' : 'disabled'}>
+            ${isFull ? 'Full!' : 'Buy 🎟️ ' + BAKERY_COST}
+          </button>
+        `;
+        const buyBtn = row.querySelector('.bk-buy');
+        buyBtn.addEventListener('click', () => {
+          const t = getTickets();
+          const cur = Number(localStorage.getItem(bakeryKey(item.id)) || 0);
+          if (cur >= BAKERY_MAX) return;       // backpack is full for this item
+          if (t < BAKERY_COST) return;
+          // Pay
+          localStorage.setItem('xiya_ticket_total', String(t - BAKERY_COST));
+          // Add to backpack (capped at MAX)
+          localStorage.setItem(bakeryKey(item.id), String(Math.min(BAKERY_MAX, cur + 1)));
+          renderBakery();   // refresh display
+        });
+        bakeryList.appendChild(row);
+      });
+    }
+
+    function openBakery() {
+      // Mark visit (for trophies)
+      const visited = loadVisits();
+      if (!visited.includes('bakery')) {
+        visited.push('bakery');
+        saveVisits(visited);
+        const newCardEl = grid.querySelector(`.shop-card[data-shop-id="bakery"]`);
+        if (newCardEl) newCardEl.classList.add('visited');
+      }
+      renderBakery();
+      bakeryModal.classList.add('open');
+    }
+    function closeBakery() { bakeryModal.classList.remove('open'); }
+    bkClose.addEventListener('click', closeBakery);
+    bakeryModal.addEventListener('click', (e) => { if (e.target === bakeryModal) closeBakery(); });
+
+    // === 🌸 Flower Shop === //
+    const FLOWER_COST = 2;
+    const FLOWER_MAX  = 9;
+    const FLOWER_ITEMS = [
+      { id:'rose',       emoji:'🌹', name:'Rose' },
+      { id:'tulip',      emoji:'🌷', name:'Tulip' },
+      { id:'sunflower',  emoji:'🌻', name:'Sunflower' },
+      { id:'blossom',    emoji:'🌸', name:'Cherry Blossom' },
+      { id:'hibiscus',   emoji:'🌺', name:'Hibiscus' },
+      { id:'bouquet',    emoji:'💐', name:'Bouquet' },
+    ];
+    function flowerKey(id) { return `xiya_flowers_${id}`; }
+    const flowerModal = document.getElementById('flowerModal');
+    const flowerList  = document.getElementById('flowerList');
+    const flTickets   = document.getElementById('flTickets');
+    const flClose     = document.getElementById('flClose');
+
+    function renderFlowers() {
+      const tickets = getTickets();
+      flTickets.textContent = tickets;
+      flowerList.innerHTML = '';
+      FLOWER_ITEMS.forEach(item => {
+        const owned  = Number(localStorage.getItem(flowerKey(item.id)) || 0);
+        const isFull = owned >= FLOWER_MAX;
+        const canBuy = tickets >= FLOWER_COST && !isFull;
+        const row = document.createElement('div');
+        row.className = 'fl-item';
+        row.innerHTML = `
+          <div class="fl-info">
+            <span class="fl-emoji">${item.emoji}</span>
+            <span>${item.name}</span>
+            <span class="fl-count" style="${isFull ? 'background:#ff5c9e;color:#fff;border-color:#c43d85;' : ''}">${owned}/${FLOWER_MAX}</span>
+          </div>
+          <button class="fl-buy" type="button" ${canBuy ? '' : 'disabled'}>
+            ${isFull ? 'Full!' : 'Buy 🎟️ ' + FLOWER_COST}
+          </button>
+        `;
+        const buyBtn = row.querySelector('.fl-buy');
+        buyBtn.addEventListener('click', () => {
+          const t = getTickets();
+          const cur = Number(localStorage.getItem(flowerKey(item.id)) || 0);
+          if (cur >= FLOWER_MAX) return;
+          if (t < FLOWER_COST) return;
+          localStorage.setItem('xiya_ticket_total', String(t - FLOWER_COST));
+          localStorage.setItem(flowerKey(item.id), String(Math.min(FLOWER_MAX, cur + 1)));
+          renderFlowers();
+        });
+        flowerList.appendChild(row);
+      });
+    }
+
+    function openFlowers() {
+      // Mark visit (for trophies / first-visit bonus tickets)
+      const visited = loadVisits();
+      if (!visited.includes('flowers')) {
+        visited.push('flowers');
+        saveVisits(visited);
+        const cur = getTickets();
+        localStorage.setItem('xiya_ticket_total', String(cur + VISIT_REWARD));
+        const cardEl = grid.querySelector(`.shop-card[data-shop-id="flowers"]`);
+        if (cardEl) cardEl.classList.add('visited');
+      }
+      renderFlowers();
+      flowerModal.classList.add('open');
+    }
+    function closeFlowers() { flowerModal.classList.remove('open'); }
+    flClose.addEventListener('click', closeFlowers);
+    flowerModal.addEventListener('click', (e) => { if (e.target === flowerModal) closeFlowers(); });
+
+    // === 🛍️ The Shop (4 categories) === //
+    const SHOP_CATEGORIES = [
+      { id:'furniture', label:'🪑 Furniture', price: 6, items: [
+        // Default is 6 🎟️. tier:'cheap' = 4 🎟️. tier:'rare' = 1 💎.
+        { id:'chair',     emoji:'🪑',  name:'Chair'  },
+        { id:'sofa',      emoji:'🛋️', name:'Sofa',     tier:'rare' },
+        { id:'bed',       emoji:'🛏️', name:'Bed',      tier:'rare' },
+        { id:'door',      emoji:'🚪',  name:'Door',     tier:'rare' },
+        { id:'window',    emoji:'🪟',  name:'Window',   tier:'rare' },
+        { id:'mirror',    emoji:'🪞',  name:'Mirror' },
+        { id:'clock',     emoji:'🕰️', name:'Clock'  },
+        { id:'alarm',     emoji:'⏰',  name:'Alarm' },
+        { id:'bathtub',   emoji:'🛁',  name:'Bathtub',  tier:'rare' },
+        { id:'toilet',    emoji:'🚽',  name:'Toilet',   tier:'cheap' },
+        { id:'shower',    emoji:'🚿',  name:'Shower' },
+        { id:'lamp',      emoji:'🪔',  name:'Lamp' },
+        { id:'lightbulb', emoji:'💡',  name:'Light Bulb' },
+        { id:'flashlight',emoji:'🔦',  name:'Flashlight' },
+        { id:'candle',    emoji:'🕯️', name:'Candle' },
+        { id:'painting',  emoji:'🖼️', name:'Painting', tier:'rare' },
+        { id:'plant',     emoji:'🪴',  name:'Plant' },
+        { id:'ladder',    emoji:'🪜',  name:'Ladder' },
+        { id:'broom',     emoji:'🧹',  name:'Broom',    tier:'cheap' },
+        { id:'basket',    emoji:'🧺',  name:'Basket' },
+        { id:'bucket',    emoji:'🪣',  name:'Bucket',   tier:'cheap' },
+        { id:'sponge',    emoji:'🧽',  name:'Sponge',   tier:'cheap' },
+        { id:'soap',      emoji:'🧴',  name:'Soap',     tier:'cheap' },
+        { id:'toothbrush',emoji:'🪥',  name:'Toothbrush', tier:'cheap' },
+        { id:'razor',     emoji:'🪒',  name:'Razor',    tier:'cheap' },
+        { id:'tp',        emoji:'🧻',  name:'TP',       tier:'cheap' },
+        { id:'box',       emoji:'📦',  name:'Box',      tier:'cheap' },
+        { id:'bell',      emoji:'🛎️', name:'Bell' },
+        { id:'sign',      emoji:'🪧',  name:'Sign',     tier:'cheap' },
+        { id:'discoball', emoji:'🪩',  name:'Disco Ball', tier:'rare' },
+        { id:'pinata',    emoji:'🪅',  name:'Pinata',   tier:'rare' },
+        { id:'tv',        emoji:'📺',  name:'TV' },
+        { id:'radio',     emoji:'📻',  name:'Radio' },
+        { id:'phone',     emoji:'☎️', name:'Phone' },
+        { id:'laptop',    emoji:'💻',  name:'Laptop' },
+        { id:'computer',  emoji:'🖥️', name:'Computer' },
+        { id:'keyboard',  emoji:'⌨️', name:'Keyboard' },
+        { id:'cmouse',    emoji:'🖱️', name:'Mouse' },
+        { id:'printer',   emoji:'🖨️', name:'Printer' },
+        { id:'camera',    emoji:'📷',  name:'Camera' },
+        { id:'camcorder', emoji:'📹',  name:'Camcorder' },
+        { id:'mic',       emoji:'🎤',  name:'Mic' },
+        { id:'headphones',emoji:'🎧',  name:'Headphones' },
+        { id:'gamepad',   emoji:'🎮',  name:'Gamepad' },
+        { id:'joystick',  emoji:'🕹️', name:'Joystick' },
+        { id:'cd',        emoji:'💿',  name:'CD',       tier:'cheap' },
+        { id:'cart',      emoji:'🛒',  name:'Cart',     tier:'cheap' },
+        { id:'feather',   emoji:'🪶',  name:'Feather',  tier:'cheap' },
+        { id:'mousetrap', emoji:'🪤',  name:'Mouse Trap', tier:'cheap' },
+        { id:'elevator',  emoji:'🛗',  name:'Elevator', tier:'rare' },
+      ]},
+      { id:'kitchen',   label:'🍳 Kitchen', price: 5, items: [
+        { id:'fridge',     emoji:'🗄️', name:'Fridge' },
+        { id:'fryingpan',  emoji:'🍳',  name:'Frying Pan' },
+        { id:'pot',        emoji:'🥘',  name:'Pot' },
+        { id:'fondue',     emoji:'🫕',  name:'Fondue' },
+        { id:'knife',      emoji:'🔪',  name:'Knife' },
+        { id:'cutlery',    emoji:'🍴',  name:'Cutlery' },
+        { id:'plate',      emoji:'🍽️', name:'Plate' },
+        { id:'spoon',      emoji:'🥄',  name:'Spoon' },
+        { id:'chopsticks', emoji:'🥢',  name:'Chopsticks' },
+        { id:'teapot',     emoji:'🍵',  name:'Teapot' },
+        { id:'coffee',     emoji:'☕',  name:'Coffee Cup' },
+        { id:'cup',        emoji:'🥤',  name:'Cup' },
+        { id:'ice',        emoji:'🧊',  name:'Ice' },
+        { id:'salt',       emoji:'🧂',  name:'Salt' },
+        { id:'cannedfood', emoji:'🥫',  name:'Canned Food' },
+        { id:'takeout',    emoji:'🥡',  name:'Takeout Box' },
+      ]},
+      { id:'avatars',   label:'🧚 Avatars', price: 10, items: [
+        { id:'fairy',    emoji:'🧚', name:'Fairy'    },
+        { id:'hero',     emoji:'🦸', name:'Hero'     },
+        { id:'mermaid',  emoji:'🧜', name:'Mermaid'  },
+        { id:'wizard',   emoji:'🧙', name:'Wizard'   },
+      ]},
+      { id:'jewelry',   label:'💍 Jewelry', price: 5, items: [
+        { id:'ring',    emoji:'💍', name:'Ring'    },
+        { id:'pearls',  emoji:'📿', name:'Pearls'  },
+        { id:'gem',     emoji:'💎', name:'Gem'     },
+        { id:'crown',   emoji:'👑', name:'Crown'   },
+      ]},
+      { id:'books',     label:'📚 Books', price: 2, items: [
+        { id:'adventure', emoji:'📕', name:'Adventure' },
+        { id:'mystery',   emoji:'📘', name:'Mystery'   },
+        { id:'bunny',     emoji:'📗', name:'Bunny Tales' },
+        { id:'fairy',     emoji:'📙', name:'Fairy Tales' },
+      ]},
+    ];
+    function shopKey(catId, itemId) { return `xiya_shop_${catId}_${itemId}`; }
+
+    const shopModal  = document.getElementById('shopModal');
+    const shTabs     = document.getElementById('shTabs');
+    const shGrid     = document.getElementById('shGrid');
+    const shTickets  = document.getElementById('shTickets');
+    const shClose    = document.getElementById('shClose');
+    let activeShopCat = 'furniture';
+
+    function renderShop() {
+      const tickets = Number(localStorage.getItem('xiya_ticket_total') || 0);
+      shTickets.textContent = tickets;
+      const shDiamonds = document.getElementById('shDiamonds');
+      if (shDiamonds) shDiamonds.textContent = Number(localStorage.getItem('xiya_diamonds_total') || 0);
+      // Tabs
+      shTabs.innerHTML = '';
+      SHOP_CATEGORIES.forEach(cat => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'sh-tab' + (cat.id === activeShopCat ? ' active' : '');
+        tab.textContent = cat.label;
+        tab.addEventListener('click', () => {
+          activeShopCat = cat.id;
+          renderShop();
+        });
+        shTabs.appendChild(tab);
+      });
+      const diamonds = Number(localStorage.getItem('xiya_diamonds_total') || 0);
+      // Grid for the active category
+      const cat = SHOP_CATEGORIES.find(c => c.id === activeShopCat);
+      shGrid.innerHTML = '';
+      cat.items.forEach(item => {
+        const owned = Number(localStorage.getItem(shopKey(cat.id, item.id)) || 0);
+        // Compute price based on tier (only used for furniture; other categories use cat.price)
+        let priceType, priceAmount, priceLabel;
+        if (item.tier === 'rare') {
+          priceType = 'diamonds'; priceAmount = 1; priceLabel = '💎 1';
+        } else if (item.tier === 'cheap') {
+          priceType = 'tickets'; priceAmount = 4; priceLabel = '🎟️ 4';
+        } else {
+          priceType = 'tickets'; priceAmount = cat.price; priceLabel = '🎟️ ' + cat.price;
+        }
+        const canBuy = (priceType === 'tickets')
+          ? (tickets >= priceAmount)
+          : (diamonds >= priceAmount);
+        const card = document.createElement('div');
+        card.className = 'sh-item';
+        card.innerHTML = `
+          <span class="sh-emoji">${item.emoji}</span>
+          <div class="sh-name">${item.name}</div>
+          <div class="sh-owned">have: ${owned}</div>
+          <button class="sh-buy" type="button" ${canBuy ? '' : 'disabled'}>
+            Buy ${priceLabel}
+          </button>
+        `;
+        const buyBtn = card.querySelector('.sh-buy');
+        buyBtn.addEventListener('click', () => {
+          if (priceType === 'tickets') {
+            const t = Number(localStorage.getItem('xiya_ticket_total') || 0);
+            if (t < priceAmount) return;
+            localStorage.setItem('xiya_ticket_total', String(t - priceAmount));
+          } else {
+            const d = Number(localStorage.getItem('xiya_diamonds_total') || 0);
+            if (d < priceAmount) return;
+            localStorage.setItem('xiya_diamonds_total', String(d - priceAmount));
+          }
+          const cur = Number(localStorage.getItem(shopKey(cat.id, item.id)) || 0);
+          localStorage.setItem(shopKey(cat.id, item.id), String(cur + 1));
+          renderShop();
+        });
+        shGrid.appendChild(card);
+      });
+    }
+    function openShop() {
+      // Mark visited (for trophies)
+      const visited = loadVisits();
+      if (!visited.includes('shop')) {
+        visited.push('shop');
+        saveVisits(visited);
+        const cardEl = grid.querySelector(`.shop-card[data-shop-id="shop"]`);
+        if (cardEl) cardEl.classList.add('visited');
+      }
+      activeShopCat = 'furniture';
+      renderShop();
+      shopModal.classList.add('open');
+    }
+    function closeShop() { shopModal.classList.remove('open'); }
+    shClose.addEventListener('click', closeShop);
+    shopModal.addEventListener('click', (e) => { if (e.target === shopModal) closeShop(); });
+
+    // === ♻️ Recycling Center === //
+    const RECYCLE_REWARD = 3;   // diamonds per donated furniture
+    const recycleModal = document.getElementById('recycleModal');
+    const rcList       = document.getElementById('rcList');
+    const rcDiamonds   = document.getElementById('rcDiamonds');
+    const rcClose      = document.getElementById('rcClose');
+
+    function renderRecycle() {
+      rcDiamonds.textContent = Number(localStorage.getItem('xiya_diamonds_total') || 0);
+      rcList.innerHTML = '';
+      // Find all furniture items the player owns (count > 0)
+      const cat = SHOP_CATEGORIES.find(c => c.id === 'furniture');
+      const owned = [];
+      cat.items.forEach(item => {
+        const v = Number(localStorage.getItem(shopKey('furniture', item.id)) || 0);
+        if (v > 0) owned.push({ ...item, count: v });
+      });
+      if (owned.length === 0) {
+        rcList.innerHTML = `<p class="rc-empty">You don't have any furniture to donate yet!<br>Visit the 🛍️ Shop to buy some first.</p>`;
+        return;
+      }
+      owned.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'rc-item';
+        row.innerHTML = `
+          <div class="rc-info">
+            <span class="rc-emoji">${item.emoji}</span>
+            <span>${item.name}</span>
+            <span class="rc-count">have: ${item.count}</span>
+          </div>
+          <button class="rc-donate" type="button">Donate +${RECYCLE_REWARD} 💎</button>
+        `;
+        row.querySelector('.rc-donate').addEventListener('click', () => {
+          const cur = Number(localStorage.getItem(shopKey('furniture', item.id)) || 0);
+          if (cur <= 0) return;
+          // Remove one
+          localStorage.setItem(shopKey('furniture', item.id), String(cur - 1));
+          // Add diamonds
+          const d = Number(localStorage.getItem('xiya_diamonds_total') || 0);
+          localStorage.setItem('xiya_diamonds_total', String(d + RECYCLE_REWARD));
+          renderRecycle();
+        });
+        rcList.appendChild(row);
+      });
+    }
+
+    function openRecycle() {
+      // Mark visited (for trophies)
+      const visited = loadVisits();
+      if (!visited.includes('recycle')) {
+        visited.push('recycle');
+        saveVisits(visited);
+      }
+      renderRecycle();
+      recycleModal.classList.add('open');
+    }
+    function closeRecycle() { recycleModal.classList.remove('open'); }
+    rcClose.addEventListener('click', closeRecycle);
+    recycleModal.addEventListener('click', (e) => { if (e.target === recycleModal) closeRecycle(); });
+
+    // === 🏫 School: pick a subject, answer 3 questions, earn 2 tickets per subject per day === //
+    const SCHOOL_REWARD = 2;
+    const SCHOOL_SUBJECTS = [
+      {
+        id: 'math', emoji: '🔢', name: 'Math',
+        questions: [
+          { q: '7 + 8 = ?',                     a: '15',  choices: ['14','15','16'] },
+          { q: '13 − 6 = ?',                    a: '7',   choices: ['6','7','8'] },
+          { q: '6 × 4 = ?',                     a: '24',  choices: ['20','24','28'] },
+          { q: '9 × 7 = ?',                     a: '63',  choices: ['56','63','72'] },
+          { q: '24 ÷ 6 = ?',                    a: '4',   choices: ['3','4','6'] },
+          { q: 'What is half of 36?',           a: '18',  choices: ['12','18','24'] },
+          { q: 'How many sides does a hexagon have?', a: '6', choices: ['5','6','8'] },
+          { q: 'Which number is biggest?',      a: '101', choices: ['89','99','101'] },
+          { q: '15 + 27 = ?',                   a: '42',  choices: ['38','42','46'] },
+          { q: '8 × 8 = ?',                     a: '64',  choices: ['56','64','72'] },
+          { q: 'How many minutes in 2 hours?',  a: '120', choices: ['100','120','140'] },
+          { q: '100 − 37 = ?',                  a: '63',  choices: ['57','63','73'] },
+        ],
+      },
+      {
+        id: 'spelling', emoji: '🔤', name: 'Spelling',
+        questions: [
+          { q: 'Which word is spelled correctly?', a: 'Friend',     choices: ['Frend','Friend','Freind'] },
+          { q: 'Which word is spelled correctly?', a: 'Believe',    choices: ['Beleive','Believe','Beleeve'] },
+          { q: 'Which word is spelled correctly?', a: 'Beautiful',  choices: ['Beautyful','Beautiful','Butiful'] },
+          { q: 'Which word is spelled correctly?', a: 'Tomorrow',   choices: ['Tommorrow','Tomorrow','Tomorow'] },
+          { q: 'Which word is spelled correctly?', a: 'Because',    choices: ['Becuase','Because','Becouse'] },
+          { q: 'Which word is spelled correctly?', a: 'Chocolate',  choices: ['Choclate','Chocolate','Choccolate'] },
+          { q: 'Which word is spelled correctly?', a: 'Surprise',   choices: ['Suprise','Surprise','Surprize'] },
+          { q: 'Which word is spelled correctly?', a: 'Bicycle',    choices: ['Bycicle','Bicycle','Bicicle'] },
+          { q: 'What is the opposite of "begin"?', a: 'End',        choices: ['Start','End','Open'] },
+          { q: 'What word means "very happy"?',    a: 'Joyful',     choices: ['Sleepy','Joyful','Grumpy'] },
+          { q: 'What word means "very big"?',      a: 'Enormous',   choices: ['Tiny','Enormous','Quiet'] },
+          { q: 'What is the opposite of "ancient"?', a: 'Modern',   choices: ['Old','Modern','Heavy'] },
+        ],
+      },
+      {
+        id: 'animals', emoji: '🐾', name: 'Animals',
+        questions: [
+          { q: 'What is the biggest animal in the world?', a: '🐋 Blue Whale', choices: ['🐘 Elephant','🦏 Rhino','🐋 Blue Whale'] },
+          { q: 'What is the fastest land animal?',         a: '🐆 Cheetah',    choices: ['🐎 Horse','🐆 Cheetah','🦁 Lion'] },
+          { q: 'Which animal lays eggs AND is a mammal?',  a: 'Platypus',      choices: ['Bat','Platypus','Dolphin'] },
+          { q: 'How many hearts does an 🐙 octopus have?', a: '3',             choices: ['1','3','8'] },
+          { q: 'A baby bear is called a...',               a: 'Cub',           choices: ['Calf','Cub','Foal'] },
+          { q: 'A baby kangaroo is called a...',           a: 'Joey',          choices: ['Pup','Joey','Kit'] },
+          { q: 'Where do penguins live?',                  a: 'South Pole',    choices: ['North Pole','South Pole','Jungle'] },
+          { q: 'Which animal NEVER sleeps?',               a: 'Bullfrog',      choices: ['Sloth','Bullfrog','Owl'] },
+          { q: 'What does a panda mostly eat?',            a: 'Bamboo',        choices: ['Fish','Bamboo','Berries'] },
+          { q: 'How many legs does an insect have?',       a: '6',             choices: ['4','6','8'] },
+          { q: 'A group of lions is called a...',          a: 'Pride',         choices: ['Pack','Pride','Herd'] },
+          { q: 'Which is NOT a reptile?',                  a: '🐸 Frog',       choices: ['🐊 Crocodile','🐍 Snake','🐸 Frog'] },
+        ],
+      },
+      {
+        id: 'colors', emoji: '🎨', name: 'Colors',
+        questions: [
+          { q: 'Mix blue + yellow = ?',                       a: 'Green',  choices: ['Green','Purple','Orange'] },
+          { q: 'Mix red + blue = ?',                          a: 'Purple', choices: ['Green','Purple','Pink'] },
+          { q: 'Mix red + white = ?',                         a: 'Pink',   choices: ['Pink','Brown','Orange'] },
+          { q: 'Which is NOT a primary color?',               a: 'Green',  choices: ['Red','Green','Blue'] },
+          { q: 'How many colors are in a rainbow?',           a: '7',      choices: ['5','7','9'] },
+          { q: 'What color is at the TOP of a rainbow?',      a: 'Red',    choices: ['Red','Violet','Yellow'] },
+          { q: 'What color is at the BOTTOM of a rainbow?',   a: 'Violet', choices: ['Red','Violet','Green'] },
+          { q: 'When you mix ALL colors of light, you get?',  a: 'White',  choices: ['Black','White','Brown'] },
+          { q: 'When you mix ALL colors of paint, you get?',  a: 'Brown',  choices: ['White','Brown','Yellow'] },
+          { q: 'The color of royalty is...',                  a: 'Purple', choices: ['Purple','Pink','Gold'] },
+          { q: 'What color is a ruby?',                       a: 'Red',    choices: ['Blue','Red','Green'] },
+          { q: 'Which two colors make orange?',               a: 'Red + Yellow', choices: ['Red + Blue','Red + Yellow','Blue + Yellow'] },
+        ],
+      },
+    ];
+
+    const SCHOOL_KEY = 'xiya_school_done';
+    function gameDay() {
+      return Number(localStorage.getItem('xiya_game_day_count') || 1);
+    }
+    function loadSchoolDone() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SCHOOL_KEY) || 'null');
+        if (!raw || raw.day !== gameDay()) return { day: gameDay(), subjects: [] };
+        if (!Array.isArray(raw.subjects)) raw.subjects = [];
+        return raw;
+      } catch (e) { return { day: gameDay(), subjects: [] }; }
+    }
+    function saveSchoolDone(state) {
+      localStorage.setItem(SCHOOL_KEY, JSON.stringify(state));
+    }
+
+    const schoolModal = document.getElementById('schoolModal');
+    const scBody      = document.getElementById('scBody');
+    const scSub       = document.getElementById('scSub');
+    const scClose     = document.getElementById('scClose');
+
+    function pickQuestions(subject, n) {
+      const pool = subject.questions.slice();
+      // shuffle
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, n);
+    }
+
+    function renderSubjectMenu() {
+      const done = loadSchoolDone();
+      scSub.textContent = `Pick a subject! Each one gives you ${SCHOOL_REWARD} 🎟️ tickets — once per day.`;
+      const grid = document.createElement('div');
+      grid.className = 'sc-subjects';
+      SCHOOL_SUBJECTS.forEach(subject => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sc-subject' + (done.subjects.includes(subject.id) ? ' done' : '');
+        btn.innerHTML = `<span class="sc-sub-emoji">${subject.emoji}</span>${subject.name}`;
+        if (!done.subjects.includes(subject.id)) {
+          btn.addEventListener('click', () => renderLesson(subject));
+        } else {
+          btn.title = 'Done for today! Come back tomorrow.';
+        }
+        grid.appendChild(btn);
+      });
+      scBody.replaceChildren(grid);
+    }
+
+    function renderLesson(subject) {
+      const questions = pickQuestions(subject, 3);
+      let qIdx = 0;
+      let correctCount = 0;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'sc-lesson';
+      const progress  = document.createElement('div'); progress.className = 'sc-progress';
+      const qEl       = document.createElement('div'); qEl.className = 'sc-question';
+      const answers   = document.createElement('div'); answers.className = 'sc-answers';
+      const feedback  = document.createElement('div'); feedback.className = 'sc-feedback';
+      const actions   = document.createElement('div'); actions.className = 'sc-actions';
+      const backBtn   = document.createElement('button');
+      backBtn.type = 'button'; backBtn.className = 'sc-back'; backBtn.textContent = '← Back';
+      backBtn.addEventListener('click', renderSubjectMenu);
+      actions.appendChild(backBtn);
+      wrap.append(progress, qEl, answers, feedback, actions);
+      scBody.replaceChildren(wrap);
+      scSub.textContent = `${subject.emoji} ${subject.name} class!`;
+
+      function showQuestion() {
+        const q = questions[qIdx];
+        progress.textContent = `Question ${qIdx + 1} of ${questions.length}`;
+        qEl.textContent = q.q;
+        feedback.textContent = '';
+        feedback.className = 'sc-feedback';
+        answers.replaceChildren();
+        // Shuffle the choices so the right answer isn't always in the same place
+        const choices = q.choices.slice();
+        for (let i = choices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [choices[i], choices[j]] = [choices[j], choices[i]];
+        }
+        choices.forEach(choice => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'sc-answer';
+          b.textContent = choice;
+          b.addEventListener('click', () => onAnswer(b, choice, q.a));
+          answers.appendChild(b);
+        });
+      }
+
+      function onAnswer(btn, picked, correctAnswer) {
+        const isRight = (picked === correctAnswer);
+        // Disable all buttons
+        Array.from(answers.querySelectorAll('button')).forEach(b => b.disabled = true);
+        if (isRight) {
+          btn.classList.add('right');
+          correctCount++;
+          feedback.textContent = '✨ Correct! Great job!';
+          feedback.className = 'sc-feedback good';
+          setTimeout(() => {
+            qIdx++;
+            if (qIdx >= questions.length) {
+              finishLesson();
+            } else {
+              showQuestion();
+            }
+          }, 800);
+        } else {
+          btn.classList.add('wrong');
+          // Highlight the right answer
+          Array.from(answers.querySelectorAll('button')).forEach(b => {
+            if (b.textContent === correctAnswer) b.classList.add('right');
+          });
+          feedback.textContent = `Oops! The answer was: ${correctAnswer}`;
+          feedback.className = 'sc-feedback bad';
+          // Re-enable a "next" path
+          setTimeout(() => {
+            qIdx++;
+            if (qIdx >= questions.length) {
+              finishLesson();
+            } else {
+              showQuestion();
+            }
+          }, 1400);
+        }
+      }
+
+      function finishLesson() {
+        const passed = correctCount >= 2; // need 2 of 3 to pass
+        const done = loadSchoolDone();
+        let earned = 0;
+        if (passed && !done.subjects.includes(subject.id)) {
+          done.subjects.push(subject.id);
+          saveSchoolDone(done);
+          const cur = Number(localStorage.getItem('xiya_ticket_total') || 0);
+          localStorage.setItem('xiya_ticket_total', String(cur + SCHOOL_REWARD));
+          earned = SCHOOL_REWARD;
+        }
+        progress.textContent = '';
+        qEl.textContent = passed
+          ? `🌟 You got ${correctCount} of ${questions.length} right!`
+          : `Hmm, you got ${correctCount} of ${questions.length}. Try again!`;
+        answers.replaceChildren();
+        feedback.textContent = passed
+          ? (earned > 0 ? `+${earned} 🎟️ tickets! Come back tomorrow for more.` : 'Already done today! Come back tomorrow.')
+          : 'You need at least 2 right to earn the ticket. Try again!';
+        feedback.className = passed ? 'sc-feedback good' : 'sc-feedback bad';
+        // Replace back button with two options
+        actions.replaceChildren();
+        if (!passed) {
+          const tryAgain = document.createElement('button');
+          tryAgain.type = 'button'; tryAgain.className = 'sc-close';
+          tryAgain.textContent = 'Try again';
+          tryAgain.addEventListener('click', () => renderLesson(subject));
+          actions.appendChild(tryAgain);
+        }
+        const back = document.createElement('button');
+        back.type = 'button'; back.className = 'sc-back';
+        back.textContent = '← Pick another subject';
+        back.addEventListener('click', renderSubjectMenu);
+        actions.appendChild(back);
+      }
+
+      showQuestion();
+    }
+
+    function openSchool() {
+      // Mark visited (for trophies / first-visit tickets)
+      const visited = loadVisits();
+      if (!visited.includes('school')) {
+        visited.push('school');
+        saveVisits(visited);
+        const cur = Number(localStorage.getItem('xiya_ticket_total') || 0);
+        localStorage.setItem('xiya_ticket_total', String(cur + VISIT_REWARD));
+      }
+      renderSubjectMenu();
+      schoolModal.classList.add('open');
+    }
+    function closeSchool() { schoolModal.classList.remove('open'); }
+    scClose.addEventListener('click', closeSchool);
+    schoolModal.addEventListener('click', (e) => { if (e.target === schoolModal) closeSchool(); });
+
+    // === 🛝 Playground: each thing is an actual playable mini-game! === //
+    const PLAYGROUND_BONUS = 4;
+    const PG_STATS_KEY = 'xiya_playground_stats';
+    function loadPgStats() {
+      try { return JSON.parse(localStorage.getItem(PG_STATS_KEY) || '{}') || {}; }
+      catch (e) { return {}; }
+    }
+    function bumpStat(key, by) {
+      by = (by == null) ? 1 : by;
+      const s = loadPgStats();
+      s[key] = (s[key] || 0) + by;
+      localStorage.setItem(PG_STATS_KEY, JSON.stringify(s));
+      return s[key];
+    }
+    function getStat(key) {
+      const s = loadPgStats();
+      return s[key] || 0;
+    }
+
+    function loadAvatarEmoji() {
+      try {
+        const a = JSON.parse(localStorage.getItem('xiya_avatar') || 'null');
+        return (a && a.emoji) || '🐰';
+      } catch (e) { return '🐰'; }
+    }
+
+    const PLAYGROUND_KEY = 'xiya_playground_done';
+    function loadPlaygroundDone() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(PLAYGROUND_KEY) || 'null');
+        const today = gameDay();
+        if (!raw || raw.day !== today) {
+          return { day: today, played: [], bonusAwarded: false };
+        }
+        if (!Array.isArray(raw.played)) raw.played = [];
+        return raw;
+      } catch (e) { return { day: gameDay(), played: [], bonusAwarded: false }; }
+    }
+    function savePlaygroundDone(state) {
+      localStorage.setItem(PLAYGROUND_KEY, JSON.stringify(state));
+    }
+
+    const playgroundModal = document.getElementById('playgroundModal');
+    const pgTitleEl       = document.getElementById('pgTitle');
+    const pgSubEl         = document.getElementById('pgSub');
+    const pgProgress      = document.getElementById('pgProgress');
+    const pgBody          = document.getElementById('pgBody');
+    const pgClose         = document.getElementById('pgClose');
+
+    // Each activity has a play() that fills the provided container with its scene.
+    const PLAYGROUND_ACTIVITIES = [
+      { id:'slide',    emoji:'🛝',  name:'Slide',
+        tagline:'Click the button to slide down again!',
+        play: playSlide },
+      { id:'carousel', emoji:'🎠',  name:'Carousel',
+        tagline:'Pick any horse to ride — the carousel will spin!',
+        play: playCarousel },
+      { id:'soccer',   emoji:'⚽',  name:'Soccer',
+        tagline:'Tap where you want to kick — try to score!',
+        play: playSoccer },
+      { id:'kite',     emoji:'🪁',  name:'Fly a Kite',
+        tagline:'Move your finger or mouse to fly the kite!',
+        play: playKite },
+      { id:'balloon',  emoji:'🎈',  name:'Balloons',
+        tagline:'Pop as many balloons as you can in 15 seconds!',
+        play: playBalloons },
+      { id:'tumble',   emoji:'🤸',  name:'Cartwheels',
+        tagline:'Tap your avatar to do a cartwheel!',
+        play: playCartwheels },
+    ];
+
+    function markActivityPlayed(act) {
+      const state = loadPlaygroundDone();
+      if (state.played.includes(act.id)) return;
+      state.played.push(act.id);
+      savePlaygroundDone(state);
+      if (state.played.length === PLAYGROUND_ACTIVITIES.length && !state.bonusAwarded) {
+        state.bonusAwarded = true;
+        savePlaygroundDone(state);
+        const cur = Number(localStorage.getItem('xiya_ticket_total') || 0);
+        localStorage.setItem('xiya_ticket_total', String(cur + PLAYGROUND_BONUS));
+        showPgToast(`🌟 Playground Champion! +${PLAYGROUND_BONUS} 🎟️`);
+      }
+    }
+    function showPgToast(text) {
+      const t = document.createElement('div');
+      t.className = 'pg-toast';
+      t.textContent = text;
+      playgroundModal.querySelector('.playground-card').appendChild(t);
+      requestAnimationFrame(() => t.classList.add('show'));
+      setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 2600);
+    }
+
+    // ---- Cleanup hook: scenes register teardown work (intervals, listeners) ----
+    let _pgCleanup = null;
+    function setPgCleanup(fn) { _pgCleanup = fn; }
+    function runPgCleanup() {
+      if (typeof _pgCleanup === 'function') { try { _pgCleanup(); } catch (e) {} }
+      _pgCleanup = null;
+    }
+
+    function renderPlaygroundMenu() {
+      runPgCleanup();
+      const state = loadPlaygroundDone();
+      pgTitleEl.textContent = '🛝 The Playground';
+      pgSubEl.textContent = 'Pick something to play with! Try them ALL today for a bonus!';
+      pgProgress.style.display = 'inline-block';
+      pgProgress.textContent = `★ ${state.played.length} / ${PLAYGROUND_ACTIVITIES.length} played today`;
+
+      const grid = document.createElement('div');
+      grid.className = 'pg-activities';
+      PLAYGROUND_ACTIVITIES.forEach(act => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pg-activity' + (state.played.includes(act.id) ? ' played' : '');
+        btn.innerHTML = `<span class="pg-act-emoji">${act.emoji}</span>${act.name}`;
+        btn.addEventListener('click', () => renderPlaygroundScene(act));
+        grid.appendChild(btn);
+      });
+      pgBody.replaceChildren(grid);
+    }
+
+    function renderPlaygroundScene(act) {
+      runPgCleanup();
+      markActivityPlayed(act);
+
+      pgTitleEl.textContent = `${act.emoji} ${act.name}`;
+      pgSubEl.textContent = act.tagline || '';
+      pgProgress.style.display = 'none';
+
+      pgBody.replaceChildren();
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'pg-back-btn';
+      back.textContent = '← Back to playground';
+      back.addEventListener('click', renderPlaygroundMenu);
+      pgBody.appendChild(back);
+
+      // The activity fills the rest of pgBody.
+      act.play(pgBody);
+    }
+
+    // ====== 🛝 SLIDE — click button to slide the avatar down ====== //
+    function playSlide(container) {
+      const me = loadAvatarEmoji();
+      const stats = document.createElement('div');
+      stats.className = 'pg-stats';
+      stats.innerHTML = `<span>🛝 Total slides: <strong id="pgSlideCount">${getStat('slides')}</strong></span><span class="live" id="pgSlideMsg"></span>`;
+      container.appendChild(stats);
+
+      const scene = document.createElement('div');
+      scene.className = 'pg-scene';
+      scene.innerHTML = `
+        <svg viewBox="0 0 400 240" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
+          <!-- Grass strip at the bottom -->
+          <rect x="0" y="225" width="400" height="15" fill="#67c97e"/>
+          <!-- Ladder: two wooden rails -->
+          <rect x="50" y="22" width="6" height="208" fill="#a86b3a" rx="2"/>
+          <rect x="82" y="22" width="6" height="208" fill="#a86b3a" rx="2"/>
+          <!-- Ladder rungs (every 25px from bottom up) -->
+          <rect x="50" y="40"  width="38" height="5" fill="#8a5520" rx="1"/>
+          <rect x="50" y="70"  width="38" height="5" fill="#8a5520" rx="1"/>
+          <rect x="50" y="100" width="38" height="5" fill="#8a5520" rx="1"/>
+          <rect x="50" y="130" width="38" height="5" fill="#8a5520" rx="1"/>
+          <rect x="50" y="160" width="38" height="5" fill="#8a5520" rx="1"/>
+          <rect x="50" y="190" width="38" height="5" fill="#8a5520" rx="1"/>
+          <rect x="50" y="218" width="38" height="5" fill="#8a5520" rx="1"/>
+          <!-- Top landing platform -->
+          <rect x="46" y="14" width="80" height="12" fill="#c43d85" rx="3"/>
+          <!-- Safety rail on the side of the platform -->
+          <rect x="121" y="0" width="5" height="22" fill="#c43d85" rx="1"/>
+          <!-- Slide path (orange) -->
+          <path d="M 126 26 Q 240 26 310 110 Q 350 160 365 215"
+                stroke="#f5a623" stroke-width="20" fill="none" stroke-linecap="round"/>
+          <path d="M 126 26 Q 240 26 310 110 Q 350 160 365 215"
+                stroke="#ffd97d" stroke-width="11" fill="none" stroke-linecap="round" opacity="0.9"/>
+          <!-- Soft landing pad on the right -->
+          <ellipse cx="370" cy="222" rx="22" ry="8" fill="#a4dfb0" stroke="#2a8a5a" stroke-width="2"/>
+        </svg>
+        <div class="pg-slide-avatar" id="pgSlideAvatar">${me}</div>
+        <button class="pg-action-btn pg-slide-go" id="pgSlideGo" type="button">Climb & slide! 🛝</button>
+      `;
+      container.appendChild(scene);
+
+      const av  = scene.querySelector('#pgSlideAvatar');
+      const btn = scene.querySelector('#pgSlideGo');
+      const cnt = stats.querySelector('#pgSlideCount');
+      const msg = stats.querySelector('#pgSlideMsg');
+      let busy = false;
+
+      const CLIMB_MSGS  = ['Up I go!', 'Almost there!', 'One step at a time!', 'Climbing!'];
+      const SLIDES_MSGS = ['Wheee!', 'So fast!', 'Again!', 'Whoosh!'];
+      btn.addEventListener('click', () => {
+        if (busy) return;
+        busy = true;
+        btn.disabled = true;
+        msg.textContent = CLIMB_MSGS[Math.floor(Math.random() * CLIMB_MSGS.length)];
+        // Phase 1: climb up the ladder
+        av.classList.add('climbing');
+        setTimeout(() => {
+          // Phase 2: slide down the curve
+          msg.textContent = SLIDES_MSGS[Math.floor(Math.random() * SLIDES_MSGS.length)];
+          av.classList.add('go');
+          setTimeout(() => {
+            const n = bumpStat('slides');
+            cnt.textContent = n;
+            // Hold at the bottom of the slide briefly, then reset
+            setTimeout(() => {
+              av.classList.remove('climbing');
+              av.classList.remove('go');
+              setTimeout(() => { busy = false; btn.disabled = false; }, 400);
+            }, 500);
+          }, 1300);
+        }, 1450); // a hair longer than the 1.4s CSS climb so we end at the top
+      });
+    }
+
+    // ====== 🎠 CAROUSEL — click any horse to make the whole ring spin ====== //
+    function playCarousel(container) {
+      const stats = document.createElement('div');
+      stats.className = 'pg-stats';
+      stats.innerHTML = `<span>🎠 Total rides: <strong id="pgRideCount">${getStat('rides')}</strong></span><span class="live" id="pgRideMsg"></span>`;
+      container.appendChild(stats);
+
+      const scene = document.createElement('div');
+      scene.className = 'pg-scene';
+      scene.innerHTML = `
+        <div class="pg-carousel-area">
+          <div class="pg-carousel-ring" id="pgRing">
+            <div class="pg-carousel-roof"></div>
+            <div class="pg-carousel-post"></div>
+            <div class="pg-carousel-horse pg-h-top"    data-h="🐴">🐴</div>
+            <div class="pg-carousel-horse pg-h-right"  data-h="🦄">🦄</div>
+            <div class="pg-carousel-horse pg-h-bottom" data-h="🐎">🐎</div>
+            <div class="pg-carousel-horse pg-h-left"   data-h="🦓">🦓</div>
+          </div>
+        </div>
+      `;
+      container.appendChild(scene);
+
+      const ring = scene.querySelector('#pgRing');
+      const msg  = stats.querySelector('#pgRideMsg');
+      const cnt  = stats.querySelector('#pgRideCount');
+      let spins = 0;
+      let busy  = false;
+      const HORSE_MSGS = ['Round and round!', 'So dizzy!', 'I love my horse!', 'One more!'];
+
+      scene.querySelectorAll('.pg-carousel-horse').forEach(h => {
+        h.addEventListener('click', () => {
+          if (busy) return;
+          busy = true;
+          spins += 360;
+          ring.style.transform = `rotate(${spins}deg)`;
+          msg.textContent = `${h.dataset.h} ${HORSE_MSGS[Math.floor(Math.random() * HORSE_MSGS.length)]}`;
+          setTimeout(() => {
+            const n = bumpStat('rides');
+            cnt.textContent = n;
+            busy = false;
+          }, 1400);
+        });
+      });
+    }
+
+    // ====== ⚽ SOCCER — click anywhere; ball flies there; goal range scores ====== //
+    function playSoccer(container) {
+      const stats = document.createElement('div');
+      stats.className = 'pg-stats';
+      stats.innerHTML = `<span>⚽ Goals: <strong id="pgGoalCount">${getStat('goals')}</strong>  ·  Shots: <strong id="pgShotCount">${getStat('shots')}</strong></span><span class="live" id="pgGoalMsg"></span>`;
+      container.appendChild(stats);
+
+      const scene = document.createElement('div');
+      scene.className = 'pg-scene';
+      scene.innerHTML = `
+        <div class="pg-soccer-area" id="pgField">
+          <div class="pg-soccer-goal" id="pgGoal"></div>
+          <div class="pg-soccer-ball" id="pgBall">⚽</div>
+          <div class="pg-soccer-msg"  id="pgGoalText"></div>
+        </div>
+      `;
+      container.appendChild(scene);
+
+      const field = scene.querySelector('#pgField');
+      const ball  = scene.querySelector('#pgBall');
+      const goal  = scene.querySelector('#pgGoal');
+      const text  = scene.querySelector('#pgGoalText');
+      const goalCnt = stats.querySelector('#pgGoalCount');
+      const shotCnt = stats.querySelector('#pgShotCount');
+      const msg     = stats.querySelector('#pgGoalMsg');
+      let busy = false;
+
+      function resetBall() {
+        ball.style.transition = 'none';
+        ball.style.bottom = '10px';
+        ball.style.left = '50%';
+        ball.style.top = 'auto';
+        ball.style.transform = 'translate(-50%, 50%)';
+        // force reflow then restore transition
+        void ball.offsetWidth;
+        ball.style.transition = '';
+      }
+
+      field.addEventListener('click', (e) => {
+        if (busy) return;
+        // Ignore clicks on the goal element itself (still register because we check coords)
+        const rect = field.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (y > rect.height - 30) return; // tapped too close to where the ball starts
+        busy = true;
+
+        ball.style.transition = 'top 0.55s cubic-bezier(0.4,0,0.6,1), left 0.55s ease-out, transform 0.55s ease-out';
+        ball.style.left = x + 'px';
+        ball.style.top  = y + 'px';
+        ball.style.bottom = 'auto';
+        ball.style.transform = 'translate(-50%, -50%) rotate(540deg)';
+
+        const goalRect = goal.getBoundingClientRect();
+        const inGoalX = (e.clientX >= goalRect.left + 6) && (e.clientX <= goalRect.right - 6);
+        const inGoalY = (e.clientY <= goalRect.bottom);
+        const scored = inGoalX && inGoalY;
+        bumpStat('shots');
+        shotCnt.textContent = getStat('shots');
+
+        setTimeout(() => {
+          if (scored) {
+            const g = bumpStat('goals');
+            goalCnt.textContent = g;
+            text.textContent = 'GOAL! 🥅';
+            msg.textContent = '🎉 Great shot!';
+            text.classList.add('show');
+          } else {
+            text.textContent = 'Try again!';
+            msg.textContent = 'Aim a little higher next time!';
+            text.classList.add('show');
+          }
+          setTimeout(() => {
+            text.classList.remove('show');
+            resetBall();
+            setTimeout(() => { busy = false; }, 300);
+          }, 900);
+        }, 580);
+      });
+    }
+
+    // ====== 🪁 KITE — kite follows the mouse / touch ====== //
+    function playKite(container) {
+      const me = loadAvatarEmoji();
+      const stats = document.createElement('div');
+      stats.className = 'pg-stats';
+      stats.innerHTML = `<span>🪁 Times you've flown: <strong>${getStat('kiteFlights')}</strong></span><span class="live">Move around to fly!</span>`;
+      container.appendChild(stats);
+
+      const scene = document.createElement('div');
+      scene.className = 'pg-scene';
+      scene.innerHTML = `
+        <div class="pg-kite-area" id="pgSky">
+          <div class="pg-kite" id="pgKite">🪁</div>
+          <div class="pg-kite-tail" id="pgTail1">🎀</div>
+          <div class="pg-kite-tail" id="pgTail2">🎀</div>
+        </div>
+      `;
+      container.appendChild(scene);
+
+      const sky   = scene.querySelector('#pgSky');
+      const kite  = scene.querySelector('#pgKite');
+      const tail1 = scene.querySelector('#pgTail1');
+      const tail2 = scene.querySelector('#pgTail2');
+      // initial position
+      let x = 50, y = 50, tx1 = 50, ty1 = 70, tx2 = 50, ty2 = 90;
+
+      function placeAt(clientX, clientY) {
+        const rect = sky.getBoundingClientRect();
+        const px = Math.max(8, Math.min(rect.width - 8, clientX - rect.left));
+        const py = Math.max(8, Math.min(rect.height - 8, clientY - rect.top));
+        x = px; y = py;
+        kite.style.left = x + 'px';
+        kite.style.top  = y + 'px';
+      }
+      function tailFollow() {
+        tx1 += (x - tx1) * 0.25; ty1 += (y + 30 - ty1) * 0.25;
+        tx2 += (tx1 - tx2) * 0.25; ty2 += (ty1 + 20 - ty2) * 0.25;
+        tail1.style.left = tx1 + 'px'; tail1.style.top = ty1 + 'px';
+        tail2.style.left = tx2 + 'px'; tail2.style.top = ty2 + 'px';
+      }
+
+      function onMove(e) {
+        const t = e.touches ? e.touches[0] : e;
+        placeAt(t.clientX, t.clientY);
+      }
+      sky.addEventListener('mousemove', onMove);
+      sky.addEventListener('touchmove', onMove, { passive: true });
+
+      // Animate tail every frame
+      const tailTimer = setInterval(tailFollow, 60);
+      // First entry counts as a flight
+      bumpStat('kiteFlights');
+
+      setPgCleanup(() => {
+        clearInterval(tailTimer);
+        sky.removeEventListener('mousemove', onMove);
+        sky.removeEventListener('touchmove', onMove);
+      });
+    }
+
+    // ====== 🎈 BALLOONS — pop as many as you can in 15s ====== //
+    function playBalloons(container) {
+      const stats = document.createElement('div');
+      stats.className = 'pg-stats';
+      stats.innerHTML = `<span>🎈 This round: <strong id="pgPopRound">0</strong>  ·  Total popped: <strong id="pgPopTotal">${getStat('pops')}</strong></span><span class="live" id="pgPopTime">15s left</span>`;
+      container.appendChild(stats);
+
+      const scene = document.createElement('div');
+      scene.className = 'pg-scene';
+      scene.innerHTML = `
+        <div class="pg-balloon-area" id="pgBalloonArea"></div>
+      `;
+      container.appendChild(scene);
+
+      const area      = scene.querySelector('#pgBalloonArea');
+      const roundEl   = stats.querySelector('#pgPopRound');
+      const totalEl   = stats.querySelector('#pgPopTotal');
+      const timeEl    = stats.querySelector('#pgPopTime');
+
+      let roundPops = 0;
+      let timeLeft  = 15;
+      let spawner   = null;
+      let countdown = null;
+      let ended     = false;
+
+      function spawnBalloon() {
+        if (ended) return;
+        const b = document.createElement('div');
+        b.className = 'pg-balloon';
+        b.textContent = '🎈';
+        const left = 10 + Math.random() * 80;          // 10–90% width
+        const dur  = 3.6 + Math.random() * 1.8;        // 3.6–5.4s rise
+        const hue  = Math.floor(Math.random() * 360);
+        b.style.left = left + '%';
+        b.style.animationDuration = dur + 's';
+        b.style.setProperty('--bhue', hue + 'deg');
+        b.addEventListener('click', () => {
+          if (b.classList.contains('popped')) return;
+          b.classList.add('popped');
+          roundPops++;
+          roundEl.textContent = roundPops;
+          bumpStat('pops');
+          totalEl.textContent = getStat('pops');
+          setTimeout(() => b.remove(), 400);
+        });
+        area.appendChild(b);
+        setTimeout(() => { try { b.remove(); } catch (e) {} }, dur * 1000 + 200);
+      }
+
+      function tick() {
+        timeLeft--;
+        if (timeLeft <= 0) {
+          ended = true;
+          clearInterval(countdown);
+          clearInterval(spawner);
+          timeEl.textContent = `Round done! ${roundPops} 🎈 popped`;
+          // Offer a replay button
+          const replay = document.createElement('button');
+          replay.type = 'button';
+          replay.className = 'pg-action-btn';
+          replay.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);';
+          replay.textContent = '🎈 Play again!';
+          replay.addEventListener('click', () => {
+            replay.remove();
+            startRound();
+          });
+          area.appendChild(replay);
+        } else {
+          timeEl.textContent = `${timeLeft}s left`;
+        }
+      }
+
+      function startRound() {
+        roundPops = 0; timeLeft = 15; ended = false;
+        roundEl.textContent = '0';
+        timeEl.textContent  = '15s left';
+        area.querySelectorAll('.pg-balloon').forEach(b => b.remove());
+        spawner   = setInterval(spawnBalloon, 600);
+        countdown = setInterval(tick, 1000);
+        spawnBalloon();
+      }
+      startRound();
+
+      setPgCleanup(() => {
+        ended = true;
+        clearInterval(spawner);
+        clearInterval(countdown);
+      });
+    }
+
+    // ====== 🤸 CARTWHEELS — tap your avatar to flip; chain for a combo ====== //
+    function playCartwheels(container) {
+      const me = loadAvatarEmoji();
+      const stats = document.createElement('div');
+      stats.className = 'pg-stats';
+      stats.innerHTML = `<span>🤸 Total cartwheels: <strong id="pgFlipCount">${getStat('cartwheels')}</strong></span><span class="live" id="pgFlipMsg"></span>`;
+      container.appendChild(stats);
+
+      const scene = document.createElement('div');
+      scene.className = 'pg-scene';
+      scene.innerHTML = `
+        <div class="pg-cartwheel-area">
+          <div class="pg-cartwheel-char" id="pgChar">${me}</div>
+        </div>
+        <div class="pg-combo" id="pgCombo"></div>
+        <div class="pg-cartwheel-hint">Tap the avatar fast for a combo! 🌟</div>
+      `;
+      container.appendChild(scene);
+
+      const ch     = scene.querySelector('#pgChar');
+      const cnt    = stats.querySelector('#pgFlipCount');
+      const msg    = stats.querySelector('#pgFlipMsg');
+      const combo  = scene.querySelector('#pgCombo');
+      let comboN   = 0;
+      let lastFlipAt = 0;
+      let comboTimer = null;
+
+      ch.addEventListener('click', () => {
+        // Animate flip (restart from 0 even if mid-spin)
+        ch.classList.remove('flip');
+        void ch.offsetWidth;
+        ch.classList.add('flip');
+
+        const n = bumpStat('cartwheels');
+        cnt.textContent = n;
+
+        const now = Date.now();
+        if (now - lastFlipAt < 800) {
+          comboN++;
+        } else {
+          comboN = 1;
+        }
+        lastFlipAt = now;
+
+        if (comboN >= 2) {
+          combo.textContent = `Combo x${comboN}!`;
+          combo.classList.add('show');
+        }
+        if (comboN === 5)  msg.textContent = '🌟 Cartwheel star!';
+        else if (comboN === 10) msg.textContent = '🔥 Tumbling pro!';
+        else if (comboN === 3)  msg.textContent = 'Nice combo!';
+        else msg.textContent = '';
+
+        clearTimeout(comboTimer);
+        comboTimer = setTimeout(() => {
+          comboN = 0;
+          combo.classList.remove('show');
+        }, 900);
+      });
+
+      setPgCleanup(() => { clearTimeout(comboTimer); });
+    }
+
+    function openPlayground() {
+      // Mark visited (for trophies / first-visit ticket)
+      const visited = loadVisits();
+      if (!visited.includes('playground')) {
+        visited.push('playground');
+        saveVisits(visited);
+        const cur = Number(localStorage.getItem('xiya_ticket_total') || 0);
+        localStorage.setItem('xiya_ticket_total', String(cur + VISIT_REWARD));
+      }
+      renderPlaygroundMenu();
+      playgroundModal.classList.add('open');
+    }
+    function closePlayground() {
+      runPgCleanup();
+      playgroundModal.classList.remove('open');
+    }
+    pgClose.addEventListener('click', closePlayground);
+    playgroundModal.addEventListener('click', (e) => { if (e.target === playgroundModal) closePlayground(); });
+
+    // === 👻 The Graveyard: spooky but kid-friendly === //
+    const GRAVEYARD_KEY      = 'xiya_graveyard_done';
+    const CANDY_KEY          = 'xiya_candy';
+    const GRAVEYARD_TICKETS  = 2;    // daily ticket bonus on first claim each day
+
+    function loadGraveyard() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(GRAVEYARD_KEY) || 'null');
+        const today = gameDay();
+        if (!raw || raw.day !== today) return { day: today, claimed: false, lit: false };
+        return raw;
+      } catch (e) { return { day: gameDay(), claimed: false, lit: false }; }
+    }
+    function saveGraveyard(s) { localStorage.setItem(GRAVEYARD_KEY, JSON.stringify(s)); }
+    function getCandy() { return Number(localStorage.getItem(CANDY_KEY) || 0); }
+    function bumpCandy(by) {
+      const next = getCandy() + by;
+      localStorage.setItem(CANDY_KEY, String(next));
+      return next;
+    }
+
+    const GRAVEYARD_THINGS = [
+      { id:'ghost',   emoji:'👻',   name:'Boo the Ghost',  cls:'tap-ghost',
+        say: () => {
+          const st = loadGraveyard();
+          if (!st.claimed) {
+            // First click each day: give a candy + tickets
+            st.claimed = true;
+            saveGraveyard(st);
+            const c = bumpCandy(1);
+            const cur = Number(localStorage.getItem('xiya_ticket_total') || 0);
+            localStorage.setItem('xiya_ticket_total', String(cur + GRAVEYARD_TICKETS));
+            return { msg: `🍬 Boo! Here's a candy and +${GRAVEYARD_TICKETS} 🎟️!`, bonus: true };
+          }
+          const msgs = [
+            "I'm a friendly ghost! 👻",
+            "Boo! Did I scare you? Just kidding!",
+            "Want to play hide-and-seek? I'm REALLY good at hiding!",
+            "I love watching the moon over the graveyard.",
+            "Come back tomorrow for more candy!"
+          ];
+          return { msg: msgs[Math.floor(Math.random() * msgs.length)] };
+        } },
+      { id:'stone1',  emoji:'🪦',   name:'Old Stone',      cls:'tap-stone',
+        say: () => ({ msg: pickRandom([
+          'Here lies Mr. Bones. He tripped on a stone. 💀',
+          '"I told you I was funny." — A jokester',
+          'RIP — Got eaten by his own birthday cake 🎂',
+          'Beware! He still hides behind here sometimes...',
+        ]) }) },
+      { id:'stone2',  emoji:'🪦',   name:'Mossy Stone',    cls:'tap-stone',
+        say: () => ({ msg: pickRandom([
+          'Sir Marshmallow — He melted in the sun ☀️',
+          'Lady Whiskers — Used up all 9 lives. 🐱',
+          '"I should have brought an umbrella" ☂️',
+          'Madame Tickle — Laughed too hard at her own jokes.',
+        ]) }) },
+      { id:'stone3',  emoji:'🪦',   name:'Tilted Stone',   cls:'tap-stone',
+        say: () => ({ msg: pickRandom([
+          'Prof. Sneeze — Achoo!',
+          'Mr. Sleepy — Took a nap and never woke up. 💤',
+          '"Tomorrow I will floss." — A cautionary tale.',
+          'Captain Cookie — Crumbled.',
+        ]) }) },
+      { id:'pumpkin', emoji:'🎃',   name:'Pumpkin',        cls:'tap-pumpkin',
+        say: () => {
+          const st = loadGraveyard();
+          st.lit = !st.lit;
+          saveGraveyard(st);
+          return { msg: st.lit ? '🎃 The pumpkin glows brightly!' : 'The pumpkin goes dark again.' };
+        } },
+      { id:'cat',     emoji:'🐈‍⬛', name:'Black Cat',      cls:'tap-cat',
+        say: () => ({ msg: pickRandom([
+          'Mrrrrow! 🐈‍⬛',
+          'Purrrrr...',
+          'Hiss! Just kidding, I love hugs.',
+          'I see ghosts you can\'t see.',
+        ]) }) },
+      { id:'bat',     emoji:'🦇',   name:'Bat',            cls:'tap-bat',
+        say: () => ({ msg: pickRandom([
+          '🦇 Squeak! Look how high I can fly!',
+          'I sleep upside down! Did you know that?',
+          'Want a bug? No? More for me!',
+          'Wheeeee!',
+        ]) }) },
+      { id:'skull',   emoji:'💀',   name:'Mr. Skull',      cls:'tap-stone',
+        say: () => ({ msg: pickRandom([
+          'I funny BONE you don\'t laugh at me!',
+          'Why don\'t skeletons fight each other? They don\'t have the guts!',
+          'I have a skele-TON of jokes!',
+          'Your turn to make me laugh!',
+        ]) }) },
+    ];
+
+    const graveyardModal = document.getElementById('graveyardModal');
+    const gyThings    = document.getElementById('gyThings');
+    const gyMessage   = document.getElementById('gyMessage');
+    const gyCandyCt   = document.getElementById('gyCandyCount');
+    const gyClose     = document.getElementById('gyClose');
+
+    function renderGraveyard() {
+      const state = loadGraveyard();
+      gyCandyCt.textContent = getCandy();
+      gyMessage.textContent = '';
+      gyMessage.className = 'gy-message';
+      gyThings.replaceChildren();
+      GRAVEYARD_THINGS.forEach(thing => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gy-thing ' + thing.cls + (thing.id === 'pumpkin' && state.lit ? ' lit' : '');
+        if (thing.id === 'ghost' && state.claimed) btn.classList.add('done');
+        btn.innerHTML = `<span class="gy-emoji">${thing.emoji}</span>${thing.name}`;
+        btn.addEventListener('click', () => {
+          const result = thing.say();
+          gyMessage.textContent = result.msg;
+          gyMessage.className = 'gy-message' + (result.bonus ? ' bonus' : '');
+          // Re-render to update pumpkin lit state / ghost claimed marker
+          if (thing.id === 'pumpkin' || thing.id === 'ghost') {
+            const newState = loadGraveyard();
+            btn.classList.toggle('lit', thing.id === 'pumpkin' && newState.lit);
+            if (thing.id === 'ghost') {
+              btn.classList.toggle('done', newState.claimed);
+              gyCandyCt.textContent = getCandy();
+            }
+          }
+        });
+        gyThings.appendChild(btn);
+      });
+    }
+
+    function openGraveyard() {
+      const visited = loadVisits();
+      if (!visited.includes('graveyard')) {
+        visited.push('graveyard');
+        saveVisits(visited);
+        const cur = Number(localStorage.getItem('xiya_ticket_total') || 0);
+        localStorage.setItem('xiya_ticket_total', String(cur + VISIT_REWARD));
+        const cardEl = grid.querySelector(`.shop-card[data-shop-id="graveyard"]`);
+        if (cardEl) cardEl.classList.add('visited');
+      }
+      renderGraveyard();
+      graveyardModal.classList.add('open');
+    }
+    function closeGraveyard() { graveyardModal.classList.remove('open'); }
+    gyClose.addEventListener('click', closeGraveyard);
+    graveyardModal.addEventListener('click', (e) => { if (e.target === graveyardModal) closeGraveyard(); });
+
+    // helper used by the spooky one-liners
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
   </script>
 </body>
 </html>

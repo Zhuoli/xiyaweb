@@ -255,6 +255,39 @@
     }
     .song-status.win  { color: #1f9d61; font-size: 1.15rem; }
     .song-status.oops { color: #d6336c; }
+
+    /* === Song challenge timer === */
+    .song-timer {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(255,217,125,0.25);
+      border: 3px solid #ffb347;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.05rem;
+      margin: 8px 0;
+    }
+    .song-timer.urgent {
+      background: rgba(255,80,120,0.35);
+      color: #fff;
+      border-color: #d6336c;
+      animation: songTimerPulse 0.5s ease-in-out infinite;
+    }
+    .song-timer.failed {
+      background: rgba(120,120,120,0.4);
+      color: #555;
+      border-color: #999;
+    }
+    .song-timer.done {
+      background: rgba(92,240,122,0.25);
+      color: #1f9d61;
+      border-color: #4cc16f;
+    }
+    @keyframes songTimerPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.1); }
+    }
     .ticket-counter {
       display: inline-block;
       padding: 8px 16px;
@@ -331,6 +364,7 @@
         <div class="song-picker" id="songPicker"></div>
         <div class="song-notes" id="songNotes"></div>
         <p class="song-status" id="songStatus">Pick a song above to start!</p>
+        <div class="song-timer" id="songTimer" style="display:none;">⏱️ <span id="songTimerText">10s</span></div>
         <div class="ticket-counter">&#127915; Your tickets: <span id="ticketCount">0</span></div>
       </div>
     </section>
@@ -458,29 +492,75 @@
       if (target) target.classList.add('song-target');
     }
 
+    // === Challenge mode: 10-second timer + reset on wrong note === //
+    const SONG_TIME_SECS = 10;
+    const songTimerEl   = document.getElementById('songTimer');
+    const songTimerText = document.getElementById('songTimerText');
+    let songTimerEndAt  = 0;
+    let songTimerInt    = null;
+    let songFailed      = false;
+
+    function clearSongTimer() {
+      if (songTimerInt) { clearInterval(songTimerInt); songTimerInt = null; }
+    }
+    function updateSongTimer() {
+      const remaining = songTimerEndAt - Date.now();
+      const secs = Math.max(0, Math.ceil(remaining / 1000));
+      songTimerText.textContent = secs + 's';
+      songTimerEl.classList.toggle('urgent', secs <= 3 && remaining > 0);
+      if (remaining <= 0) {
+        clearSongTimer();
+        timeUp();
+      }
+    }
+    function startSongTimer() {
+      clearSongTimer();
+      songTimerEndAt = Date.now() + SONG_TIME_SECS * 1000;
+      songFailed = false;
+      songTimerEl.classList.remove('failed', 'done', 'urgent');
+      songTimerEl.style.display = 'inline-block';
+      updateSongTimer();
+      songTimerInt = setInterval(updateSongTimer, 200);
+    }
+    function timeUp() {
+      if (songFailed || !currentSong) return;
+      songFailed = true;
+      songTimerEl.classList.add('failed');
+      songTimerEl.classList.remove('urgent');
+      songTimerText.textContent = 'time up';
+      setStatus('⏰ Time\'s up! Try again — pick a song!', 'oops');
+    }
+
     function pickSong(song) {
       currentSong = song;
       songProgress = 0;
+      songFailed = false;
       document.querySelectorAll('.song-pick-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.songId === song.id);
       });
-      setStatus(`Play the pink note: ${song.notes[0]}`);
+      setStatus(`Play the pink note: ${song.notes[0]}  (10s — wrong notes restart!)`);
       renderSongNotes();
+      startSongTimer();
     }
 
     function checkSongNote(notePlayed) {
       if (!currentSong || songProgress >= currentSong.notes.length) return;
+      if (songFailed) return;        // can't continue after time up
       const want = currentSong.notes[songProgress];
       if (notePlayed === want) {
         songProgress++;
         if (songProgress >= currentSong.notes.length) {
-          // Song complete! Award tickets (with a tiny cooldown to stop accidental double-fires)
+          // Song complete! Award tickets
           const now = Date.now();
           if (now - lastWinAt > 800) {
             lastWinAt = now;
             const total = loadTickets() + SONG_REWARD;
             saveTickets(total);
             renderTickets();
+            clearSongTimer();
+            songTimerEl.classList.remove('urgent');
+            songTimerEl.classList.add('done');
+            songTimerText.textContent = 'done!';
             setStatus(`🎉 You did it! +${SONG_REWARD} tickets! 🎟️🎟️`, 'win');
             playWinSound();
             // Lifetime music stats (used by trophies)
@@ -500,18 +580,16 @@
           renderSongNotes();
         }
       } else {
-        // Wrong note — flash the current note and tell her gently
+        // 💥 Wrong note — restart from the beginning!
+        songProgress = 0;
+        renderSongNotes();
+        // Visual: shake all the notes briefly
         const noteEls = songNotes.querySelectorAll('.song-note');
-        const current = noteEls[songProgress];
-        if (current) {
-          current.classList.remove('now');
-          current.classList.add('wrong');
-          setTimeout(() => {
-            current.classList.remove('wrong');
-            current.classList.add('now');
-          }, 350);
-        }
-        setStatus(`Oops! Try ${want} 💗`, 'oops');
+        noteEls.forEach(el => {
+          el.classList.add('wrong');
+          setTimeout(() => el.classList.remove('wrong'), 350);
+        });
+        setStatus(`💥 Wrong note! Start over from the beginning! Want ${currentSong.notes[0]}`, 'oops');
       }
     }
 

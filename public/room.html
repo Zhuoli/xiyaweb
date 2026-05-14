@@ -195,7 +195,7 @@
       right: -10px;
       font-size: 1.4rem;
       transform: scaleX(var(--face-scale, 1)) rotate(-12deg);
-      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
+      filter: hue-rotate(var(--bp-hue, 0deg)) drop-shadow(0 2px 3px rgba(0,0,0,0.4));
       pointer-events: none;
     }
     .char-shadow {
@@ -256,6 +256,265 @@
       transform: scale(1.2);
       filter: drop-shadow(0 0 14px var(--room-accent, #FF69B4)) drop-shadow(0 6px 8px rgba(0,0,0,0.3));
     }
+
+    /* === 🪑 Placed furniture (decorations) === */
+    .placed {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 2.4rem;
+      line-height: 1;
+      cursor: pointer;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+      transition: transform 0.15s ease;
+      user-select: none;
+      pointer-events: auto;
+    }
+    .placed:hover { transform: translate(-50%, -50%) scale(1.2); }
+
+    /* "oof!" bubble when the avatar bumps into furniture */
+    .oof-bubble {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(20,12,30,0.85);
+      color: #ff5c9e;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.05rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid #ff5c9e;
+      pointer-events: none;
+      z-index: 12;
+      animation: oofPop 1.1s ease-out forwards;
+    }
+    @keyframes oofPop {
+      0%   { transform: translate(-50%, -100%) scale(0.6); opacity: 0; }
+      20%  { transform: translate(-50%, -110%) scale(1.15); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translate(-50%, -160%) scale(1); opacity: 0; }
+    }
+
+    /* === 🗄️ Fridge storage modal === */
+    .fridge-modal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(40,20,60,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .fridge-modal.open { display: flex; }
+    .fridge-card {
+      background: linear-gradient(180deg, #fff 0%, #e4f1ff 100%);
+      border: 4px solid #5aa8ff;
+      border-radius: 28px;
+      padding: 22px 22px 18px;
+      width: min(94%, 420px);
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.3);
+      text-align: center;
+      animation: frPop 0.3s ease-out;
+    }
+    @keyframes frPop {
+      0%   { transform: scale(0.7) rotate(-3deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .fridge-card h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #1f5aa8;
+      font-size: 1.6rem;
+    }
+    .fridge-card .fr-sub {
+      color: #5b4b65;
+      font-size: 0.9rem;
+      margin: 4px 0 12px;
+    }
+    .fr-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .fr-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2px solid #c8e0ff;
+      font-family: 'Bubblegum Sans', cursive;
+    }
+    .fr-side {
+      text-align: center;
+      color: #1f5aa8;
+    }
+    .fr-side .count {
+      font-size: 1.5rem;
+      display: block;
+    }
+    .fr-side .label {
+      font-size: 0.75rem;
+      color: #888;
+    }
+    .fr-mid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .fr-mid .emoji { font-size: 1.7rem; line-height: 1; }
+    .fr-mid .name {
+      font-size: 0.78rem;
+      color: #5b4b65;
+      text-align: center;
+    }
+    .fr-arrows {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .fr-arrow {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 2px solid #5aa8ff;
+      background: #fff;
+      color: #1f5aa8;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0;
+      font-family: inherit;
+    }
+    .fr-arrow:hover { background: #e4f1ff; }
+    .fr-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
+    .fr-close {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #5aa8ff 0%, #1f5aa8 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    /* Speech bubble that floats above a USED furniture item */
+    .furn-speech {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: #fff;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      padding: 6px 14px;
+      border-radius: 14px;
+      border: 2px solid #ff7dbd;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+      pointer-events: none;
+      z-index: 12;
+      white-space: nowrap;
+      animation: furnSpeech 2.4s ease-out forwards;
+    }
+    .furn-speech::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 8px 6px 0 6px;
+      border-color: #ff7dbd transparent transparent transparent;
+    }
+    @keyframes furnSpeech {
+      0%   { transform: translate(-50%, -100%) scale(0.6); opacity: 0; }
+      15%  { transform: translate(-50%, -110%) scale(1.05); opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translate(-50%, -130%) scale(1); opacity: 0; }
+    }
+
+    /* Decorate-mode "click to place here" cursor cue */
+    .scene-stage.decorate-mode { cursor: crosshair; }
+    .scene-stage.decorate-mode .room3d-box { pointer-events: none; }
+
+    /* Decorate panel + button */
+    .decorate-btn {
+      margin: 12px auto 0;
+      display: block;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(255,125,189,0.35);
+    }
+    .decorate-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.95);
+      border: 3px dashed #ff7dbd;
+      text-align: center;
+    }
+    .decorate-panel.open { display: block; }
+    .decorate-panel h4 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+    .decorate-panel .dec-hint {
+      color: #5b4b65;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    .decorate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .decorate-empty {
+      color: #888;
+      font-style: italic;
+      padding: 8px;
+    }
+    .dec-pick {
+      width: 56px; height: 56px;
+      border-radius: 12px;
+      border: 2px solid #ffc6e2;
+      background: #fff;
+      cursor: pointer;
+      font-size: 1.6rem;
+      padding: 0;
+      transition: transform 0.15s ease;
+    }
+    .dec-pick:hover { transform: scale(1.1); }
+    .dec-pick.active { border-color: #ff5c9e; box-shadow: 0 0 0 3px rgba(255,92,158,0.3); }
+    .dec-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .dec-action {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid #ff7dbd;
+      background: #fff;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .dec-action.danger { border-color: #d6336c; color: #d6336c; }
     /* 🔍 Hidden passages — almost invisible until you spot them! */
     .item.hidden-passage .sprite {
       opacity: 0.08;
@@ -619,6 +878,17 @@
         <button class="dpad-btn down"  type="button" data-dir="down"  aria-label="Walk down">&#9660;</button>
       </div>
       <p class="dpad-hint">Use arrow keys or these buttons to walk! Get close to things to wake them up. &#10024;</p>
+
+      <button class="decorate-btn" type="button" id="decorateBtn">🪑 Decorate</button>
+      <div class="decorate-panel" id="decoratePanel">
+        <h4>🪑 Place furniture</h4>
+        <p class="dec-hint" id="decHint">Pick a piece, then click the floor to place it!</p>
+        <div class="decorate-grid" id="decorateGrid"></div>
+        <div class="dec-actions">
+          <button class="dec-action danger" type="button" id="decClearAll">🗑️ Clear all</button>
+          <button class="dec-action" type="button" id="decClose">Done</button>
+        </div>
+      </div>
     </section>
 
     <section class="other-rooms">
@@ -626,6 +896,16 @@
       <div class="other-rooms-grid" id="otherRoomsGrid"></div>
     </section>
   </main>
+
+  <!-- 🗄️ Fridge Storage modal -->
+  <div class="fridge-modal" id="fridgeModal" role="dialog" aria-modal="true">
+    <div class="fridge-card">
+      <h3>🗄️ Your Fridge</h3>
+      <p class="fr-sub">Move bakery treats between your backpack and the fridge!<br>Fridge has unlimited space — backpack only holds 5 of each.</p>
+      <div class="fr-list" id="frList"></div>
+      <button class="fr-close" type="button" id="frClose">Close</button>
+    </div>
+  </div>
 
   <script src="day-night.js"></script>
   <script>
@@ -670,7 +950,7 @@
           { emoji:'🥞', x:65, y:55, msgs:['Pancakes!','Syrupy!','Fluffy!'] },
           { emoji:'🍓', x:82, y:55, msgs:['Sweet!','Berry good!','Juicy!'] },
           { emoji:'🧁', x:18, y:55, msgs:['Cupcake party!','Sprinkles!','🎉'] },
-          { emoji:'❄️', x:8,  y:25, size:'4rem', msgs:['Brrr! The fridge!','So cold!','Open me!'] },
+          { emoji:'🗄️', x:8,  y:25, size:'4rem', msgs:['Brrr! The fridge!','So cold!','Yummy snacks inside!'] },
           { emoji:'☕', x:90, y:25, size:'2.4rem', msgs:['Hot cocoa!','Sip sip!','Warm tummy!'] },
           // 🔍 Hidden passage: behind the fridge → to the garden
           { emoji:'🔍', x:6, y:45, size:'1.4rem', hidden:true, secretId:'kitchen_behind_fridge', goesTo:'garden',
@@ -1037,45 +1317,38 @@
           setTimeout(() => questPopup.classList.remove('show'), 2600);
           updateQuestUI();
           updateTimerUI();
-          // 🎉 Celebration: everything tumbles down to the ground!
-          setTimeout(() => dropItemsToFloor(true), 200);
+          // 🎉 Quest done — the room empties out (bed stays if it's the bedroom)
+          setTimeout(() => emptyTheRoom(true), 200);
         }
       }
 
-      // === Drop all items to the floor (celebration when quest is done) === //
-      function dropItemsToFloor(animate) {
-        const n = Math.max(1, builtItems.length);
-        builtItems.forEach(({ el }, idx) => {
-          // Spread items evenly across the floor with a tiny random scatter
-          const baseX = 10 + (idx * (80 / Math.max(1, n - 1)));
-          const newX  = Math.max(6, Math.min(94, baseX + (Math.random() - 0.5) * 6));
-          const newY  = 76 + Math.random() * 16;          // 76-92% → on the floor
-          const tilt  = (Math.random() - 0.5) * 25;        // little tumble rotation
-          const depthPct = (1 - newY / 100);
-          const z = -depthPct * 380;
+      // === Empty the room after a quest is done (the bed stays in the bedroom!) === //
+      function emptyTheRoom(animate) {
+        builtItems.forEach(({ el, item }, idx) => {
+          // 🛏️ The bed in the bedroom stays — it's needed for sleeping
+          if (roomId === 'bedroom' && item.emoji === '🛏️') return;
           if (animate) {
-            const delay = idx * 80;                        // staggered drop, one-by-one
-            el.style.transition =
-              `top 0.9s cubic-bezier(0.4, 0, 0.4, 1.35) ${delay}ms,` +
-              `left 0.9s ease-out ${delay}ms,` +
-              `transform 0.9s cubic-bezier(0.4, 0, 0.4, 1.35) ${delay}ms`;
+            const delay = idx * 60;                       // each item leaves one-by-one
+            el.style.transition = `opacity 0.5s ease ${delay}ms, transform 0.5s ease ${delay}ms`;
+            // Tiny shrink + drop while fading
+            const t = el.style.transform || '';
+            el.style.transform = t + ' scale(0.4)';
+            el.style.opacity = '0';
+            setTimeout(() => { el.style.display = 'none'; }, 600 + delay);
           } else {
-            el.style.transition = 'none';
+            el.style.display = 'none';
           }
-          el.classList.remove('bouncy');                   // stop bobbing once fallen
-          el.style.left = newX + '%';
-          el.style.top  = newY + '%';
-          el.style.transform = `translate(-50%, -50%) translateZ(${z}px) rotate(${tilt}deg)`;
+          el.classList.remove('bouncy');
         });
       }
 
       updateQuestUI();
       updateTimerUI();
-      // If the quest was already done earlier today, items are already on the floor.
+      // If the quest was already done earlier today, the room is already empty.
       if (questDone) {
         // Wait one frame so the initial item positions are applied first,
-        // then snap them down (no animation since this is a "remember" state).
-        requestAnimationFrame(() => dropItemsToFloor(false));
+        // then snap them out of view (no animation since this is a "remember" state).
+        requestAnimationFrame(() => emptyTheRoom(false));
       } else if (quest && !questFailed) {
         // Start the 10-second quest timer (only if not already attempted today)
         setTimeout(startQuestTimer, 600);
@@ -1116,6 +1389,11 @@
         if (item.hidden) {
           btn.classList.add('hidden-passage');
           if (foundSecrets.includes(item.secretId)) btn.classList.add('found');
+        }
+        // 🧹 If today's quest is already done, this item starts hidden
+        // (the bed in the bedroom is the only exception — needed for sleep).
+        if (questDone && !(roomId === 'bedroom' && item.emoji === '🛏️')) {
+          btn.style.display = 'none';
         }
 
         const sprite = document.createElement('span');
@@ -1163,6 +1441,11 @@
           // Special case: clicking the LIGHT SWITCH toggles room lighting!
           if (item.emoji === '🔘') {
             stage.classList.toggle('lights-off');
+          }
+          // Special case: clicking the FRIDGE opens storage modal
+          if (item.emoji === '🗄️' || item.emoji === '❄️') {
+            openFridgeStorage();
+            return;
           }
           clicks++;
           counterEl.textContent = clicks;
@@ -1271,6 +1554,7 @@
         // (otherwise we'd accidentally walk through hidden passages, etc.)
         const skipAutoTrigger = walkingToBed;
         builtItems.forEach(({ el, item }) => {
+          if (el.style.display === 'none') return;   // skip items emptied after quest
           const ix = parseFloat(el.style.left);
           const iy = parseFloat(el.style.top);
           const d  = Math.hypot(ix - charX, iy - charY);
@@ -1337,14 +1621,30 @@
 
       function move(dir) {
         const step = 5;
-        if (dir === 'left')  charX = Math.max(5,  charX - step);
-        if (dir === 'right') charX = Math.min(95, charX + step);
-        if (dir === 'up')    charY = Math.max(6,  charY - step);   // can now reach the stars at the top!
-        if (dir === 'down')  charY = Math.min(95, charY + step);
+        let newX = charX, newY = charY;
+        if (dir === 'left')  newX = Math.max(5,  charX - step);
+        if (dir === 'right') newX = Math.min(95, charX + step);
+        if (dir === 'up')    newY = Math.max(6,  charY - step);
+        if (dir === 'down')  newY = Math.min(95, charY + step);
+        // 🪑 Don't walk through furniture!
+        if (collidesWithFurniture(newX, newY)) {
+          // Still update facing so the avatar visibly turns toward the wall
+          setFacing(dir);
+          startWalk();
+          stopWalkSoon();
+          if (typeof showOof === 'function') showOof();
+          return;
+        }
+        charX = newX;
+        charY = newY;
         setFacing(dir);
         startWalk();
         stopWalkSoon();
         placeCharacter();
+      }
+      function collidesWithFurniture(x, y) {
+        const list = loadDecor();
+        return list.some(d => Math.hypot(d.x - x, d.y - y) < 7);
       }
 
       // Keyboard controls
@@ -1392,6 +1692,350 @@
         requestAnimationFrame(tilt);
       }
       tilt();
+
+      // === 🪑 Decorate the room with furniture and kitchen items from your shop! === //
+      // The full catalogs (mirrors town.html SHOP_CATEGORIES).
+      const FURNITURE_CATALOG = [
+        ['chair','🪑','Chair'], ['sofa','🛋️','Sofa'], ['bed','🛏️','Bed'], ['door','🚪','Door'],
+        ['window','🪟','Window'], ['mirror','🪞','Mirror'], ['clock','🕰️','Clock'], ['alarm','⏰','Alarm'],
+        ['bathtub','🛁','Bathtub'], ['toilet','🚽','Toilet'], ['shower','🚿','Shower'],
+        ['lamp','🪔','Lamp'], ['lightbulb','💡','Light Bulb'], ['flashlight','🔦','Flashlight'],
+        ['candle','🕯️','Candle'], ['painting','🖼️','Painting'], ['plant','🪴','Plant'],
+        ['ladder','🪜','Ladder'], ['broom','🧹','Broom'], ['basket','🧺','Basket'],
+        ['bucket','🪣','Bucket'], ['sponge','🧽','Sponge'], ['soap','🧴','Soap'],
+        ['toothbrush','🪥','Toothbrush'], ['razor','🪒','Razor'], ['tp','🧻','TP'],
+        ['box','📦','Box'], ['bell','🛎️','Bell'], ['sign','🪧','Sign'],
+        ['discoball','🪩','Disco Ball'], ['pinata','🪅','Pinata'], ['tv','📺','TV'],
+        ['radio','📻','Radio'], ['phone','☎️','Phone'], ['laptop','💻','Laptop'],
+        ['computer','🖥️','Computer'], ['keyboard','⌨️','Keyboard'], ['cmouse','🖱️','Mouse'],
+        ['printer','🖨️','Printer'], ['camera','📷','Camera'], ['camcorder','📹','Camcorder'],
+        ['mic','🎤','Mic'], ['headphones','🎧','Headphones'], ['gamepad','🎮','Gamepad'],
+        ['joystick','🕹️','Joystick'], ['cd','💿','CD'], ['cart','🛒','Cart'],
+        ['feather','🪶','Feather'], ['mousetrap','🪤','Mouse Trap'], ['elevator','🛗','Elevator'],
+      ];
+      const KITCHEN_CATALOG = [
+        ['fridge','🗄️','Fridge'], ['fryingpan','🍳','Frying Pan'], ['pot','🥘','Pot'],
+        ['fondue','🫕','Fondue'], ['knife','🔪','Knife'], ['cutlery','🍴','Cutlery'],
+        ['plate','🍽️','Plate'], ['spoon','🥄','Spoon'], ['chopsticks','🥢','Chopsticks'],
+        ['teapot','🍵','Teapot'], ['coffee','☕','Coffee Cup'], ['cup','🥤','Cup'],
+        ['ice','🧊','Ice'], ['salt','🧂','Salt'], ['cannedfood','🥫','Canned Food'],
+        ['takeout','🥡','Takeout Box'],
+      ];
+
+      const decorBtn   = document.getElementById('decorateBtn');
+      const decorPanel = document.getElementById('decoratePanel');
+      const decorGrid  = document.getElementById('decorateGrid');
+      const decHint    = document.getElementById('decHint');
+      const decClose   = document.getElementById('decClose');
+      const decClearAll = document.getElementById('decClearAll');
+      const decorKey   = `xiya_decor_${roomId}`;
+      let decorMode    = false;
+      let pickedPiece  = null;     // currently selected furniture {emoji, name}
+
+      function loadDecor() {
+        try {
+          const a = JSON.parse(localStorage.getItem(decorKey) || '[]');
+          return Array.isArray(a) ? a : [];
+        } catch (e) { return []; }
+      }
+      function saveDecor(list) {
+        localStorage.setItem(decorKey, JSON.stringify(list));
+      }
+      function renderPlacedDecorations() {
+        // Remove any existing placed elements
+        stage.querySelectorAll('.placed').forEach(el => el.remove());
+        const list = loadDecor();
+        list.forEach((d, idx) => {
+          const el = document.createElement('div');
+          el.className = 'placed';
+          el.textContent = d.emoji;
+          el.style.left = d.x + '%';
+          el.style.top  = d.y + '%';
+          el.title = decorMode ? ('Click to remove ' + d.name) : ('Click to use ' + d.name);
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (decorMode) {
+              // Decorate panel is open → click removes
+              const next = loadDecor();
+              next.splice(idx, 1);
+              saveDecor(next);
+              renderPlacedDecorations();
+            } else {
+              // Normal mode → click uses the furniture!
+              useFurniture(d);
+            }
+          });
+          stage.appendChild(el);
+        });
+      }
+      renderPlacedDecorations();
+
+      function ownedFurnitureCatalog() {
+        const owned = [];
+        FURNITURE_CATALOG.forEach(([id, e, n]) => {
+          if (Number(localStorage.getItem(`xiya_shop_furniture_${id}`) || 0) > 0) owned.push([id, e, n]);
+        });
+        KITCHEN_CATALOG.forEach(([id, e, n]) => {
+          if (Number(localStorage.getItem(`xiya_shop_kitchen_${id}`) || 0) > 0) owned.push([id, e, n]);
+        });
+        return owned;
+      }
+
+      // Build emoji → id map for old saved items (which only stored emoji)
+      const EMOJI_TO_ID = {};
+      [...FURNITURE_CATALOG, ...KITCHEN_CATALOG].forEach(([id, emoji]) => { EMOJI_TO_ID[emoji] = id; });
+      EMOJI_TO_ID['❄️'] = 'fridge';   // legacy: old fridge emoji still maps to fridge action
+
+      // What each piece of furniture says/does when used
+      const FURNITURE_ACTIONS = {
+        chair:      ['Cozy! 🪑', 'So comfy!', 'Rest a bit!'],
+        sofa:       ['Soooo soft! 🛋️', 'Cushiony!', 'Cozy nap spot!'],
+        bed:        '__sleep__',     // special: triggers sleep
+        door:       ['*creak* Door opens!', 'Knock knock!'],
+        window:     ['Pretty view! ✨', 'Sunshine!'],
+        mirror:     ['Looking pretty! ✨', 'Hi me!'],
+        clock:      ['Tick tock! ⏰', 'Time flies!'],
+        alarm:      ['BEEP BEEP! ⏰', 'Wake up!'],
+        bathtub:    ['Splish splash! 🛁', 'Bubble bath!'],
+        toilet:     ['🚽 *flush!*'],
+        shower:     ['🚿 So fresh!'],
+        lamp:       ['*click* Lights on! ✨'],
+        lightbulb:  ['*click* Glow!'],
+        flashlight: ['*click* Beam of light!'],
+        candle:     ['🕯️ Flicker flicker'],
+        painting:   ['Beautiful art! 🎨'],
+        plant:      ['Hi plant! 🌱'],
+        ladder:     ['Climbing up! 🪜'],
+        broom:      ['Sweep sweep! 🧹'],
+        basket:     ['*peek* Empty!'],
+        bucket:     ['Splash! 💧'],
+        sponge:     ['Squeaky clean!'],
+        soap:       ['Bubbles! 🫧'],
+        toothbrush: ['Brushing! ✨'],
+        razor:      ['Snip snip!'],
+        tp:         ['Roll roll!'],
+        box:        ['*peek* Empty!'],
+        bell:       ['🛎️ DING DING!'],
+        sign:       ['Welcome!'],
+        discoball:  ['🪩 🎶 Disco party! 🎶'],
+        pinata:     ['🪅 Surprise! 🎉'],
+        tv:         ['📺 Cartoons time!', '📺 Sports show!', '📺 Music videos!'],
+        radio:      ['🎵 Tune time!'],
+        phone:      ['📞 Ring ring!', '📞 Hi friend!'],
+        laptop:     ['💻 Click click!'],
+        computer:   ['💻 Beep boop!'],
+        keyboard:   ['⌨️ Tap tap tap!'],
+        cmouse:     ['🖱️ Click!'],
+        printer:    ['🖨️ *whirr*'],
+        camera:     ['📷 SNAP!'],
+        camcorder:  ['📹 Recording!'],
+        mic:        ['🎤 La la laaa!'],
+        headphones: ['🎶 So loud!'],
+        gamepad:    ['🎮 Win!'],
+        joystick:   ['🕹️ Game on!'],
+        cd:         ['💿 Spin!'],
+        cart:       ['🛒 Cart wheels!'],
+        feather:    ['Tickle tickle!'],
+        mousetrap:  ['*snap!* Got nothing!'],
+        elevator:   ['🛗 Going up!'],
+        // Kitchen
+        fridge:     ['❄️ *opens* Yum, snacks!', '*opens* Cold inside!'],
+        fryingpan:  ['🍳 Sizzle sizzle!'],
+        pot:        ['🥘 Yummy stew!'],
+        fondue:     ['🫕 Cheese fondue!'],
+        knife:      ['🔪 Chop chop!'],
+        cutlery:    ['🍴 Eating time!'],
+        plate:      ['🍽️ Yum!'],
+        spoon:      ['🥄 Stir stir!'],
+        chopsticks: ['🥢 Pick up!'],
+        teapot:     ['🍵 Sip sip!'],
+        coffee:     ['☕ Mmm!'],
+        cup:        ['🥤 Slurp!'],
+        ice:        ['🧊 Brrr cold!'],
+        salt:       ['🧂 Sprinkle!'],
+        cannedfood: ['🥫 Open it up!'],
+        takeout:    ['🥡 Yum yum!'],
+      };
+
+      function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+      function showFurnSpeech(d, text) {
+        const bubble = document.createElement('div');
+        bubble.className = 'furn-speech';
+        bubble.textContent = text;
+        bubble.style.left = d.x + '%';
+        bubble.style.top = (d.y - 4) + '%';
+        stage.appendChild(bubble);
+        setTimeout(() => bubble.remove(), 2400);
+      }
+
+      function useFurniture(d) {
+        const id = d.id || EMOJI_TO_ID[d.emoji];
+        // 🗄️ Fridge: opens the storage modal
+        if (id === 'fridge') { openFridgeStorage(); return; }
+        const action = FURNITURE_ACTIONS[id];
+        if (action === '__sleep__') {
+          if (window.XiyaDayNight && window.XiyaDayNight.startSleep) window.XiyaDayNight.startSleep();
+          return;
+        }
+        const msg = Array.isArray(action) ? pickRandom(action) : (action || `${d.emoji} ${d.name}!`);
+        showFurnSpeech(d, msg);
+      }
+
+      // === 🗄️ Fridge storage: move treats between backpack and fridge === //
+      const FRIDGE_ITEMS = [
+        { id:'cookies',    emoji:'🍪',  name:'Cookies',   bpKey:'xiya_bakery_cookies' },
+        { id:'bread',      emoji:'🍞',  name:'Bread',     bpKey:'xiya_bakery_bread' },
+        { id:'croissant',  emoji:'🥐',  name:'Croissant', bpKey:'xiya_bakery_croissant' },
+        { id:'cake',       emoji:'🎂',  name:'Cake',      bpKey:'xiya_bakery_cake' },
+        { id:'cupcakes',   emoji:'🧁',  name:'Cupcakes',  bpKey:'xiya_bakery_cupcakes' },
+        { id:'icecream',   emoji:'🍦',  name:'Ice cream', bpKey:'xiya_icecreams_eaten' },
+      ];
+      const BACKPACK_MAX = 5;
+      function loadFridge() {
+        try { const f = JSON.parse(localStorage.getItem('xiya_fridge') || '{}'); return (f && typeof f === 'object') ? f : {}; }
+        catch (e) { return {}; }
+      }
+      function saveFridgeStore(f) { localStorage.setItem('xiya_fridge', JSON.stringify(f)); }
+
+      const fridgeModal = document.getElementById('fridgeModal');
+      const frList     = document.getElementById('frList');
+      const frClose    = document.getElementById('frClose');
+
+      function renderFridge() {
+        const fridge = loadFridge();
+        frList.innerHTML = '';
+        FRIDGE_ITEMS.forEach(item => {
+          const inBackpack = Number(localStorage.getItem(item.bpKey) || 0);
+          const inFridge   = Number(fridge[item.id] || 0);
+          const row = document.createElement('div');
+          row.className = 'fr-row';
+          row.innerHTML = `
+            <div class="fr-side">
+              <span class="count">${inBackpack}</span>
+              <span class="label">🎒 Backpack</span>
+            </div>
+            <div class="fr-mid">
+              <span class="emoji">${item.emoji}</span>
+              <span class="name">${item.name}</span>
+              <div class="fr-arrows">
+                <button class="fr-arrow to-fridge" type="button" title="Put in fridge" ${inBackpack === 0 ? 'disabled' : ''}>→</button>
+                <button class="fr-arrow to-bp" type="button" title="Take from fridge" ${inFridge === 0 || inBackpack >= BACKPACK_MAX ? 'disabled' : ''}>←</button>
+              </div>
+            </div>
+            <div class="fr-side">
+              <span class="count">${inFridge}</span>
+              <span class="label">🗄️ Fridge</span>
+            </div>
+          `;
+          // Wire transfer buttons
+          row.querySelector('.to-fridge').addEventListener('click', () => {
+            const bp = Number(localStorage.getItem(item.bpKey) || 0);
+            if (bp <= 0) return;
+            localStorage.setItem(item.bpKey, String(bp - 1));
+            const f = loadFridge();
+            f[item.id] = (f[item.id] || 0) + 1;
+            saveFridgeStore(f);
+            renderFridge();
+          });
+          row.querySelector('.to-bp').addEventListener('click', () => {
+            const f = loadFridge();
+            const fr = Number(f[item.id] || 0);
+            const bp = Number(localStorage.getItem(item.bpKey) || 0);
+            if (fr <= 0 || bp >= BACKPACK_MAX) return;
+            f[item.id] = fr - 1;
+            saveFridgeStore(f);
+            localStorage.setItem(item.bpKey, String(bp + 1));
+            renderFridge();
+          });
+          frList.appendChild(row);
+        });
+      }
+      function openFridgeStorage() {
+        renderFridge();
+        fridgeModal.classList.add('open');
+      }
+      function closeFridge() { fridgeModal.classList.remove('open'); }
+      frClose.addEventListener('click', closeFridge);
+      fridgeModal.addEventListener('click', (e) => { if (e.target === fridgeModal) closeFridge(); });
+
+      // "oof!" bubble when bumping (debounced so it doesn't spam)
+      let lastOofAt = 0;
+      function showOof() {
+        const now = Date.now();
+        if (now - lastOofAt < 600) return;     // limit to once per 600ms
+        lastOofAt = now;
+        const oof = document.createElement('div');
+        oof.className = 'oof-bubble';
+        oof.textContent = 'oof!';
+        oof.style.left = charX + '%';
+        oof.style.top  = charY + '%';
+        stage.appendChild(oof);
+        setTimeout(() => oof.remove(), 1100);
+      }
+
+      function renderDecoratePicker() {
+        const owned = ownedFurnitureCatalog();
+        decorGrid.innerHTML = '';
+        if (owned.length === 0) {
+          decorGrid.innerHTML = `<p class="decorate-empty">You don't own any furniture yet! Go to the 🛍️ Shop in town to buy some.</p>`;
+          return;
+        }
+        owned.forEach(([id, emoji, name]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dec-pick' + (pickedPiece && pickedPiece.id === id ? ' active' : '');
+          btn.textContent = emoji;
+          btn.title = name;
+          btn.addEventListener('click', () => {
+            pickedPiece = { id, emoji, name };
+            decHint.textContent = `Click on the floor to place a ${emoji} ${name}!`;
+            renderDecoratePicker();
+          });
+          decorGrid.appendChild(btn);
+        });
+      }
+
+      function enterDecorateMode() {
+        decorMode = true;
+        decorPanel.classList.add('open');
+        stage.classList.add('decorate-mode');
+        renderDecoratePicker();
+      }
+      function exitDecorateMode() {
+        decorMode = false;
+        pickedPiece = null;
+        decorPanel.classList.remove('open');
+        stage.classList.remove('decorate-mode');
+      }
+
+      decorBtn.addEventListener('click', () => {
+        if (decorMode) exitDecorateMode(); else enterDecorateMode();
+      });
+      decClose.addEventListener('click', exitDecorateMode);
+      decClearAll.addEventListener('click', () => {
+        saveDecor([]);
+        renderPlacedDecorations();
+      });
+
+      // Click on the floor while in decorate mode → place the picked piece
+      stage.addEventListener('click', (e) => {
+        if (!decorMode || !pickedPiece) return;
+        // Compute click position as % of stage
+        const rect = stage.getBoundingClientRect();
+        const xPct = ((e.clientX - rect.left) / rect.width)  * 100;
+        const yPct = ((e.clientY - rect.top)  / rect.height) * 100;
+        // Don't allow placement on the back wall (top 30%)
+        if (yPct < 30) {
+          decHint.textContent = '🚫 Can\'t place on the wall! Click lower (on the floor).';
+          return;
+        }
+        const list = loadDecor();
+        list.push({ id: pickedPiece.id, emoji: pickedPiece.emoji, name: pickedPiece.name, x: xPct, y: yPct });
+        saveDecor(list);
+        renderPlacedDecorations();
+        decHint.textContent = `Placed ${pickedPiece.emoji} ${pickedPiece.name}! Pick another or click Done.`;
+      });
 
       // === Night-time door auto-lock + bedroom bed glow === //
       // Find the bed (only present in the bedroom)

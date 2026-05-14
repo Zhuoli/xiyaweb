@@ -76,7 +76,7 @@
       display: inline-block;
       position: relative;
     }
-    /* 🎒 Tiny backpack on the home-page avatar chip */
+    /* 🎒 Tiny decorative backpack on the home-page avatar chip (not clickable) */
     .avatar-chip .emoji::after {
       content: '🎒';
       position: absolute;
@@ -84,7 +84,7 @@
       right: -8px;
       font-size: 0.7rem;
       transform: rotate(-12deg);
-      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+      filter: hue-rotate(var(--bp-hue, 0deg)) drop-shadow(0 1px 2px rgba(0,0,0,0.4));
       pointer-events: none;
     }
     .avatar-chip .emoji img {
@@ -365,6 +365,159 @@
     .friend-card.user-friend .remove-friend:hover {
       background: #ffe4f1;
     }
+    /* 🔴 Red dot when a friend has new unread messages */
+    .friend-card.user-friend.has-unread::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #ff3344;
+      border: 2px solid #fff;
+      box-shadow: 0 0 8px rgba(255,51,68,0.7);
+      animation: friendUnreadPulse 1.4s ease-in-out infinite;
+      z-index: 5;
+    }
+    @keyframes friendUnreadPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.3); }
+    }
+    .friend-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .friend-action {
+      flex: 1;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 2px solid #ff7dbd;
+      background: #fff;
+      color: #c43d85;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .friend-action:hover { background: #ffe4f1; }
+
+    /* === Chat popup === */
+    .chat-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(40,20,60,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .chat-modal.open { display: flex; }
+    .chat-card {
+      background: #fff;
+      border: 4px solid #ff7dbd;
+      border-radius: 22px;
+      padding: 16px 18px;
+      width: min(90%, 380px);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.3);
+    }
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed #ffc6e2;
+    }
+    .chat-header h3 {
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 1.2rem;
+    }
+    .chat-close {
+      background: none;
+      border: 2px solid #ff7dbd;
+      color: #c43d85;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 0;
+    }
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 320px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-empty {
+      text-align: center;
+      color: #888;
+      font-style: italic;
+      padding: 20px 0;
+    }
+    .chat-msg {
+      max-width: 75%;
+      padding: 8px 12px;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      word-wrap: break-word;
+    }
+    .chat-msg.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-msg.them {
+      align-self: flex-start;
+      background: #f0f0f0;
+      color: #333;
+      border-bottom-left-radius: 4px;
+    }
+    .chat-msg.typing {
+      align-self: flex-start;
+      background: #f0f0f0;
+      color: #888;
+      font-style: italic;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chat-input {
+      flex: 1;
+      padding: 9px 14px;
+      border: 2px solid #ff7dbd;
+      border-radius: 999px;
+      font-family: 'Comic Neue', cursive;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .chat-input:focus { border-color: #c43d85; }
+    .chat-send {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #ff8ac8 0%, #ffb347 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      cursor: pointer;
+    }
 
     /* === Add Friend Modal === */
     .modal-backdrop {
@@ -630,6 +783,21 @@
     </div>
   </section>
 
+  <!-- 💬 Chat with a friend -->
+  <div class="chat-modal" id="chatModal" role="dialog" aria-modal="true">
+    <div class="chat-card">
+      <div class="chat-header">
+        <h3 id="chatHeader">💬 Friend</h3>
+        <button class="chat-close" type="button" id="chatCloseBtn" aria-label="Close chat">✕</button>
+      </div>
+      <div class="chat-body" id="chatBody"></div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chatInput" type="text" maxlength="120" placeholder="Type a message..." autocomplete="off">
+        <button class="chat-send" type="button" id="chatSendBtn">Send</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Add Friend Popup -->
   <div class="modal-backdrop" id="friendModal" role="dialog" aria-modal="true" aria-labelledby="friendModalTitle">
     <div class="modal-card">
@@ -799,21 +967,148 @@
       const friends = loadFriends();
       for (const code of friends) {
         const card = document.createElement('div');
-        card.className = 'friend-card user-friend';
+        card.className = 'friend-card user-friend' + (hasUnreadFrom(code) ? ' has-unread' : '');
         card.innerHTML = `
           <button class="remove-friend" type="button" title="Remove friend" aria-label="Remove friend">&times;</button>
           <span class="friend-emoji">${emojiForCode(code)}</span>
           <div class="friend-name">${code}</div>
+          <div class="friend-actions">
+            <button class="friend-action msg-btn" type="button">💬 Message</button>
+            <a class="friend-action visit-btn" href="friend.html?code=${encodeURIComponent(code)}">🏠 Visit</a>
+          </div>
         `;
         card.querySelector('.remove-friend').addEventListener('click', () => {
           const next = loadFriends().filter(c => c !== code);
           saveFriends(next);
           renderFriends();
         });
+        card.querySelector('.msg-btn').addEventListener('click', () => openChat(code));
         friendsGrid.appendChild(card);
       }
     }
     renderFriends();
+
+    // === Chat with a friend === //
+    const chatModal    = document.getElementById('chatModal');
+    const chatBody     = document.getElementById('chatBody');
+    const chatHeader   = document.getElementById('chatHeader');
+    const chatInput    = document.getElementById('chatInput');
+    const chatSendBtn  = document.getElementById('chatSendBtn');
+    const chatCloseBtn = document.getElementById('chatCloseBtn');
+    let chatCode = null;
+
+    const FRIEND_REPLIES = [
+      'Hi! 💗',
+      "Hey, what's up?",
+      'I missed you!',
+      "Cool! Tell me more!",
+      'Did you sleep well?',
+      'Want to hang out?',
+      "I'm at the bakery 🥐",
+      'Have you played the piano lately?',
+      'I just finished a quest! 🎯',
+      "I'm watching the circus 🎪",
+      'How many tickets do you have?',
+      "I love your avatar!",
+      'Talk later!',
+      "I'm hopping around the garden 🐰",
+      "Don't forget to feed the bunny!",
+    ];
+
+    function chatKey(code) { return `xiya_chat_${code}`; }
+    function chatSeenKey(code) { return `xiya_chat_seen_${code}`; }
+    function loadChat(code) {
+      try {
+        const a = JSON.parse(localStorage.getItem(chatKey(code)) || '[]');
+        return Array.isArray(a) ? a : [];
+      } catch (e) { return []; }
+    }
+    function saveChat(code, msgs) {
+      localStorage.setItem(chatKey(code), JSON.stringify(msgs.slice(-50))); // keep last 50
+    }
+    function markChatSeen(code) {
+      localStorage.setItem(chatSeenKey(code), String(Date.now()));
+    }
+    function hasUnreadFrom(code) {
+      const msgs = loadChat(code);
+      if (msgs.length === 0) return false;
+      const lastSeen = Number(localStorage.getItem(chatSeenKey(code)) || 0);
+      // Find the most recent "them" message and check if it's newer than lastSeen
+      for (let i = msgs.length - 1; i >= 0; i--) {
+        if (msgs[i].from === 'them') return msgs[i].ts > lastSeen;
+      }
+      return false;
+    }
+
+    function renderChat(code) {
+      const msgs = loadChat(code);
+      chatBody.innerHTML = '';
+      if (msgs.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'chat-empty';
+        empty.textContent = `Say hi to ${code}! Type a message below.`;
+        chatBody.appendChild(empty);
+        return;
+      }
+      msgs.forEach(m => {
+        const el = document.createElement('div');
+        el.className = 'chat-msg ' + (m.from === 'me' ? 'me' : 'them');
+        el.textContent = m.text;
+        chatBody.appendChild(el);
+      });
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function openChat(code) {
+      chatCode = code;
+      chatHeader.textContent = `💬 ${code}`;
+      renderChat(code);
+      // Mark all current messages from this friend as read → red dot disappears
+      markChatSeen(code);
+      renderFriends();
+      chatModal.classList.add('open');
+      setTimeout(() => chatInput.focus(), 100);
+    }
+    function closeChat() { chatModal.classList.remove('open'); chatCode = null; }
+
+    function sendChat() {
+      if (!chatCode) return;
+      const code = chatCode;       // capture in case the user closes the chat before reply arrives
+      const text = chatInput.value.trim();
+      if (!text) return;
+      const msgs = loadChat(code);
+      msgs.push({ from: 'me', text, ts: Date.now() });
+      saveChat(code, msgs);
+      chatInput.value = '';
+      renderChat(code);
+      // Friend "auto-reply" after a short delay
+      const typing = document.createElement('div');
+      typing.className = 'chat-msg typing';
+      typing.textContent = `${code} is typing...`;
+      chatBody.appendChild(typing);
+      chatBody.scrollTop = chatBody.scrollHeight;
+      const delay = 900 + Math.random() * 1500;
+      setTimeout(() => {
+        const reply = FRIEND_REPLIES[Math.floor(Math.random() * FRIEND_REPLIES.length)];
+        const cur = loadChat(code);
+        cur.push({ from: 'them', text: reply, ts: Date.now() });
+        saveChat(code, cur);
+        // If chat with THIS friend is still open, the player is reading → mark seen
+        if (chatModal.classList.contains('open') && chatCode === code) {
+          markChatSeen(code);
+          renderChat(code);
+        }
+        // Always refresh friend cards so the red dot appears (or stays cleared)
+        renderFriends();
+      }, delay);
+    }
+    chatSendBtn.addEventListener('click', sendChat);
+    chatCloseBtn.addEventListener('click', closeChat);
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
+      if (e.key === 'Escape') closeChat();
+    });
+    chatModal.addEventListener('click', (e) => { if (e.target === chatModal) closeChat(); });
 
     // === Add Friend Popup ===
     const friendModal     = document.getElementById('friendModal');

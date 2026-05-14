@@ -353,7 +353,7 @@
       right: 4px;
       font-size: 0.7rem;
       transform: rotate(-12deg);
-      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5));
+      filter: hue-rotate(var(--bp-hue, 0deg)) drop-shadow(0 1px 1px rgba(0,0,0,0.5));
       z-index: 2;
       width: auto; height: auto;
       background: none;
@@ -433,11 +433,280 @@
       border: 3px solid #c43d85;
     }
 
+    /* === ✨ Act announcer banner (zooms in before each act) === */
+    .act-announcer {
+      position: absolute;
+      top: 38%; left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      z-index: 8;
+      pointer-events: none;
+      font-family: 'Bubblegum Sans', cursive;
+      text-align: center;
+      width: 90%;
+      transition: transform 0.5s cubic-bezier(0.22, 1.6, 0.36, 1);
+    }
+    .act-announcer.show { transform: translate(-50%, -50%) scale(1); }
+    .act-announcer .ann-pre {
+      font-size: 0.9rem;
+      color: #ffd97d;
+      letter-spacing: 0.15em;
+      text-shadow: 0 0 12px rgba(255,217,125,0.8);
+      animation: annShimmer 0.6s linear;
+    }
+    .act-announcer .ann-title {
+      font-size: 1.8rem;
+      color: #fff;
+      text-shadow:
+        0 0 10px #ff5c9e,
+        0 0 24px rgba(255,138,200,0.8),
+        0 2px 0 #7a2855;
+      margin-top: 4px;
+      animation: annPulse 0.6s ease-in-out 2;
+    }
+    @keyframes annShimmer { 0%,100% { opacity:1; } 50% { opacity: 0.5; } }
+    @keyframes annPulse   { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    /* === 👏 Clap bar + applause meter === */
+    .clap-bar {
+      max-width: 760px;
+      margin: 12px auto 0;
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff8d6 0%, #ffe79c 100%);
+      border: 3px solid #ffd97d;
+      display: none;
+      gap: 14px;
+      align-items: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+    }
+    .clap-bar.show { display: flex; }
+    .clap-btn {
+      flex: 0 0 auto;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #ff5c9e 0%, #ffb347 100%);
+      color: #fff;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255,90,160,0.5);
+      transition: transform 0.08s;
+      user-select: none;
+      min-width: 130px;
+    }
+    .clap-btn:active, .clap-btn.smack { transform: scale(0.92); }
+    .clap-meter-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .clap-meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 0.95rem;
+    }
+    .clap-meter {
+      height: 18px;
+      background: rgba(255,255,255,0.7);
+      border: 2px solid #c43d85;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .clap-meter-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #67d180 0%, #ffd97d 50%, #ff5c9e 90%);
+      transition: width 0.18s ease-out;
+      border-radius: 999px;
+    }
+    .clap-meter-glow {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 16px;
+      background: rgba(255,255,255,0.85);
+      filter: blur(4px);
+      transition: left 0.18s ease-out;
+      opacity: 0;
+    }
+    .clap-meter.full .clap-meter-glow { opacity: 1; animation: meterPulse 0.5s linear infinite; }
+    @keyframes meterPulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+    /* Floating "+1" when player claps */
+    .clap-pop {
+      position: absolute;
+      pointer-events: none;
+      font-family: 'Bubblegum Sans', cursive;
+      color: #c43d85;
+      font-size: 1.1rem;
+      animation: clapPop 0.7s ease-out forwards;
+    }
+    @keyframes clapPop {
+      0%   { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+      30%  { opacity: 1; }
+      100% { transform: translate(-50%, -40px) scale(1.2); opacity: 0; }
+    }
+
+    /* Gasps/oohs in the audience (different look from cheer) */
+    .gasp {
+      position: absolute;
+      bottom: 6px;
+      font-family: 'Bubblegum Sans', cursive;
+      background: rgba(20,5,30,0.85);
+      color: #ffd97d;
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 2px solid #ff5c9e;
+      font-size: 1rem;
+      animation: cheerFloat 2.4s ease-out forwards;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Audience gasp covers — dim flash for dramatic moments */
+    .stage-flash {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255,217,125,0.4), transparent 70%);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 6;
+    }
+    .stage-flash.flash { animation: flashIn 0.6s ease-out; }
+    @keyframes flashIn {
+      0% { opacity: 0; }
+      20% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* === New act animations === */
+    /* 💥 Human cannonball — fires from left across the stage */
+    .perf.cannonFly {
+      animation: pCannonFly 1.6s cubic-bezier(0.45, 0.06, 0.55, 0.95) infinite;
+    }
+    @keyframes pCannonFly {
+      0%   { left: 12%; bottom: 70px; transform: translate(-50%, 0) rotate(0); opacity: 0; }
+      8%   { opacity: 1; }
+      50%  { left: 50%; bottom: 200px; transform: translate(-50%, 0) rotate(720deg); }
+      92%  { left: 88%; bottom: 70px; transform: translate(-50%, 0) rotate(1440deg); opacity: 1; }
+      100% { left: 88%; bottom: 70px; transform: translate(-50%, 0) rotate(1440deg); opacity: 0; }
+    }
+    .prop.cannon {
+      position: absolute;
+      left: 8%; bottom: 60px;
+      transform: translateX(-50%) rotate(-20deg);
+      font-size: 3.2rem;
+      filter: drop-shadow(0 0 14px #ff5c9e);
+    }
+
+    /* 🥧 Pie throws — pies fly toward the clown */
+    .perf.pieFly1 { animation: pPieFly1 1.0s ease-in 0.2s infinite; }
+    .perf.pieFly2 { animation: pPieFly2 1.0s ease-in 0.7s infinite; }
+    @keyframes pPieFly1 {
+      0%   { left: 14%; bottom: 140px; opacity: 0; transform: translate(-50%, 0) rotate(0); }
+      10%  { opacity: 1; }
+      80%  { left: 48%; bottom: 100px; opacity: 1; transform: translate(-50%, 0) rotate(540deg); }
+      100% { left: 50%; bottom: 90px; opacity: 0; transform: translate(-50%, 0) rotate(720deg) scale(1.6); }
+    }
+    @keyframes pPieFly2 {
+      0%   { left: 86%; bottom: 140px; opacity: 0; transform: translate(-50%, 0) rotate(0); }
+      10%  { opacity: 1; }
+      80%  { left: 52%; bottom: 100px; opacity: 1; transform: translate(-50%, 0) rotate(-540deg); }
+      100% { left: 50%; bottom: 90px; opacity: 0; transform: translate(-50%, 0) rotate(-720deg) scale(1.6); }
+    }
+    .perf.poorClown { animation: pPoorClown 1.0s linear infinite; }
+    @keyframes pPoorClown {
+      0%, 60% { transform: translate(-50%, 0); }
+      70% { transform: translate(-50%, 6px) rotate(-6deg); }
+      85% { transform: translate(-50%, 6px) rotate(6deg); }
+      100% { transform: translate(-50%, 0); }
+    }
+
+    /* 🌪️ Plate spinner — plates wobble on poles */
+    .prop.plate {
+      animation: pPlate 0.5s ease-in-out infinite;
+    }
+    @keyframes pPlate {
+      0%,100% { transform: translate(-50%, 0) rotate(-12deg); }
+      50%     { transform: translate(-50%, -6px) rotate(12deg); }
+    }
+    .prop.pole {
+      position: absolute;
+      bottom: 60px;
+      width: 4px;
+      height: 80px;
+      background: linear-gradient(180deg, #c47 0%, #7a2855 100%);
+      transform: translateX(-50%);
+      border-radius: 2px;
+      left: var(--x, 50%);
+    }
+
+    /* 🐒 Monkey unicycle — rolls back and forth */
+    .perf.unicycle { animation: pUnicycle 4s linear infinite; }
+    @keyframes pUnicycle {
+      0%   { left: 18%; transform: translate(-50%, 0); }
+      25%  { transform: translate(-50%, -10px); }
+      50%  { left: 82%; transform: translate(-50%, 0); }
+      75%  { transform: translate(-50%, -10px); }
+      100% { left: 18%; transform: translate(-50%, 0); }
+    }
+    .prop.uniwheel {
+      position: absolute;
+      bottom: 50px;
+      font-size: 1.4rem;
+      animation: pSpin 0.5s linear infinite, uniRoll 4s linear infinite;
+      transform-origin: center;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    }
+    @keyframes uniRoll {
+      0%   { left: 18%; }
+      50%  { left: 82%; }
+      100% { left: 18%; }
+    }
+
+    /* === 🎀 Streamers for the finale === */
+    .streamer {
+      position: absolute;
+      top: -30px;
+      width: 6px;
+      height: 80px;
+      transform: rotate(var(--rot, 12deg));
+      border-radius: 4px;
+      animation: streamerFall var(--dur, 3.4s) linear forwards;
+      pointer-events: none;
+      box-shadow: 0 0 4px rgba(255,255,255,0.6);
+    }
+    @keyframes streamerFall {
+      0%   { top: -50px; opacity: 1; }
+      100% { top: 360px; opacity: 0.2; }
+    }
+
+    /* Ringmaster spotlight (single, bright, central) */
+    .ringmaster-light {
+      position: absolute;
+      top: -10px; left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 0 90px 280px 90px;
+      border-color: transparent transparent rgba(255,217,125,0.42) transparent;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .ringmaster-light.on { opacity: 1; }
+
     @media (max-width: 768px) {
       .top-bar { flex-direction: column; }
       .title-box h1 { font-size: 2rem; }
       .stage-show .perform-emoji { font-size: 4rem; }
       .seat { width: 42px; height: 46px; }
+      .act-announcer .ann-title { font-size: 1.4rem; }
+      .clap-btn { font-size: 1rem; padding: 10px 16px; min-width: 100px; }
     }
   </style>
 </head>
@@ -456,10 +725,30 @@
       <div class="stage-area" id="stageArea">
         <div class="spotlight left"  id="spotL"></div>
         <div class="spotlight right" id="spotR"></div>
+        <div class="ringmaster-light" id="ringLight"></div>
+        <div class="stage-flash" id="stageFlash"></div>
         <div class="stage-show" id="stageShow"></div>
+        <div class="act-announcer" id="actAnnouncer">
+          <div class="ann-pre" id="annPre">🎪 ANNOUNCING 🎪</div>
+          <div class="ann-title" id="annTitle"></div>
+        </div>
         <div class="stage-title" id="stageTitle">Get ready!</div>
       </div>
     </section>
+
+    <div class="clap-bar" id="clapBar">
+      <button type="button" class="clap-btn" id="clapBtn">👏 CLAP!</button>
+      <div class="clap-meter-wrap">
+        <div class="clap-meter-label">
+          <span id="clapLabel">Applause</span>
+          <span id="clapLevel">👂 Quiet</span>
+        </div>
+        <div class="clap-meter" id="clapMeter">
+          <div class="clap-meter-fill" id="clapFill"></div>
+          <div class="clap-meter-glow" id="clapGlow"></div>
+        </div>
+      </div>
+    </div>
 
     <section class="circus-seats">
       <p class="circus-stage-msg" id="seatsMsg">🪑 Click any empty seat to sit down!</p>
@@ -575,72 +864,137 @@
     // Each act builds an HTML scene inside the stage. Performers use --x and --y CSS variables for position.
     const acts = [
       {
-        title: '🎭 Welcome to the Circus!',
+        title: 'The Ringmaster!',
+        announce: 'PRESENTING…',
+        ringmaster: true,
         scene: `
-          <span class="perf bigger bounce" style="--x:50%;">🎪</span>
-          <span class="perf small float delay1" style="--x:20%; --y:160px;">✨</span>
-          <span class="perf small float delay2" style="--x:35%; --y:180px;">⭐</span>
-          <span class="perf small float delay3" style="--x:65%; --y:180px;">⭐</span>
-          <span class="perf small float" style="--x:80%; --y:160px;">✨</span>
+          <span class="perf bigger bounce" style="--x:50%;">🎩</span>
+          <span class="perf small float delay1" style="--x:24%; --y:160px;">✨</span>
+          <span class="perf small float delay2" style="--x:40%; --y:200px;">⭐</span>
+          <span class="perf small float delay3" style="--x:60%; --y:200px;">⭐</span>
+          <span class="perf small float" style="--x:76%; --y:160px;">✨</span>
+          <span class="perf small bounce delay1" style="--x:14%; --y:80px;">🎺</span>
+          <span class="perf small bounce delay2" style="--x:86%; --y:80px;">🎺</span>
         `,
-        spotlights: [{ left:'42%' }, { right:'42%' }]
+        spotlights: [{ left:'42%' }, { right:'42%' }],
+        fanfare: true
       },
       {
-        title: '🤹 The Amazing Juggler!',
+        title: 'The Amazing Juggler!',
+        announce: 'NOW INTRODUCING…',
         scene: `
           <span class="perf bounce"  style="--x:50%;">🤹</span>
-          <span class="perf small spin fast"        style="--x:36%; --y:160px;">⚽</span>
-          <span class="perf small spin fast delay1" style="--x:50%; --y:200px;">🏀</span>
-          <span class="perf small spin fast delay2" style="--x:64%; --y:160px;">⚾</span>
+          <span class="perf small spin fast"        style="--x:34%; --y:160px;">⚽</span>
+          <span class="perf small spin fast delay1" style="--x:42%; --y:210px;">🏀</span>
+          <span class="perf small spin fast delay2" style="--x:58%; --y:210px;">⚾</span>
+          <span class="perf small spin fast delay3" style="--x:66%; --y:160px;">🥎</span>
         `,
         spotlights: [{ left:'40%' }, { right:'40%' }]
       },
       {
-        title: '🦁 The Lion Through Fire!',
+        title: 'Monkey on a Unicycle!',
+        announce: 'GET READY FOR…',
+        scene: `
+          <span class="perf unicycle" style="--y:80px;">🐒</span>
+          <span class="prop uniwheel" style="--x:50%;">🛞</span>
+          <span class="perf small float delay1" style="--x:18%; --y:200px;">🍌</span>
+          <span class="perf small float delay2" style="--x:82%; --y:200px;">🍌</span>
+          <span class="perf small bounce delay2" style="--x:50%; --y:230px;">😂</span>
+        `,
+        spotlights: [{ left:'40%' }, { right:'40%' }]
+      },
+      {
+        title: 'The Lion Through FIRE!',
+        announce: '⚠️ DANGER! ⚠️',
         scene: `
           <span class="prop fire-ring" style="--x:50%; --y:80px;">🔥</span>
           <span class="prop"            style="--x:50%; --y:80px;">⭕</span>
           <span class="perf jumpArc"    style="--x:50%; --y:60px;">🦁</span>
           <span class="perf small bounce delay1" style="--x:15%;">🐻</span>
           <span class="perf small bounce delay2" style="--x:85%;">🦊</span>
+          <span class="perf small float delay3" style="--x:50%; --y:240px;">🔥</span>
         `,
-        spotlights: [{ left:'30%' }, { right:'30%' }]
+        spotlights: [{ left:'30%' }, { right:'30%' }],
+        drumroll: true,
+        gasps: true
       },
       {
-        title: '🐘 Elephant Balance Act!',
+        title: 'HUMAN CANNONBALL!',
+        announce: '💥 BOOM! 💥',
+        scene: `
+          <span class="prop cannon">💣</span>
+          <span class="perf cannonFly">🧑‍🚀</span>
+          <span class="perf small bounce delay1" style="--x:14%; --y:30px;">🤩</span>
+          <span class="perf small bounce delay2" style="--x:86%; --y:30px;">🤩</span>
+          <span class="perf small float delay2" style="--x:25%; --y:180px;">💨</span>
+          <span class="perf small float delay3" style="--x:75%; --y:180px;">💨</span>
+        `,
+        spotlights: [{ left:'10%' }, { right:'10%' }],
+        drumroll: true,
+        boom: true,
+        gasps: true
+      },
+      {
+        title: 'Elephant Balance Act!',
+        announce: 'WITNESS…',
         scene: `
           <span class="perf jumpArc"   style="--x:50%; --y:90px;">🐘</span>
           <span class="prop spin"      style="--x:50%; --y:60px; --size:2.6rem;">🥎</span>
           <span class="perf small swing delay1" style="--x:25%;">🤡</span>
           <span class="perf small swing delay2" style="--x:75%;">🤡</span>
+          <span class="perf small float delay3" style="--x:50%; --y:230px;">🎵</span>
         `,
         spotlights: [{ left:'42%' }, { right:'42%' }]
       },
       {
-        title: '🤡 The Silly Clown Parade!',
+        title: 'The Plate Spinner!',
+        announce: 'THE INCREDIBLE…',
         scene: `
-          <span class="perf walkRight"  style="--y:60px;">🤡</span>
-          <span class="perf walkLeft delay1" style="--y:60px;">🤡</span>
-          <span class="perf small float" style="--x:20%; --y:170px;">🎈</span>
-          <span class="perf small float delay1" style="--x:50%; --y:180px;">🎈</span>
-          <span class="perf small float delay2" style="--x:80%; --y:170px;">🎈</span>
-          <span class="perf small bounce" style="--x:50%; --y:140px;">🎶</span>
+          <div class="prop pole" style="--x:25%;"></div>
+          <div class="prop pole" style="--x:50%;"></div>
+          <div class="prop pole" style="--x:75%;"></div>
+          <span class="prop plate"          style="--x:25%; --y:140px;">🥏</span>
+          <span class="prop plate delay1"   style="--x:50%; --y:140px;">🥏</span>
+          <span class="prop plate delay2"   style="--x:75%; --y:140px;">🥏</span>
+          <span class="perf bounce"         style="--x:50%; --y:60px;">🤹</span>
+          <span class="perf small float delay2" style="--x:14%; --y:30px;">😮</span>
+          <span class="perf small float delay3" style="--x:86%; --y:30px;">😮</span>
         `,
-        spotlights: [{ left:'10%' }, { right:'10%' }]
+        spotlights: [{ left:'42%' }, { right:'42%' }]
       },
       {
-        title: '🐻 The Tightrope Walker!',
+        title: 'Pie-Throwing Clowns!',
+        announce: 'WATCH OUT FOR…',
+        scene: `
+          <span class="perf poorClown" style="--x:50%; --y:80px;">🤡</span>
+          <span class="perf small bounce" style="--x:14%; --y:60px;">🤡</span>
+          <span class="perf small bounce delay2" style="--x:86%; --y:60px;">🤡</span>
+          <span class="perf small pieFly1">🥧</span>
+          <span class="perf small pieFly2">🥧</span>
+          <span class="perf small float delay2" style="--x:50%; --y:220px;">🎈</span>
+          <span class="perf small float" style="--x:30%; --y:200px;">🎈</span>
+          <span class="perf small float delay1" style="--x:70%; --y:200px;">🎈</span>
+        `,
+        spotlights: [{ left:'42%' }, { right:'42%' }]
+      },
+      {
+        title: 'The Tightrope Walker!',
+        announce: 'HOLD YOUR BREATH FOR…',
         scene: `
           <div class="prop tightrope-line"></div>
           <span class="perf tightrope" style="--x:50%; --y:118px;">🐻</span>
           <span class="perf small float" style="--x:50%; --y:175px;">☂️</span>
           <span class="perf small bounce delay1" style="--x:15%;">🦊</span>
           <span class="perf small bounce delay2" style="--x:85%;">🐰</span>
+          <span class="perf small float delay3" style="--x:50%; --y:240px;">😰</span>
         `,
-        spotlights: [{ left:'42%' }, { right:'42%' }]
+        spotlights: [{ left:'42%' }, { right:'42%' }],
+        drumroll: true,
+        gasps: true
       },
       {
-        title: '🤸 The Acrobat Pyramid!',
+        title: 'The Acrobat Pyramid!',
+        announce: 'BEHOLD…',
         scene: `
           <span class="perf bounce delay1"  style="--x:30%; --y:60px;">🐱</span>
           <span class="perf bounce delay2"  style="--x:50%; --y:60px;">🦁</span>
@@ -648,47 +1002,43 @@
           <span class="perf bounce"         style="--x:40%; --y:140px;">🐻</span>
           <span class="perf bounce delay1"  style="--x:60%; --y:140px;">🦊</span>
           <span class="perf jumpArc bigger" style="--x:50%; --y:220px;">🤸</span>
+          <span class="perf small float delay1" style="--x:15%; --y:30px;">⭐</span>
+          <span class="perf small float delay3" style="--x:85%; --y:30px;">⭐</span>
         `,
         spotlights: [{ left:'42%' }, { right:'42%' }]
       },
       {
-        title: '🦄 The Magic Unicorn!',
+        title: 'The Magic Unicorn!',
+        announce: 'GAZE AT THE MAGICAL…',
         scene: `
           <span class="perf walkRight"  style="--y:60px;">🦄</span>
           <span class="perf small float"        style="--x:20%; --y:200px;">✨</span>
           <span class="perf small float delay1" style="--x:35%; --y:180px;">⭐</span>
-          <span class="perf small float delay2" style="--x:50%; --y:210px;">🌈</span>
+          <span class="perf small float delay2" style="--x:50%; --y:230px;">🌈</span>
           <span class="perf small float delay3" style="--x:65%; --y:180px;">⭐</span>
           <span class="perf small float"        style="--x:80%; --y:200px;">✨</span>
+          <span class="perf small bounce delay2" style="--x:50%; --y:30px;">💖</span>
         `,
         spotlights: [{ left:'12%' }, { right:'12%' }]
       },
       {
-        title: '🎈 The Balloon Parade!',
+        title: 'The GRAND FINALE!',
+        announce: '🎆 EVERYONE TOGETHER! 🎆',
         scene: `
-          <span class="perf small float"         style="--x:10%; --y:60px;">🎈</span>
-          <span class="perf small float delay1"  style="--x:25%; --y:80px;">🎈</span>
-          <span class="perf small float delay2"  style="--x:40%; --y:60px;">🎈</span>
-          <span class="perf small float delay3"  style="--x:55%; --y:80px;">🎈</span>
-          <span class="perf small float"         style="--x:70%; --y:60px;">🎈</span>
-          <span class="perf small float delay1"  style="--x:85%; --y:80px;">🎈</span>
-          <span class="perf swing"  style="--x:30%;">🐼</span>
-          <span class="perf swing reverse delay2" style="--x:70%;">🐰</span>
-        `,
-        spotlights: [{ left:'15%' }, { right:'15%' }]
-      },
-      {
-        title: '🎼 The GRAND FINALE!',
-        scene: `
-          <span class="perf bounce delay1"  style="--x:18%;">🦁</span>
-          <span class="perf bounce delay2"  style="--x:34%;">🐘</span>
-          <span class="perf swing delay3"   style="--x:50%;">🤹</span>
-          <span class="perf bounce"         style="--x:66%;">🐻</span>
-          <span class="perf swing delay1"   style="--x:82%;">🦄</span>
-          <span class="perf small spin fast" style="--x:50%; --y:200px;">🎉</span>
+          <span class="perf bounce delay1"  style="--x:14%;">🦁</span>
+          <span class="perf bounce delay2"  style="--x:28%;">🐘</span>
+          <span class="perf swing delay3"   style="--x:42%;">🤹</span>
+          <span class="perf bounce"         style="--x:50%; --y:140px;">🤸</span>
+          <span class="perf swing delay1"   style="--x:58%;">🤡</span>
+          <span class="perf bounce delay2"  style="--x:72%;">🐻</span>
+          <span class="perf swing delay1"   style="--x:86%;">🦄</span>
+          <span class="perf small spin fast" style="--x:50%; --y:220px;">🎉</span>
+          <span class="perf small float"        style="--x:18%; --y:240px;">🎈</span>
+          <span class="perf small float delay2" style="--x:82%; --y:240px;">🎈</span>
         `,
         spotlights: [{ left:'8%' }, { right:'8%' }],
-        finale: true
+        finale: true,
+        boom: true
       },
     ];
     let actIdx = 0;
@@ -699,21 +1049,62 @@
     let fireworkInterval = null;
     let fxInterval = null;
 
+    const announcer  = document.getElementById('actAnnouncer');
+    const annTitle   = document.getElementById('annTitle');
+    const annPre     = document.getElementById('annPre');
+    const stageFlash = document.getElementById('stageFlash');
+    const ringLight  = document.getElementById('ringLight');
+
+    function announceAct(act) {
+      annPre.textContent  = act.announce || '🎪 ANNOUNCING 🎪';
+      annTitle.textContent = act.title;
+      announcer.classList.remove('show');
+      void announcer.offsetWidth;
+      announcer.classList.add('show');
+      // Hide the banner just before the act becomes visible
+      setTimeout(() => announcer.classList.remove('show'), 1200);
+    }
+
+    function flashStage() {
+      stageFlash.classList.remove('flash');
+      void stageFlash.offsetWidth;
+      stageFlash.classList.add('flash');
+    }
+
     function setAct(act) {
-      stageTitle.textContent = act.title;
-      stageShow.innerHTML = act.scene;
-      stageShow.classList.remove('curtain-fade');
-      // Re-trigger the fade animation
-      void stageShow.offsetWidth;
-      stageShow.classList.add('curtain-fade');
-      // Move the spotlights
-      const spotL = document.getElementById('spotL');
-      const spotR = document.getElementById('spotR');
-      if (act.spotlights) {
-        const [l, r] = act.spotlights;
-        if (l && l.left)  { spotL.style.left = l.left;  spotL.style.right = ''; }
-        if (r && r.right) { spotR.style.right = r.right; spotR.style.left = ''; }
-      }
+      // 1. Show the announcer banner first (zooms in)
+      announceAct(act);
+      // 2. After 800ms (banner mostly settled), reveal the act behind it
+      setTimeout(() => {
+        stageTitle.textContent = act.title;
+        stageShow.innerHTML = act.scene;
+        stageShow.classList.remove('curtain-fade');
+        void stageShow.offsetWidth;
+        stageShow.classList.add('curtain-fade');
+        // Spotlights
+        const spotL = document.getElementById('spotL');
+        const spotR = document.getElementById('spotR');
+        if (act.spotlights) {
+          const [l, r] = act.spotlights;
+          if (l && l.left)  { spotL.style.left = l.left;  spotL.style.right = ''; }
+          if (r && r.right) { spotR.style.right = r.right; spotR.style.left = ''; }
+        }
+        // Ringmaster gets a dedicated bright central light
+        ringLight.classList.toggle('on', !!act.ringmaster);
+        // Sound effects tied to specific acts
+        if (act.drumroll) playDrumroll();
+        if (act.boom)     setTimeout(playBoom, 350);
+        if (act.fanfare)  playFanfare();
+        // Visual flash for high-drama moments
+        if (act.drumroll || act.boom || act.finale) {
+          setTimeout(flashStage, 600);
+        }
+        // Audience gasps for dramatic acts
+        if (act.gasps) {
+          setTimeout(spawnGasp, 200);
+          setTimeout(spawnGasp, 1500);
+        }
+      }, 800);
     }
 
     function spawnConfetti() {
@@ -749,7 +1140,8 @@
     }
 
     function spawnCheer() {
-      const cheers = ['Wow!', 'Bravo!', 'Yay!', 'Amazing!', 'So cool!', '👏👏👏', '🎉', '💗'];
+      const cheers = ['Wow!', 'Bravo!', 'Yay!', 'Amazing!', 'So cool!', '👏👏👏', '🎉', '💗',
+                       'Incredible!', 'Whoa!', 'Hooray!', 'Encore!'];
       const el = document.createElement('span');
       el.className = 'cheer';
       el.textContent = cheers[Math.floor(Math.random() * cheers.length)];
@@ -758,14 +1150,104 @@
       setTimeout(() => el.remove(), 2100);
     }
 
+    function spawnGasp() {
+      const gasps = ['OOOH!', 'AAAAH!', '*gasp!*', '😱', '😮', 'No way!', '😲'];
+      const el = document.createElement('span');
+      el.className = 'gasp';
+      el.textContent = gasps[Math.floor(Math.random() * gasps.length)];
+      el.style.left = (10 + Math.random() * 80) + '%';
+      stageArea.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    function spawnStreamer() {
+      const colors = ['#ff5c9e','#ffd97d','#67d180','#5b8dba','#c47','#ff8a4a'];
+      const s = document.createElement('div');
+      s.className = 'streamer';
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.background = colors[Math.floor(Math.random() * colors.length)];
+      s.style.setProperty('--rot', ((Math.random() - 0.5) * 50) + 'deg');
+      s.style.setProperty('--dur', (2.6 + Math.random() * 2.2) + 's');
+      stageArea.appendChild(s);
+      setTimeout(() => s.remove(), 5000);
+    }
+
+    // === 👏 Clap button + applause meter === //
+    const clapBar    = document.getElementById('clapBar');
+    const clapBtn    = document.getElementById('clapBtn');
+    const clapFill   = document.getElementById('clapFill');
+    const clapGlow   = document.getElementById('clapGlow');
+    const clapLevel  = document.getElementById('clapLevel');
+    const clapMeter  = document.getElementById('clapMeter');
+    let applause = 0;
+    const APPLAUSE_MAX = 100;          // meter is full at 100 claps
+    let applauseDecay = null;
+
+    function levelLabel(p) {
+      if (p < 10)  return '👂 Quiet';
+      if (p < 30)  return '🙂 Pleasant';
+      if (p < 55)  return '😄 Great!';
+      if (p < 80)  return '🤩 ELECTRIC!';
+      return '🔥 ROARING!!';
+    }
+
+    function updateApplauseUI() {
+      const pct = Math.min(100, Math.round((applause / APPLAUSE_MAX) * 100));
+      clapFill.style.width = pct + '%';
+      clapGlow.style.left  = Math.max(0, Math.min(100, pct - 2)) + '%';
+      clapLevel.textContent = levelLabel(pct);
+      clapMeter.classList.toggle('full', pct >= 100);
+    }
+
+    function clapPop(x) {
+      const p = document.createElement('div');
+      p.className = 'clap-pop';
+      p.textContent = ['+1 👏', '+1 ✨', '+1 ⭐', '+1 💥'][Math.floor(Math.random() * 4)];
+      p.style.left = x + 'px';
+      p.style.top  = '0px';
+      clapBtn.parentElement.appendChild(p);
+      setTimeout(() => p.remove(), 700);
+    }
+
+    function onClap(ev) {
+      applause = Math.min(APPLAUSE_MAX * 1.5, applause + 1);  // tiny over-cap for "ROARING"
+      updateApplauseUI();
+      clapBtn.classList.remove('smack');
+      void clapBtn.offsetWidth;
+      clapBtn.classList.add('smack');
+      // Floating "+1" near the button
+      try {
+        const rect = clapBtn.getBoundingClientRect();
+        const parentRect = clapBtn.parentElement.getBoundingClientRect();
+        const x = (rect.left + rect.width / 2 - parentRect.left);
+        clapPop(x);
+      } catch (e) {}
+      playClap();
+      // Each clap also adds a stage sparkle for fun
+      spawnSparkle();
+    }
+    clapBtn.addEventListener('click', onClap);
+    clapBtn.addEventListener('touchstart', (e) => { e.preventDefault(); onClap(e); }, { passive: false });
+    // Spacebar also claps for keyboard kids
+    window.addEventListener('keydown', (e) => {
+      if (clapBar.classList.contains('show') && (e.code === 'Space' || e.key === ' ')) {
+        e.preventDefault();
+        onClap(e);
+      }
+    });
+
+    let streamerInterval = null;
     function startShow() {
       showStartedAt = Date.now();
       showBar.style.display = 'flex';
+      clapBar.classList.add('show');
+      applause = 0;
+      updateApplauseUI();
       startMusic();   // 🎵 cheerful circus tune!
       // First act
       actIdx = 0;
       setAct(acts[0]);
-      // Switch acts every ~12 seconds (10 acts × 12s = 120s = 2 minutes)
+      // Switch acts so every act gets equal time (auto-divided by total acts)
       const ACT_DURATION_MS = SHOW_LENGTH_MS / acts.length;
       showInterval = setInterval(() => {
         actIdx++;
@@ -774,17 +1256,28 @@
           // Big spike of FX when a new act begins
           for (let i = 0; i < 6; i++) setTimeout(spawnSparkle, i * 80);
           if (acts[actIdx].finale) {
-            // Finale starts a firework barrage AND swaps to "ending" music!
+            // Finale starts a firework barrage, streamers, and "ending" music!
             if (fireworkInterval) clearInterval(fireworkInterval);
-            fireworkInterval = setInterval(spawnFirework, 280);
+            fireworkInterval = setInterval(spawnFirework, 240);
+            streamerInterval  = setInterval(spawnStreamer, 180);
+            // Big initial streamer burst
+            for (let i = 0; i < 8; i++) setTimeout(spawnStreamer, i * 90);
             enterFinaleMusic();
           }
         }
       }, ACT_DURATION_MS);
-      // Continuous FX: confetti, sparkles, audience cheers
+      // Continuous FX: confetti, sparkles, audience cheers, occasional gasps
       const confettiTimer = setInterval(spawnConfetti, 600);
       fxInterval = setInterval(spawnSparkle, 700);
-      cheerInterval = setInterval(spawnCheer, 1800);
+      cheerInterval = setInterval(spawnCheer, 1600);
+      const gaspInterval  = setInterval(() => { if (Math.random() < 0.5) spawnGasp(); }, 3500);
+      // Applause meter decays slowly so kids have to keep clapping
+      applauseDecay = setInterval(() => {
+        if (applause > 0) {
+          applause = Math.max(0, applause - 0.6);
+          updateApplauseUI();
+        }
+      }, 250);
       // Timer countdown (every 250ms for smoothness)
       timerInterval = setInterval(() => {
         const remaining = SHOW_LENGTH_MS - (Date.now() - showStartedAt);
@@ -794,7 +1287,10 @@
           clearInterval(confettiTimer);
           clearInterval(fxInterval);
           clearInterval(cheerInterval);
+          clearInterval(gaspInterval);
+          clearInterval(applauseDecay);
           if (fireworkInterval) clearInterval(fireworkInterval);
+          if (streamerInterval) clearInterval(streamerInterval);
           finishShow();
           return;
         }
@@ -809,17 +1305,28 @@
       // 🎵 Play the big final cadence chord, then stop the music
       playFinalCadence();
       setTimeout(() => stopMusic(), 2400);
-      // Reward!
+      // 🎁 Reward + applause bonus!
+      // Final applause level (peak you reached). Bonus = up to +15 tickets for full meter.
+      const peakPct = Math.min(100, Math.round((applause / APPLAUSE_MAX) * 100));
+      const applauseBonus = Math.floor(peakPct / 7);    // 0 → ~14
+      const total = REWARD + applauseBonus;
       const cur = getTickets();
-      setTickets(cur + REWARD);
+      setTickets(cur + total);
       // Mark show as watched (used by trophy)
       const cnt = Number(localStorage.getItem('xiya_circus_shows') || 0) + 1;
       localStorage.setItem('xiya_circus_shows', String(cnt));
+      // Big final streamer + firework burst
+      for (let i = 0; i < 12; i++) setTimeout(spawnStreamer, i * 60);
+      for (let i = 0; i < 8; i++)  setTimeout(spawnFirework, i * 120);
       // UI
       stageTitle.textContent = '🎉 The End! Bravo! 🎉';
       showBar.style.display = 'none';
-      const net = REWARD - SHOW_COST;
-      endMsg.textContent = `+${REWARD} 🎟️ for finishing! (Net: +${net} 🎟️ after ticket cost.) Total shows watched: ${cnt}`;
+      clapBar.classList.remove('show');
+      const net = total - SHOW_COST;
+      const applauseLine = applauseBonus > 0
+        ? ` Your applause was ${levelLabel(peakPct).toLowerCase()} so the cast gave you a +${applauseBonus} 🎟️ bonus!`
+        : '';
+      endMsg.textContent = `+${total} 🎟️ for finishing!${applauseLine} (Net: +${net} 🎟️ after ticket cost.) Total shows watched: ${cnt}`;
       showEnd.classList.add('show');
     }
 
@@ -829,6 +1336,9 @@
       if (fxInterval) clearInterval(fxInterval);
       if (cheerInterval) clearInterval(cheerInterval);
       if (fireworkInterval) clearInterval(fireworkInterval);
+      if (streamerInterval) clearInterval(streamerInterval);
+      if (applauseDecay) clearInterval(applauseDecay);
+      clapBar.classList.remove('show');
       stopMusic();
       window.location.href = 'town.html';
     });
@@ -934,6 +1444,90 @@
       if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
       if (bassTimer)  { clearInterval(bassTimer);  bassTimer  = null; }
       if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+    }
+
+    // 🥁 Drumroll — fast low-bass tremolo crescendo (~1.4s)
+    function playDrumroll() {
+      if (!ensureAudio()) return;
+      const t0 = audioCtx.currentTime;
+      const noiseDuration = 1.4;
+      // Quick rapid bass thumps that get louder
+      for (let i = 0; i < 28; i++) {
+        const t = i / 20;
+        const vol = 0.07 + (i / 28) * 0.16;
+        playTone(82 + (i % 2) * 6, t, 0.05, vol, 'sawtooth');
+      }
+      // Cymbal crash at the end
+      try {
+        const noise = audioCtx.createBufferSource();
+        const len = 0.4;
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / data.length * 4);
+        noise.buffer = buf;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.linearRampToValueAtTime(0.2, t0 + noiseDuration);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + noiseDuration + 0.5);
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'highpass';
+        bp.frequency.value = 4000;
+        noise.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+        noise.start(t0 + noiseDuration);
+        noise.stop(t0 + noiseDuration + 0.6);
+      } catch (e) {}
+    }
+
+    // 💥 Big BOOM — low frequency burst
+    function playBoom() {
+      if (!ensureAudio()) return;
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(180, t);
+      osc.frequency.exponentialRampToValueAtTime(40, t + 0.45);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.5, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.6);
+    }
+
+    // 🎺 Trumpet fanfare — short triumphant phrase
+    function playFanfare() {
+      if (!ensureAudio()) return;
+      // ta-DA-ta-DA-DAAA!  G G C  G C E↑
+      playTone(392, 0.00, 0.13, 0.15, 'square');
+      playTone(392, 0.18, 0.13, 0.15, 'square');
+      playTone(523, 0.36, 0.18, 0.16, 'square');
+      playTone(392, 0.62, 0.13, 0.13, 'square');
+      playTone(523, 0.80, 0.13, 0.13, 'square');
+      playTone(659, 0.98, 0.50, 0.18, 'square');
+      playTone(131, 0.98, 0.55, 0.20, 'sine');     // bass thump
+    }
+
+    // 👏 Single clap sound — short noise burst
+    function playClap() {
+      if (!ensureAudio()) return;
+      try {
+        const t = audioCtx.currentTime;
+        const noise = audioCtx.createBufferSource();
+        const len = 0.08;
+        const buf = audioCtx.createBuffer(1, Math.max(1, audioCtx.sampleRate * len), audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+        noise.buffer = buf;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.18, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 2200;
+        bp.Q.value = 0.8;
+        noise.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+        noise.start(t); noise.stop(t + 0.1);
+      } catch (e) {}
     }
 
     // Stop music if the user navigates away

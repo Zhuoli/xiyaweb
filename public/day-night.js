@@ -5,13 +5,33 @@
 // State is shared across pages via localStorage, so the day clock keeps
 // ticking even if you switch pages.
 (function () {
-  const DAY_KEY    = 'xiya_game_day_start';      // timestamp when current day started
-  const COUNT_KEY  = 'xiya_game_day_count';      // which day number you're on
-  const SLEEP_KEY  = 'xiya_game_sleeping_since'; // timestamp when sleep began (0 = awake)
+  // Apply the saved backpack color (CSS variable read by all .backpack pseudo-elements)
+  try {
+    const hue = localStorage.getItem('xiya_backpack_hue') || '0';
+    document.documentElement.style.setProperty('--bp-hue', hue + 'deg');
+  } catch (e) {}
+  // 🧪 Gold Potion (from the Flappy Bird treasure chest): turn the avatar gold everywhere
+  try {
+    if (localStorage.getItem('xiya_gold_potion') === '1') {
+      document.documentElement.setAttribute('data-gold', '1');
+    }
+  } catch (e) {}
 
-  // Tunable time constants
-  const DAY_LENGTH_MS   = 30 * 60 * 1000;  // 30 minutes of daytime
-  const NIGHT_LENGTH_MS =  1 * 60 * 1000;  // 1 minute of sleeping
+  // === Active-time-based day cycle === //
+  // 30 minutes of ACTUAL viewing time = one day. The day clock only
+  // ticks while the tab is visible — so closing the tab pauses progression.
+  const ACTIVE_KEY = 'xiya_active_secs';     // active seconds since the day started
+  const COUNT_KEY  = 'xiya_game_day_count';  // which day number you're on
+  const SLEEP_KEY  = 'xiya_sleep_secs';      // active seconds spent sleeping (0 = awake)
+  const SLEEP_KIND_KEY = 'xiya_sleep_kind';  // 'manual' (clicked bed) or 'night' (auto-night)
+
+  // Tunable time constants — measured in seconds of active play
+  // 30 min of daytime, then a MANDATORY bedtime — you have to actually
+  // go to your bedroom and sleep on the bed for 1 full minute before
+  // the next day starts. Time doesn't auto-roll: night stays until you sleep.
+  const DAY_LENGTH_SECS    = 30 * 60;  // 30 minutes of active daytime
+  const NIGHT_LENGTH_SECS  = 60;       // 1 minute of mandatory bed-sleep at night
+  const MANUAL_SLEEP_SECS  = 5;        // voluntary daytime nap = quick 5s shortcut → next day
 
   // ----- localStorage helpers -----
   function num(key, fallback) {
@@ -19,58 +39,90 @@
     return Number.isFinite(v) && v >= 0 ? v : fallback;
   }
   function ensureStarted() {
-    if (!localStorage.getItem(DAY_KEY)) {
-      localStorage.setItem(DAY_KEY, String(Date.now()));
+    if (!localStorage.getItem(COUNT_KEY)) {
       localStorage.setItem(COUNT_KEY, '1');
+      localStorage.setItem(ACTIVE_KEY, '0');
+    }
+    // Migrate from the old timestamp-based system: if the legacy DAY_KEY
+    // exists, remove it (we use ACTIVE_KEY now).
+    if (localStorage.getItem('xiya_game_day_start')) {
+      localStorage.removeItem('xiya_game_day_start');
+    }
+    if (localStorage.getItem('xiya_game_sleeping_since')) {
+      localStorage.removeItem('xiya_game_sleeping_since');
     }
   }
+
+  // ----- Tick the active-time counter every second while the tab is visible -----
+  let _lastTickAt = Date.now();
+  setInterval(() => {
+    const now = Date.now();
+    if (document.hidden) {
+      // Tab is hidden — don't credit time; just remember when we paused
+      _lastTickAt = now;
+      return;
+    }
+    const elapsedMs = now - _lastTickAt;
+    _lastTickAt = now;
+    // Don't credit a single huge gap (e.g., laptop slept for hours)
+    if (elapsedMs < 0 || elapsedMs > 5000) return;
+    const secs = Math.round(elapsedMs / 1000);
+    if (secs <= 0) return;
+    const sleepSecs = num(SLEEP_KEY, 0);
+    if (sleepSecs > 0) {
+      // Asleep → count toward sleep duration
+      localStorage.setItem(SLEEP_KEY, String(sleepSecs + secs));
+    } else {
+      // Awake → count toward day/night cycle
+      const active = num(ACTIVE_KEY, 0);
+      localStorage.setItem(ACTIVE_KEY, String(active + secs));
+    }
+  }, 1000);
 
   // ----- Public state -----
   // Returns { state: 'day'|'night'|'sleeping', day, secondsLeft }
   function getState() {
     ensureStarted();
-    const dayStart   = num(DAY_KEY, Date.now());
-    const dayCount   = num(COUNT_KEY, 1);
-    const sleepStart = num(SLEEP_KEY, 0);
+    const sleepSecs = num(SLEEP_KEY, 0);
+    const active    = num(ACTIVE_KEY, 0);
+    const dayCount  = num(COUNT_KEY, 1);
 
-    if (sleepStart > 0) {
-      const sleptFor = Date.now() - sleepStart;
-      if (sleptFor >= NIGHT_LENGTH_MS) {
+    if (sleepSecs > 0) {
+      const kind = localStorage.getItem(SLEEP_KIND_KEY) || 'night';
+      const sleepGoal = (kind === 'manual') ? MANUAL_SLEEP_SECS : NIGHT_LENGTH_SECS;
+      if (sleepSecs >= sleepGoal) {
         // Wake up — start a new day!
         const nextDay = dayCount + 1;
         localStorage.setItem(SLEEP_KEY, '0');
+        localStorage.removeItem(SLEEP_KIND_KEY);
+        localStorage.setItem(ACTIVE_KEY, '0');
         localStorage.setItem(COUNT_KEY, String(nextDay));
-        localStorage.setItem(DAY_KEY, String(Date.now()));
-        // Mark that we just woke up — bedroom uses this to position the
-        // avatar next to the bed and show a "Good morning!" message.
         localStorage.setItem('xiya_just_woke_up', String(Date.now()));
-        return { state: 'day', day: nextDay, secondsLeft: DAY_LENGTH_MS / 1000, justWokeUp: true };
+        return { state: 'day', day: nextDay, secondsLeft: DAY_LENGTH_SECS, justWokeUp: true };
       }
-      return { state: 'sleeping', day: dayCount, secondsLeft: Math.ceil((NIGHT_LENGTH_MS - sleptFor) / 1000) };
+      return { state: 'sleeping', day: dayCount, secondsLeft: sleepGoal - sleepSecs, sleepKind: kind };
     }
 
-    const elapsed = Date.now() - dayStart;
-    if (elapsed >= DAY_LENGTH_MS) {
-      // It's night! Night auto-ends after NIGHT_LENGTH_MS even if you don't sleep.
-      const nightStart = dayStart + DAY_LENGTH_MS;
-      const nightElapsed = Date.now() - nightStart;
-      if (nightElapsed >= NIGHT_LENGTH_MS) {
-        // Time's up — morning comes whether you slept or not!
-        const nextDay = dayCount + 1;
-        localStorage.setItem(SLEEP_KEY, '0');
-        localStorage.setItem(COUNT_KEY, String(nextDay));
-        localStorage.setItem(DAY_KEY, String(Date.now()));
-        localStorage.setItem('xiya_just_woke_up', String(Date.now()));
-        return { state: 'day', day: nextDay, secondsLeft: DAY_LENGTH_MS / 1000, justWokeUp: true };
-      }
-      return { state: 'night', day: dayCount, secondsLeft: Math.ceil((NIGHT_LENGTH_MS - nightElapsed) / 1000) };
+    if (active >= DAY_LENGTH_SECS) {
+      // Past 30 minutes → MANDATORY bedtime. We stay in 'night' indefinitely
+      // until the player actually goes to their bed and sleeps for 1 min.
+      // (Time of day does NOT auto-roll forward — you must sleep.)
+      return { state: 'night', day: dayCount, secondsLeft: NIGHT_LENGTH_SECS };
     }
-    return { state: 'day', day: dayCount, secondsLeft: Math.ceil((DAY_LENGTH_MS - elapsed) / 1000) };
+    return { state: 'day', day: dayCount, secondsLeft: DAY_LENGTH_SECS - active };
   }
 
   function startSleep() {
     if (num(SLEEP_KEY, 0) > 0) return; // already sleeping
-    localStorage.setItem(SLEEP_KEY, String(Date.now()));
+    // Pick the sleep duration based on whether it's bedtime or just a daytime nap:
+    //   - At night (active time has hit 30 min) → mandatory 1 min bedtime sleep
+    //   - During the day                       → quick 5 sec nap → next day
+    // Either way, when the sleep finishes the day count goes up by 1.
+    const active = num(ACTIVE_KEY, 0);
+    const isBedtime = active >= DAY_LENGTH_SECS;
+    localStorage.setItem(SLEEP_KIND_KEY, isBedtime ? 'night' : 'manual');
+    // Set to 1 sec — tick will keep incrementing while visible.
+    localStorage.setItem(SLEEP_KEY, '1');
     applyState();
   }
 
@@ -233,6 +285,15 @@
       .xy-day-badge { font-size: 0.85rem; padding: 4px 10px; }
       .xy-bed-nag { font-size: 0.95rem; padding: 10px 16px; top: 46px; }
     }
+
+    /* 🧪 Gold Potion effect: when the player drank the Gold Potion, every
+       place the PLAYER's avatar shows up gets a warm golden glow. */
+    html[data-gold="1"] .town-char-sprite,
+    html[data-gold="1"] .xy-sleep-avatar,
+    html[data-gold="1"] .char-sprite {
+      filter: sepia(1) saturate(2.4) hue-rotate(-12deg) brightness(1.15)
+              drop-shadow(0 0 8px rgba(255,217,125,0.8));
+    }
     `;
     const style = document.createElement('style');
     style.id = 'xy-daynight-styles';
@@ -263,7 +324,7 @@
       <div class="xy-day-badge" id="xy-day-badge">☀️ Day 1</div>
       <div class="xy-night-overlay" id="xy-night-overlay"></div>
       <div class="xy-bed-nag" id="xy-bed-nag">
-        🌙 It's bedtime! Morning in <strong id="xy-night-countdown">--</strong> ·
+        🌙 It's bedtime! Sleep for 1 min to start a new day ·
         <button type="button" id="xy-go-to-bed-btn">Go to Bed →</button>
       </div>
       <div class="xy-sleep-overlay" id="xy-sleep-overlay">
@@ -275,8 +336,8 @@
         <div class="xy-sleep-zzz z2">Z</div>
         <div class="xy-sleep-zzz z3">Z</div>
         <div class="xy-sleep-title">Sleeping...</div>
-        <div class="xy-sleep-sub">Sweet dreams! A new day starts in <strong>1 minute</strong>.</div>
-        <div class="xy-sleep-countdown" id="xy-sleep-countdown">60s</div>
+        <div class="xy-sleep-sub" id="xy-sleep-sub">Sweet dreams! A new day is starting!</div>
+        <div class="xy-sleep-countdown" id="xy-sleep-countdown">5s</div>
       </div>
     `;
     document.body.appendChild(root);
@@ -343,9 +404,7 @@
       nag.classList.remove('show');
       sleep.classList.remove('show');
     } else if (s.state === 'night') {
-      badge.textContent = `🌙 Day ${s.day} · Night · ${fmtTime(s.secondsLeft)} to morning`;
-      const cd = document.getElementById('xy-night-countdown');
-      if (cd) cd.textContent = fmtTime(s.secondsLeft);
+      badge.textContent = `🌙 Day ${s.day} · Bedtime — go sleep on your bed!`;
       night.classList.add('show');
       nag.classList.add('show');
       sleep.classList.remove('show');
@@ -359,6 +418,12 @@
       }
       sleep.classList.add('show');
       cd.textContent = `${Math.ceil(s.secondsLeft)}s`;
+      const sub = document.getElementById('xy-sleep-sub');
+      if (sub) {
+        sub.innerHTML = (s.sleepKind === 'manual')
+          ? `Sweet dreams! A new day starts in <strong>a few seconds</strong>!`
+          : `Sweet dreams! A new day starts in <strong>1 minute</strong>!`;
+      }
     }
   }
 

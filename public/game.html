@@ -279,6 +279,109 @@
       box-shadow: 0 4px 12px rgba(255,125,189,0.4);
       border: 3px solid #fff;
     }
+
+    /* === 🎁 Treasure Chest overlay (fires at score 20) === */
+    .chest-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 50%, rgba(255,217,125,0.55) 0%, rgba(40,15,80,0.85) 75%);
+      backdrop-filter: blur(2px);
+      z-index: 50;
+      pointer-events: none;
+      border-radius: 12px;
+    }
+    .chest-overlay.show { display: flex; }
+    .chest-box {
+      background: linear-gradient(180deg, #fff 0%, #fff8d6 70%, #ffe79c 100%);
+      border: 5px solid #ffd97d;
+      border-radius: 26px;
+      padding: 18px 22px 22px;
+      width: min(86%, 320px);
+      text-align: center;
+      box-shadow: 0 16px 38px rgba(0,0,0,0.5), 0 0 30px rgba(255,217,125,0.7);
+      font-family: 'Bubblegum Sans', cursive;
+      animation: chestPop 0.4s cubic-bezier(0.22, 1.6, 0.36, 1);
+      pointer-events: auto;
+    }
+    @keyframes chestPop {
+      0%   { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .chest-title {
+      font-size: 1.6rem;
+      color: #c43d85;
+      margin-bottom: 4px;
+      text-shadow: 0 2px 0 rgba(255,217,125,0.6);
+    }
+    .chest-sub {
+      color: #5b4b65;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+    .chest-image {
+      font-size: 5rem;
+      display: inline-block;
+      margin: 8px 0 4px;
+      animation: chestShake 0.35s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px #ffd97d) drop-shadow(0 0 40px rgba(255,138,200,0.6));
+    }
+    .chest-image.open {
+      animation: chestBurst 0.35s ease-out forwards;
+    }
+    @keyframes chestShake {
+      0%, 100% { transform: rotate(-6deg) scale(1); }
+      50%      { transform: rotate(6deg)  scale(1.08); }
+    }
+    @keyframes chestBurst {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.4) rotate(8deg); }
+      100% { transform: scale(1); }
+    }
+    .chest-prize {
+      display: none;
+      font-size: 5.6rem;
+      line-height: 1;
+      margin: 6px 0 2px;
+      filter: drop-shadow(0 0 30px gold);
+    }
+    .chest-prize.show {
+      display: inline-block;
+      animation: prizeReveal 0.55s cubic-bezier(0.22, 1.7, 0.36, 1);
+    }
+    @keyframes prizeReveal {
+      0%   { transform: scale(0.2) rotate(-200deg); opacity: 0; }
+      60%  { transform: scale(1.2) rotate(15deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .chest-name {
+      display: none;
+      font-size: 1.4rem;
+      color: #c43d85;
+      margin-top: 4px;
+    }
+    .chest-desc {
+      display: none;
+      color: #5b4b65;
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+    .chest-name.show, .chest-desc.show { display: block; }
+    /* Little sparkles around the prize */
+    .chest-spark {
+      position: absolute;
+      font-size: 1.2rem;
+      pointer-events: none;
+      animation: sparkBurst 1.2s ease-out forwards;
+      opacity: 0;
+    }
+    @keyframes sparkBurst {
+      0%   { transform: translate(0,0) scale(0.4); opacity: 0; }
+      30%  { opacity: 1; }
+      100% { transform: translate(var(--dx, 60px), var(--dy, -80px)) scale(1.4); opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -354,6 +457,16 @@
   </div>
   <div class="game-area">
     <canvas id="game"></canvas>
+    <div class="chest-overlay" id="chestOverlay">
+      <div class="chest-box">
+        <div class="chest-title">🌟 You hit 20! 🌟</div>
+        <div class="chest-sub" id="chestSub">A treasure chest appears...</div>
+        <div class="chest-image" id="chestImage">🎁</div>
+        <div class="chest-prize" id="chestPrize"></div>
+        <div class="chest-name"  id="chestName"></div>
+        <div class="chest-desc"  id="chestDesc"></div>
+      </div>
+    </div>
     <div class="leaderboard">
       <div class="ticket-bank">
         <div>Tickets</div>
@@ -417,6 +530,118 @@
     const TICKET_STORAGE_KEY = 'xiya_ticket_total';
 
     let bird, pipes, score, bestScore, gameState, lastPipeTime, frameId, ticketTotal;
+    let chestAwarded = false;          // resets per round — one chest per game max
+    let savedGameStateBeforeChest = null;
+
+    // === 🎁 Treasure Chest prizes (rolled at score 20) === //
+    function bumpStorage(key, by) {
+      const cur = Number(localStorage.getItem(key) || 0);
+      const next = cur + by;
+      localStorage.setItem(key, String(next));
+      return next;
+    }
+    const TREASURE_PRIZES = [
+      { id:'diamonds5', emoji:'💎', name:'+5 Diamonds!',
+        desc:'Sparkly riches for your collection!',
+        award: () => bumpStorage('xiya_diamonds_total', 5) },
+      { id:'tickets20', emoji:'🎟️', name:'+20 Tickets!',
+        desc:'Twenty more games to play with!',
+        award: () => bumpStorage('xiya_ticket_total', 20) },
+      { id:'goldPotion', emoji:'🧪', name:'GOLD POTION!',
+        desc:'Your avatar glows pure gold everywhere!',
+        award: () => {
+          localStorage.setItem('xiya_gold_potion', '1');
+          document.documentElement.setAttribute('data-gold', '1');
+        } },
+      { id:'crown', emoji:'👑', name:'Royal Crown!',
+        desc:'A regal jewel for your backpack!',
+        award: () => bumpStorage('xiya_treasures_crown', 1) },
+      { id:'star', emoji:'🌟', name:'Lucky Star!',
+        desc:'+10 tickets AND +1 diamond!',
+        award: () => { bumpStorage('xiya_ticket_total', 10); bumpStorage('xiya_diamonds_total', 1); } },
+      { id:'wand', emoji:'🪄', name:'Magic Wand!',
+        desc:'A wand of wishes — keep it safe!',
+        award: () => bumpStorage('xiya_treasures_wand', 1) },
+      { id:'unicorn', emoji:'🦄', name:'Unicorn Charm!',
+        desc:'+5 tickets and a magical unicorn charm!',
+        award: () => { bumpStorage('xiya_ticket_total', 5); bumpStorage('xiya_treasures_unicorn', 1); } },
+      { id:'rainbow', emoji:'🌈', name:'Rainbow!',
+        desc:'+15 tickets and +1 diamond!',
+        award: () => { bumpStorage('xiya_ticket_total', 15); bumpStorage('xiya_diamonds_total', 1); } },
+      { id:'cake', emoji:'🎂', name:'Birthday Cake!',
+        desc:'A magical cake added to your fridge!',
+        award: () => bumpStorage('xiya_bakery_cake', 1) },
+      { id:'gem', emoji:'💍', name:'Magic Ring!',
+        desc:'A jeweled ring with mysterious power!',
+        award: () => bumpStorage('xiya_treasures_ring', 1) },
+    ];
+
+    function spawnChestSpark(box) {
+      const s = document.createElement('span');
+      s.className = 'chest-spark';
+      s.textContent = ['✨','⭐','💫','🌟'][Math.floor(Math.random() * 4)];
+      s.style.left = (40 + Math.random() * 30) + '%';
+      s.style.top  = (50 + Math.random() * 10) + '%';
+      s.style.setProperty('--dx', ((Math.random() - 0.5) * 240) + 'px');
+      s.style.setProperty('--dy', (-30 - Math.random() * 120) + 'px');
+      box.appendChild(s);
+      setTimeout(() => s.remove(), 1300);
+    }
+
+    function showTreasureChest() {
+      const overlay = document.getElementById('chestOverlay');
+      const box     = overlay.querySelector('.chest-box');
+      const image   = document.getElementById('chestImage');
+      const prizeEl = document.getElementById('chestPrize');
+      const nameEl  = document.getElementById('chestName');
+      const descEl  = document.getElementById('chestDesc');
+      const subEl   = document.getElementById('chestSub');
+      // Reset
+      image.classList.remove('open');
+      image.textContent = '🎁';
+      image.style.display = '';
+      prizeEl.textContent = '';
+      prizeEl.classList.remove('show');
+      nameEl.textContent  = '';
+      nameEl.classList.remove('show');
+      descEl.textContent  = '';
+      descEl.classList.remove('show');
+      subEl.textContent = 'A treasure chest appears... shaking!';
+      // Pick the prize NOW so we know what to show
+      const prize = TREASURE_PRIZES[Math.floor(Math.random() * TREASURE_PRIZES.length)];
+      overlay.classList.add('show');
+      // Show chest shaking for 1.4s, then "open" it
+      setTimeout(() => {
+        image.classList.add('open');
+        // Burst of sparkles
+        for (let i = 0; i < 12; i++) setTimeout(() => spawnChestSpark(box), i * 60);
+        setTimeout(() => {
+          // Hide chest, reveal prize
+          image.style.display = 'none';
+          prizeEl.textContent = prize.emoji;
+          prizeEl.classList.add('show');
+          nameEl.textContent  = prize.name;
+          nameEl.classList.add('show');
+          descEl.textContent  = prize.desc;
+          descEl.classList.add('show');
+          subEl.textContent = '✨ You got... ✨';
+          // Award it
+          try { prize.award(); } catch (e) {}
+          ticketTotal = loadTicketTotal();
+          renderTicketBank();
+          // Keep sparkling for another beat
+          for (let i = 0; i < 8; i++) setTimeout(() => spawnChestSpark(box), i * 90);
+        }, 350);
+      }, 1400);
+      // Auto-close after ~4.5s and resume the game
+      setTimeout(() => {
+        overlay.classList.remove('show');
+        if (gameState === 'chest') {
+          gameState = savedGameStateBeforeChest || 'playing';
+          savedGameStateBeforeChest = null;
+        }
+      }, 4500);
+    }
 
     // gameState: 'ready' | 'playing' | 'dead'
     bestScore = parseInt(localStorage.getItem('xiya_flappy_best') || '0');
@@ -428,6 +653,7 @@
       score = 0;
       lastPipeTime = 0;
       gameState = 'ready';
+      chestAwarded = false;
     }
 
     function flap() {
@@ -767,6 +993,13 @@
           if (!pipes[i].scored && pipes[i].x + PIPE_WIDTH < bird.x) {
             pipes[i].scored = true;
             score++;
+            // 🎁 Hit 20 → treasure chest with a surprise prize! Game pauses, then resumes.
+            if (score === 20 && !chestAwarded) {
+              chestAwarded = true;
+              savedGameStateBeforeChest = gameState;
+              gameState = 'chest';
+              showTreasureChest();
+            }
             // 💎 Hit 40 → win 2 diamonds and end the game!
             if (score >= 40) {
               gameState = 'dead';
